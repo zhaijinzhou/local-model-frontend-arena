@@ -1,251 +1,487 @@
 # ⚒ 铁匠街 · Blacksmith Street
 
-**一座完全由代码长出来的中世纪奇幻铁匠街区——打开浏览器，就能走进去。**
+**本地千问4 35B 的一次完整交付：一段 2,953 字提示词，到一座可在浏览器里走进去的 Three.js 中世纪街区。**
 
-[![在线体验](https://img.shields.io/badge/▶_在线体验-GitHub_Pages-2ea44f?style=for-the-badge)](https://zhaijinzhou.github.io/blacksmith-street/)
-[![Three.js](https://img.shields.io/badge/Three.js-r169-000000?style=flat-square)](https://threejs.org/)
-[![WebGL2](https://img.shields.io/badge/WebGL-2.0-990000?style=flat-square)](https://developer.mozilla.org/docs/Web/API/WebGL_API)
-[![实测 240 FPS](https://img.shields.io/badge/实测-240_FPS_·_RTX_5070_Ti-brightgreen?style=flat-square)](#-能力表现benchmark)
+[![Local Model](https://img.shields.io/badge/本地模型-Qwen4_35B_A3B_·_Basalt_NVFP4-8a5cf6?style=for-the-badge)](#-模型卡本地千问4-35b)
+[![Measured](https://img.shields.io/badge/首轮生成-34分02秒_·_294,879输出tokens-1f6feb?style=flat-square)](#-生成耗时与用量dsh-日志实测)
+[![Runtime](https://img.shields.io/badge/产物实测-RTX_5070_Ti_·_240_FPS-2ea44f?style=flat-square)](#b-生成产物的运行表现下游渲染)
+[![Live Demo](https://img.shields.io/badge/▶_在线体验-GitHub_Pages-2ea44f?style=flat-square)](https://zhaijinzhou.github.io/blacksmith-street/)
 [![License MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 
-![铁匠街黄昏全景——右上角为实机 HUD：240 fps · 535 draws · 807k tris · ⚡ GPU 加速 · NVIDIA GeForce RTX 5070 Ti](docs/screenshots/hero-dusk.png)
+![铁匠街黄昏全景——最终发布版实机画面，右上角 HUD 显示 240 fps 与 NVIDIA GeForce RTX 5070 Ti](docs/screenshots/hero-dusk.png)
 
-> **模型卡摘要**
+> ## ⚡ 先把四件事说清楚
 >
-> - **这是什么模型**：一个用 Three.js 写的**程序化实时 3D 世界模型 / 可交互中世纪街区**。不是机器学习权重模型，没有训练集、损失函数或推理 token。
-> - **什么时候做的、做了多久**：2026-12-27（Asia/Shanghai）。按本机文件时间戳，13:37 起生成项目 → 14:15 完成初版单文件（约 38 分钟）→ 14:22–14:30 做 GPU 性能诊断、适配与验证（约 8 分钟）；合计约 **52 分钟**（不含本次 GitHub 发布排版）。
-> - **调参调的是什么**：没有学习率/温度这类训练超参；本文把**场景生成参数、渲染器档位、光照/后期/粒子参数**完整列在[「调参与关键规格」](#-调参与关键规格)里。
-> - **本地部署状态**：✅ 已在本机 **NVIDIA GeForce RTX 5070 Ti** 上以硬件 ANGLE Direct3D11 实跑，HUD 显示 `⚡ GPU 加速`；1584×921 窗口稳定 **240 fps**（240 Hz 刷新率封顶）。
-> - **能力边界**：风格化程序化实时渲染，不是照片扫描/光线追踪；默认 Edge 若关闭硬件加速会回退到 CPU 软件渲染，同机仅约 **8 fps**，页面会明确警告并引导改用 GPU 启动器。
+> | 你关心的 | 从原始生成日志查实的结果 |
+> | --- | --- |
+> | **这是什么模型？** | 生成主体是**运行在本机的千问4 35B**：DSH provider `basalt` / model `qwen4`，运行时显示名 **Qwen4 35B A3B · Basalt NVFP4**。它是本地代码生成大模型；Three.js 只是它写出的建模底座和运行载体。 |
+> | **用的什么提示词？** | 用户于 **2026-12-27 13:37:05（北京时间）** 下达的原始提示词，正文 **2,953 字符 / 171 行**。全文原样收录在[下方](#-原始提示词全文未删改)，也有独立文件 [PROMPT.md](PROMPT.md)；SHA-256 `1eb73d94…fef`。 |
+> | **花了多长时间？** | **首轮生成（turn 1–3）墙钟 34 分 02 秒**：其中有效尝试 33 分 07.8 秒，另 54.4 秒是宿主内存告警后的等待重试；期间经历 2 次中断。随后同一模型在 turn 4 用 98.9 秒修成可双击的单文件，`铁匠街.html` 创建于 **14:15:03**（距首次请求约 38 分钟）。包含最后调整窗口的 5 轮会话到 **14:19:10** 结束，总跨度 42 分 06 秒。 |
+> | **东西都放哪儿？** | 生成产物：本机 **`E:\test\`**（`src/`、`index.html`、`dist/`、`铁匠街.html`、`scripts/make-single.mjs`）；线上：本仓库 + GitHub Pages；生成记录：`%USERPROFILE%\.dsh\sessions\--E-test--\session-9cbc6ab2-d9f7-4450-a079-598c843e5778\session.v4.jsonl.zstd`；模型与运行时：`C:\models\basalt\`。详见[产物在哪里](#-产物在哪里)与[本地部署状态](#-本地部署状态)。 |
 >
-> 本文是项目自己的「模型卡 + 实测记录」，不引用第三方横评跑分，也不宣称优于任何其他项目；所有性能数字都来自同一台机器、同一份构建。
+> **归属说明**：场景源码主体、首次构建、单文件打包与原始 README 由本地 Qwen4 生成。后续另一次 DeepSeek 会话负责 GPU 排障/启动器、真实帧率 HUD、Pages 部署与本展示页整理；这些增补单独列出，不算作 Qwen4 的原始生成成绩。模型权重和完整原始日志不随仓库上传，本地保留。
 
 ---
 
-## 📌 一眼看懂
+## 🧠 模型卡：本地千问4 35B
 
-| 项目 | 内容 |
+| 项目 | 实查值 | 证据来源 |
+| --- | --- | --- |
+| 模型角色 | 从自然语言提示词生成整个可运行项目的主体大语言模型 | 原始会话 `assistant/message.source = {kind:"model", provider:"basalt", model:"qwen4"}` |
+| 模型标识 | provider `basalt` · model id `qwen4` | 原始会话全部 12 个 `request/header`；DSH `modelSelection.lastUsed` |
+| 运行时显示名 | **Qwen4 35B A3B · Basalt NVFP4** | DSH profile `cordis.patch.yml` 的 `basalt.models[qwen4].name` |
+| 量化格式 | **NVFP4**（权重文件后缀 `.basalt`） | 模型显示名 + 本地权重文件名 |
+| 推理引擎 | **Basalt v0.11.0 · windows-x64**，本地 OpenAI-compatible 服务 | `C:\models\basalt\v0.11.0\basalt-v0.11.0-windows-x64\bin\basalt.exe`；DSH provider 配为 `api: openai-completions` |
+| 推理位置 | **本机回环 `http://127.0.0.1:8088/v1`**；配置 `gpu: 0` | `C:\models\basalt\basalt_config.json`；DSH `baseURL` |
+| 权重文件 | `C:\models\basalt\models\Qwen4-35B-A3B-NVFP4.basalt` · **34,384,266,513 bytes（32.02 GiB）** | 本机文件系统实查（2026-12-27） |
+| 权重文件时间 | 2026-12-20 07:48:56（本地时间） | 文件时间戳 |
+| 部署机器 | 同一台 Windows 11 专业工作站版（Build 26200），NVIDIA GeForce RTX 5070 Ti，驱动 32.0.16.1664，16 逻辑处理器 | DSH 环境与本机查询 |
+| 是否调用云端模型生成主体 | **不是**。生成主体会话的每次响应均来自 provider `basalt` / model `qwen4`；端点为本机 8088 | 原始事件 `request/header`、`assistant/message.source`、回复 `replayState.response.provider/model` |
+
+### 本次推理的调参（模型侧）
+
+| 参数 | 实际值 | 说明 |
+| --- | --- | --- |
+| `reasoningEffort` | **`max`** | 每个原始 `request/header.config` 都是 `max`；DSH 对该本地模型的档位映射为 `max → xhigh` |
+| `maxTokens` | **`32768`** | 原始请求头每轮固定；`adapterDefaults.maxTokens = true` |
+| DSH 声明 `contextWindow` | `262144`（256K） | `request/context` 与 provider 模型声明 |
+| Basalt 服务端 `max-context` | **`131072`**（128K） | `C:\models\basalt\basalt_config.json` |
+| KV Cache 类型 | **`int8`** | 同上，`models[0].kv = "int8"` |
+| 分配 GPU | `gpu: 0` | 同上；具体显存占用峰值未在日志中记录，本文不编造 |
+| API 形态 | `openai-completions`，本地回环 8088 | DSH provider 配置 |
+| 采样参数 `temperature` / `top_p` / `top_k` | **原始记录未捕获，不填猜测值** | 所审计的 DSH 请求头只保留 `reasoningEffort` / `maxTokens`；这些采样值未写入事件，不能冒充已知实参 |
+
+> 这些才是**这次生成时的模型推理参数**。下面「产物侧调参」里的 FOV、Bloom、点光源数量等是模型写出的 Three.js 场景参数，属于生成物的运行规格，不是大语言模型的超参数。
+
+### 本地部署状态（生成时 vs. 审计时）
+
+| 状态项 | 结果 |
 | --- | --- |
-| 模型类型 | 程序化实时 3D 世界模型（Three.js r169 + WebGL2），可实时交互 |
-| 世界观 | 秋日黄昏的中世纪奇幻街区，核心地标是一座**可以走进去的铁匠铺** |
-| 场景规模 | 核心街区约 80 × 100 米，1 Three.js 单位 = 1 米；含远景地面 460 × 460 米及远山 |
-| 美术来源 | **零外部美术资源**：几何、纹理、材质、天空、光照、粒子全部运行时程序化生成 |
-| 默认全景负载 | 535 draw calls · 806,895 三角面 · 1,010 个点精灵；约 506 geometries / 51 textures / 37 Shader programs（含后处理，随视角略变） |
-| 第一人称铁匠铺内景 | 90 draw calls · 709,037 三角面 · 240 fps（室内遮挡剔除后负载更低） |
-| 关键实测 | 硬件 GPU：**240 fps**（平均帧间隔 4.17 ms，p95 4.3 ms）；CPU 软件 WARP：**约 8 fps**（帧间隔 122–125 ms） |
-| 交付形态 | ① 双击即用的离线单文件 `铁匠街.html`（680 KB）② Windows 一键 GPU 启动器 ③ GitHub Pages 在线版 ④ 可重新构建的 Vite 源码 |
-| 制作日期 / 耗时 | 2026-12-27 · 约 52 分钟（13:37–14:30，按文件时间戳） |
-| 制作方式 | 与 AI 编程助手协作从零生成；本次补做 GPU 排障、真实帧率采样、展示面整理与发布 |
-| 许可证 | [MIT](LICENSE) |
+| 生成时（2026-12-27 13:37–14:19） | ✅ **本地 Basalt 推理实际在线并完成生成**：原始日志逐次记录 `provider=basalt, model=qwen4`，每个助手回复都有自己的 `chatcmpl-…` 响应 ID 与 usage；5 轮累计 214 条模型回复 |
+| 推理入口 | `http://127.0.0.1:8088/v1`，由本机 `basalt.exe` 提供，不回传云端 |
+| 本地模型文件 | `C:\models\basalt\models\Qwen4-35B-A3B-NVFP4.basalt`（32.02 GiB） |
+| 本地服务配置 | alias `qwen4`、GPU `0`、KV `int8`、最大上下文 `131072`、端口 `8088` |
+| 运行时版本 | Basalt `v0.11.0`（2026-12-27 12:52 解包就绪；随后 13:37 开始本项目生成） |
+| 审计时（2026-12-27 16:07:34） | ⚠️ `http://127.0.0.1:8088/health` **当前不可达**（`state: unreachable`, `loaded: false`）；说明服务目前已停止/未加载，但本地权重、运行时、历史推理用量记录都在。本文报告的是**生成当时实际运行过**，不把历史在线状态写成当前在线 |
+| 运行稳定性事件 | 首轮与第一次重试被 DSH 宿主内存保护中止：可用内存 1472 / 1536 MiB，低于 2048 MiB guard；第二次恢复后从检查点继续并完成。不是模型返回格式损坏 |
+| 资源边界 | Basalt 自述为本地 LLM 推理引擎；其 README 说明 MoE 专家权重可放显存、放不下的专家走系统内存。本项目只确认配置 `gpu:0` 与上述内存告警，**没有实测峰值 VRAM / 平均功耗数据** |
 
 ---
 
-## 🖼 展示面
+## 📝 原始提示词（全文，未删改）
 
-以下三张都是**最终构建的实机截屏**，不是概念图、不是离线路径追踪渲染图；右上角保留真实 HUD，可直接看到帧率与当前显卡适配器。
+- **下达时间**：2026-12-27 13:37:05.012（Asia/Shanghai），原始会话首个 `turn/start`。
+- **提取位置**：原始会话首个 `goal/change(operation=create).goal.objective`，即用户下达的原始任务正文。DSH 运行时在外层加的 `<goal_round> / Objective:` 包装不属于提示词。
+- **规模与校验**：2,953 个字符、171 行、UTF-8 7,315 bytes；SHA-256 `1eb73d94365e830d6e004764146514fd530c2463a81214d7142dd9d09f0abfef`。独立原样文件：[PROMPT.md](PROMPT.md)。机器可读记录：[docs/generation-record.json](docs/generation-record.json)。
+
+````text
+# Three.js 中世纪奇幻铁匠铺街景
+
+请使用 Three.js 构建一个完整、精细、可自由探索的中世纪奇幻城镇街区，以铁匠铺为核心场景。通过程序化几何建模、程序化纹理、PBR 材质、动态光照与粒子系统，实现具有高品质 RPG 游戏美术风格的三维环境。
+
+## 一、场景布局
+
+建立约 80 × 100 米的城镇街区，所有模型采用统一的真实世界比例，1 个 Three.js 单位对应 1 米。
+
+- 中央设置宽约 5 米的弯曲石板街道。
+- 街道两侧分布 8 至 12 栋高低错落的中世纪建筑。
+- 铁匠铺位于街道中心区域，占地约 10 × 8 米。
+- 铁匠铺侧面设置露天锻造区与货物堆放区。
+- 周围设置酒馆、杂货铺、民居、马厩、仓库和公共水井。
+- 建筑之间存在宽约 1.5 至 2 米的狭窄巷道。
+- 远景设置城墙、城门、瞭望塔、山脉与森林。
+
+避免所有建筑呈规则网格排列，增加随机偏移、旋转、高度差及自然空间层次。
+
+## 二、建筑建模
+
+采用模块化程序建模方式，逐步构建建筑的基础结构和装饰细节。
+
+### 铁匠铺
+
+构建一座两层木石混合建筑，包括：
+
+- 逐块堆砌的不规则石砖墙体。
+- 深棕色橡木承重柱、横梁和交叉斜撑。
+- 浅米色灰泥墙面。
+- 外挑式二楼与木质阳台。
+- 倾斜双坡屋顶、屋脊、逐片排列的陶瓦。
+- 带有砖石结构的烟囱。
+- 木质窗框、窗台、玻璃、百叶窗与窗格。
+- 由独立木板拼接而成的厚重木门。
+- 金属门铰链、门环和铆钉。
+- 布制遮雨棚及木质支撑结构。
+- 通过金属锁链悬挂的铁锤形招牌。
+
+门窗应具有实际厚度、凹陷结构及内部空间。屋顶瓦片应具有轻微的随机旋转、颜色差异与高度偏移。
+
+### 周围建筑
+
+为不同功能的建筑设计独立外观：
+
+- 酒馆：宽大的木质入口、悬挂酒杯招牌、二楼阳台。
+- 杂货铺：布制遮阳棚、商品展示架、木质柜台。
+- 民居：狭小窗户、晾衣绳、花盆、外部木梯。
+- 仓库：大型双开木门、货物吊装结构、堆叠木箱。
+- 马厩：开放式木栏、饮马槽、干草堆。
+
+每栋建筑随机调整墙体颜色、楼层高度、屋顶坡度、木梁布局与窗户数量，形成丰富的建筑轮廓。
+
+## 三、铁匠铺内部与锻造区域
+
+构建能够进入并观察的室内空间，完整呈现铁匠工作环境。
+
+### 核心设备
+
+- 具有石砖外壳、拱形炉口和高温煤炭的锻造炉。
+- 由长方体、圆柱体和自定义几何体组合构成的铁砧。
+- 皮革风箱及木质操纵杆。
+- 盛有冷却水的木制淬火桶。
+- 带有木纹、金属划痕的工作台。
+- 可旋转的圆形磨刀石及其支撑架。
+- 木制工具架、武器架及储物柜。
+
+### 武器与工具
+
+使用 ExtrudeGeometry、LatheGeometry、TubeGeometry 和自定义 BufferGeometry 构建具有独立轮廓的道具。
+
+- 长剑、短剑、匕首、战斧与长矛。
+- 骑士头盔、胸甲、护臂与盾牌。
+- 铁锤、火钳、凿子、锉刀、剪钳。
+- 马蹄铁、金属铆钉、铁链、铁矿石和金属锭。
+- 未完成的剑胚及等待修理的农业工具。
+
+武器应具有剑锋、剑脊、护手、握柄、配重球等结构。金属部分呈现合理的反射效果，握柄采用木材与皮革材质。
+
+## 四、街道与环境道具
+
+通过程序化算法生成不规则石板路。每块石板具有独立轮廓、厚度、颜色、旋转角度与轻微高度差。
+
+在石板之间生成泥土、苔藓、杂草、裂缝及小型水坑。
+
+丰富街区中的道具：
+
+- 带有金属箍的橡木桶。
+- 带有木质加强筋与铆钉的货箱。
+- 自然堆叠的麻布袋。
+- 具有轮辐、轮轴与车身结构的木制马车。
+- 石砌公共水井、摇柄、绳索与水桶。
+- 铁质路灯、悬挂灯笼、火把。
+- 陶罐、酒瓶、木碗、面包与水果。
+- 木质栅栏、路边长凳、告示牌和旗帜。
+- 稻草堆、碎石、木屑、掉落树叶。
+
+所有道具必须具有合理的尺寸、接触关系、空间分布和自然堆叠效果。
+
+## 五、自然环境
+
+使用程序化几何生成植物与自然景观。
+
+- 具有树干、树枝及分层树冠的橡树。
+- 枯树、灌木、野花、蕨类植物与藤蔓。
+- 生长于建筑墙角及石板缝隙的杂草。
+- 缓慢飘落的秋季树叶。
+- 远处具有不同高度和轮廓的森林。
+- 通过地形网格生成起伏山丘及远景山脉。
+
+植物采用自然的随机分布，避免重复形状和机械排列。
+
+## 六、程序化材质
+
+主要使用 MeshStandardMaterial 与 MeshPhysicalMaterial。
+
+通过 CanvasTexture、Noise 算法及程序生成的纹理实现：
+
+- 石砖的风化、斑驳、裂纹和苔藓。
+- 木材的纵向纹理、年轮、节疤及深浅变化。
+- 金属的锈蚀、刮痕、氧化和边缘磨损。
+- 屋顶瓦片的颗粒感及颜色差异。
+- 灰泥墙面的粗糙颗粒及污渍。
+- 布料的纤维、褶皱与破损。
+- 皮革表面的缝线及使用痕迹。
+
+合理设置 roughness、metalness、bumpMap、normalMap、emissive 等材质属性，强化模型的空间质感。
+
+## 七、光照与动态效果
+
+场景设定为秋季黄昏，营造古老、温暖且神秘的幻想氛围。
+
+- 使用 DirectionalLight 模拟低角度夕阳。
+- 使用 HemisphereLight 提供环境照明。
+- 使用暖橙色 PointLight 模拟熔炉、蜡烛和灯笼。
+- 启用实时阴影与柔和阴影。
+- 使用 FogExp2 模拟远距离环境雾。
+- 模拟灯火的自然亮度波动。
+- 使用粒子系统生成熔炉火星、烟囱烟雾、空气浮尘和飘落树叶。
+- 设置轻微摆动的旗帜、悬挂招牌和植被。
+- 对发光区域使用克制的 Bloom 后处理。
+- 使用 ACESFilmicToneMapping 改善整体色彩和明暗层次。
+
+## 八、交互功能
+
+提供两种场景浏览模式：
+
+1. 第一人称漫游：WASD 移动，鼠标控制视角，支持基础碰撞检测。
+2. 第三人称观察：使用 OrbitControls 旋转、缩放和平移场景。
+
+增加日夜切换、光照强度调节、雾气开关及场景重置功能。支持进入铁匠铺内部查看设备和道具。
+
+## 九、性能优化
+
+- 对重复使用的石砖、瓦片、木梁、植物采用 InstancedMesh。
+- 对静态装饰物进行合理的几何体合并。
+- 使用 LOD 控制远近模型复杂度。
+- 使用固定随机种子确保场景可复现。
+- 合理控制实时阴影光源数量。
+- 重复利用几何体和材质资源。
+- 优先保证近景细节，降低远景模型复杂度。
+- 以 RTX 4060 显卡流畅运行为性能目标。
+
+## 十、代码交付要求
+
+输出完整、可直接运行的 Three.js 项目，将建筑、道具、植被、地形、光照及交互系统进行模块化封装。
+
+优先通过代码生成所有基础几何模型与纹理，避免依赖大量外部模型资源。允许使用 Three.js 官方扩展模块。
+
+不要仅使用简单立方体堆叠来表现复杂建筑和道具。充分利用自定义几何体、曲线、拉伸、旋转成型、倒角和组合建模技术。
+
+最终场景应具有成熟的游戏环境美术表现，重点保证建筑结构可信、道具丰富、材质自然、空间协调以及沉浸式探索体验。
+````
+
+**后续两轮用户反馈（仍由同一个本地 `qwen4` 处理）**
+
+1. **Turn 4 · 14:14:25**：「你交付的这个HTML文件我打不开呀。而且我在你的这几次调试中，看到好像运行得很慢很卡呀，它是不是在CPU上进行计算呢？为什么不放在GPU上呢？」→ 模型定位到 `file://` 下外部 ES module 被 CORS 拦截，写出 `scripts/make-single.mjs` 并交付单文件；对 GPU 原因的第一次解释不准确，发布阶段已另行纠正（见[产物运行排障](#-产物运行排障渲染路径为什么一开始像跑在-cpu-上)）。
+2. **Turn 5 · 14:17:55**：「> 虚拟显示适配器　我想要它显示在我正常使用的这个屏幕上，好吧」→ 模型检查窗口并重新最大化到主屏；这一轮主要操作桌面窗口，没有新的场景建模产出。
+
+---
+
+## ⏱ 生成耗时与用量（DSH 日志实测）
+
+下列时间全部为 **2026-12-27、Asia/Shanghai、墙钟时间**；token 来自原始会话每条 `assistant/message.usage` 逐条求和，与 DSH 会话统计 totals 对账一致。
+
+| 轮次 | 用途 | 起 → 止 | 墙钟耗时 | 模型回复数 | 工具调用 | 输出 tokens | 结果 |
+| ---: | --- | --- | ---: | ---: | ---: | ---: | --- |
+| 1 | 从空工作区按提示词搭建整个项目 | 13:37:05.012 → 13:54:46.461 | **17 分 41.4 秒** | 87 | 140 | 237,097 | ⚠️ 宿主 RAM 保护中止；已写出主体源码 |
+| 2 | 自动重试 | 13:55:00.248 → 13:55:00.831 | **0.58 秒** | 0 | 0 | 0 | ⚠️ 仍低于内存阈值，未产生输出 |
+| 3 | 恢复检查点，继续修复、构建、自检并交付 | 13:55:41.415 → 14:11:07.205 | **15 分 25.8 秒** | 105 | 126 | 57,782 | ✅ completed；14:10:56 标记 goal 完成 |
+| 4 | 用户反馈 HTML 打不开且卡 → 生成单文件离线版并交付 | 14:14:10.630 → 14:15:49.535 | **1 分 38.9 秒** | 12 | 15 | 10,251 | ✅ completed；`铁匠街.html` 14:15:03 创建，14:15:45 正式呈现 |
+| 5 | 用户要求把窗口放到正常使用的屏幕 | 14:17:55.522 → 14:19:10.607 | **1 分 15.1 秒** | 10 | 10 | 6,945 | ✅ completed；窗口调整 |
+| **合计** | **同一会话 5 轮** | **13:37:05.012 → 14:19:10.607** | **42 分 05.6 秒**（含等待用户阅读的间隔） | **214** | **291** | **312,075** | — |
+
+### 首轮生成成绩（turn 1–3，模型做出项目主体）
+
+| 指标 | 实测值 |
+| --- | ---: |
+| 首次请求 → 第 3 轮结束（墙钟） | **2,042.193 秒 = 34 分 02.193 秒** |
+| 有效生成尝试累计 | 1,061.449 + 0.583 + 925.790 = **1,987.822 秒 = 33 分 07.822 秒** |
+| 内存告警中断/等待间隔 | 54.371 秒 |
+| 模型成功回复条数 | 192（87 + 105） |
+| 工具调用次数 | 266（140 + 126） |
+| 输出 tokens（含推理与工具调用参数） | **294,879** |
+| 未缓存输入 tokens | 842,620 |
+| 缓存命中读取 tokens | 23,146,861 |
+| 两次中断原因原文摘要 | `RAM low (1472 MiB free < 2048 MiB guard): request stopped; other programs took 2786 MiB since the engine was ready`；重试时 `1536 MiB free < 2048 MiB guard` |
+| 首次可离线打开的单文件 | `E:\test\铁匠街.html`，创建于 **14:15:03.562**；从首次请求算约 **38 分钟**（含 turn 4 的修复） |
+
+### 全 5 轮累计用量与推理吞吐（DSH 统计）
+
+- **输出 tokens：312,075**（含模型 `reasoning` 与工具调用文本，是 API 用量口径，**不等于最终代码行数/体积**）
+- 未缓存输入 tokens：**968,440**；缓存命中读取：**25,686,038**
+- 累计模型耗时 `llmMs`：**1,316,981 ms = 21 分 56.981 秒**；其中解码 `decodeMs`：**1,082,486 ms = 18 分 02.486 秒**
+- 累计工具执行 `toolMs`：**633,535 ms = 10 分 33.535 秒**；首 token 等待 `ttftMs` 累计 234,495 ms（214 个计量步）
+- **平均解码吞吐 ≈ 312,075 ÷ 1,082.486 s = 288.3 output tokens/s**（DSH `decodeTokens / decodeMs` 口径，整段会话平均，不代表峰值；不将渲染 FPS 与它混算）
+- 期间发生 6 次上下文压缩（`compaction/start` / `end` 各 6 次），模型仍持续完成 214 条回复，说明长程工具调用任务能保持到交付
+
+> 复算脚本口径：读取 zstd 原始日志 → `turn/start|end` 求墙钟 → `assistant/message` 按 `turn` 汇总 `usage`；与 `.dsh\storages\session_projcache\sessions\session-9cbc6ab2-….json` 的 `sessionStats/tokenUsage` 完全一致。
+
+---
+
+## 📦 产物在哪里
+
+### 本机生成产物（工作区 `E:\test\`）
+
+| 路径 | 产出者 | 说明 |
+| --- | --- | --- |
+| `src/`（生成主体时 24 个 JS 文件；现 25 个） | **Qwen4**（后续新增 `src/utils/gpu.js` 为发布阶段） | `world/` 场景、`textures/canvas.js`、`materials.js`、`fx/`、`controls/`、`ui/hud.js`、`utils/`、`main.js`；当前源码共 25 文件、约 6,551 行 |
+| `index.html`、`vite.config.js`、`package.json`、`package-lock.json` | **Qwen4** | Vite 入口、配置、three `^0.169.0` 与 Vite `^5.4.8` 依赖清单 |
+| `dist/` | **Qwen4** 代码经 Vite 构建 | 初版交付的构建目录；其 `dist/index.html` 引用外部模块，`file://` 直开会被 CORS 拦截，因此才有 turn 4 |
+| `scripts/make-single.mjs` | **Qwen4（turn 4）** | 把 Vite 产物内联成单文件；发布阶段扩展为同步输出 `docs/index.html` |
+| **`铁匠街.html`** | **Qwen4（turn 4 生成并正式呈现）** | 零依赖离线单文件，首次创建 14:15:03.562；模型交付时约 677 KB；当前版本经发布阶段重新构建为 696,774 bytes（含 GPU 诊断 HUD） |
+| `README.md`（初版） | Qwen4 | turn 3/4 写过的初版说明；**你现在读到的模型卡已由发布阶段重写** |
+| `docs/screenshots/*.png`、`docs/generation-record.json`、`PROMPT.md`、`scripts/launch-gpu.ps1`、`src/utils/gpu.js`、当前 README | 发布阶段（DeepSeek Harness 另一会话） | 真实截图、模型卡与证据归档、GPU 启动/诊断、Pages 入口；不冒充 Qwen4 的原始输出 |
+
+### 生成过程记录（本机 DSH 数据）
+
+| 内容 | 位置 | 规模 |
+| --- | --- | --- |
+| 原始生成会话（含提示词、每条模型回复、工具调用、用量、错误） | `%USERPROFILE%\.dsh\sessions\--E-test--\session-9cbc6ab2-d9f7-4450-a079-598c843e5778\session.v4.jsonl.zstd` | 2,138,885 bytes；最后写入 14:19:10 |
+| 会话投影缓存（标题、模型选择、统计 totals） | `%USERPROFILE%\.dsh\storages\session_projcache\sessions\session-9cbc6ab2-d9f7-4450-a079-598c843e5778.json` | 88,949 bytes |
+| DSH 本地模型配置 | `%USERPROFILE%\.dsh\profiles\desktop\cordis.patch.yml` 的 `llm-pi-ai.providers.basalt` | provider `basalt`，端点 8088，模型 `qwen4` |
+| 原始提示词（本仓库公开） | [PROMPT.md](PROMPT.md) | 7,315 bytes，2,953 字符，SHA-256 已记录 |
+| 原始提示词 + 时间线 + tokens（本仓库公开的脱敏汇总） | [docs/generation-record.json](docs/generation-record.json) | 机器可读 JSON |
+
+> 原始日志除用户提示词外还含系统提示、模型内部推理和其它会话内容，因此**不整份上传**；公开仓库只放用户原始提示词与聚合统计，完整原件留在本机上述路径。
+
+### 模型与推理运行时（本机 `C:\models\basalt\`）
+
+| 内容 | 位置 |
+| --- | --- |
+| 权重 | `C:\models\basalt\models\Qwen4-35B-A3B-NVFP4.basalt`（32.02 GiB） |
+| Basalt v0.11.0 可执行文件 | `C:\models\basalt\v0.11.0\basalt-v0.11.0-windows-x64\bin\basalt.exe` |
+| 运行时配置（已脱敏字段见模型卡） | `C:\models\basalt\basalt_config.json` |
+| 历史累计运行计数（非本项目专用） | `C:\models\basalt\basalt_config.totals.json`；截至审计含 requests 597 等累计值，不能当成本项目用量；本项目用量以 DSH 原始会话为准 |
+
+### 线上镜像（发布阶段整理）
+
+- GitHub 仓库：<https://github.com/zhaijinzhou/blacksmith-street>
+- GitHub Pages 实机可玩版：<https://zhaijinzhou.github.io/blacksmith-street/>（`docs/index.html`）
+- Release：<https://github.com/zhaijinzhou/blacksmith-street/releases>
+
+> 权重文件 32 GiB 与完整会话日志不进入 Git；本仓库是生成产物的公开镜像 + 可核验的模型卡。
+
+---
+
+## 🖼 展示面：模型把提示词做成了什么
+
+以下三张是**最终发布版的真实渲染截图**，不是概念图。场景主体（石木建筑、铁匠铺、炉火、室内道具、夜间灯火）由 Qwen4 按上面的提示词生成；右上角的 GPU 状态 HUD 是发布阶段新增的运行诊断，不改变模型原始场景设计。
 
 ### ① 黄昏全景 · 秋日街区
 
-![秋日黄昏下的中世纪街区，暖橙色天空、红瓦屋顶、石墙与木梁、街灯和远处群山](docs/screenshots/hero-dusk.png)
+![秋日黄昏下的中世纪街区，暖橙天空、红瓦屋顶、石墙木梁、街灯与远山](docs/screenshots/hero-dusk.png)
 
-- **第三人称轨道视角**，默认全景：535 draw calls / 806,895 三角面 / 1,010 points。
-- 低角度夕阳做唯一投影源，PBR 石墙、灰泥、木材、屋瓦、金属在逆光与雾气里分层。
-- 右上角绿色 `⚡ GPU 加速 · NVIDIA GeForce RTX 5070 Ti` + `240 fps` 说明本机已真正用上独立显卡。
+- 提示词里的「约 80×100 米城镇、5 米宽弯曲石板街、8–12 栋高低错落建筑、远山森林、秋季黄昏」变成了可实时渲染的全景。
+- 第三人称默认机位：535 draw calls / 806,895 三角面 / 1,010 点精灵；右上角实测 240 fps，`⚡ GPU 加速 · NVIDIA GeForce RTX 5070 Ti`。
 
 ### ② 第一人称 · 走进铁匠铺
 
-![第一人称站在铁匠铺内部，正对发光的锻造炉，周围有烟罩、风箱、水桶、工具墙和石砖墙](docs/screenshots/forge-interior.png)
+![第一人称在铁匠铺内正对发光锻造炉，周围有石砖墙、木桶、风箱、工具与梁柱](docs/screenshots/forge-interior.png)
 
-- 按 HUD「第一人称」或 `V` 切换；从街道可进入双开敞门的铁匠铺内部。
-- 锻造炉口有暖色体积感辉光、向上飘的火星、铁砧、风箱、淬火桶、木桶、工具墙和石砖墙。
-- 室内视角：90 draw calls / 709,037 三角面，仍然 240 fps；说明不是只有「一张好看的外景」，内部也有可探索内容。
+- 对应提示词第三、八节：石砖外壳拱形炉口、高温炭火辉光、铁砧、风箱、淬火桶、工作台、工具墙、木梁与可进入室内。
+- 室内机位：90 draw calls / 709,037 三角面 / 240 fps（室内可见集合更小）。
 
 ### ③ 夜晚 · 炉火与暖窗
 
-![铁匠街夜景：深蓝星空下，炉火、暖黄窗灯和街灯在雾里发光](docs/screenshots/night-lights.png)
+![深蓝星空下的铁匠街夜景，炉火、窗灯和街灯在雾中发光](docs/screenshots/night-lights.png)
 
-- 按 `N` 或 HUD「昼夜切换」：约 2.5 秒平滑过渡，太阳→月亮、天空/雾色/半球光/点光源/星空一起插值。
-- 炉火带有不规则闪烁，暖窗与街灯成为夜景主光源；ACES Filmic 色调映射 + Bloom 让高亮不过曝、暗部仍有层次。
-
----
-
-## 🧭 这是什么模型？
-
-| 维度 | 实现 |
-| --- | --- |
-| **模型类别** | 程序化实时世界 / 可交互 3D 场景（Procedural Real-time World）。输入不是 prompt，而是固定随机种子；输出是一整个能实时渲染、能走动、能切昼夜的三维街区。 |
-| **几何建模** | `ExtrudeGeometry` / `LatheGeometry` / `TubeGeometry` / 自定义 loft 组合出建筑、屋顶、工具与铁匠铺；瓦片、草丛、落叶、花等用 `InstancedMesh` 批量绘制；街道路面沿样条曲线铺设。 |
-| **表面材质** | `MeshStandardMaterial` PBR 为主，玻璃/水等用 `MeshPhysicalMaterial`；`map` / `normalMap` / `roughnessMap` 等贴图全部来自 `CanvasTexture` 程序化绘制（石墙、灰泥、木纹、瓦面、金属、布料、皮革、旗帜、书页、火焰贴图…）。 |
-| **光照系统** | 低角度夕阳方向光（唯一投影源，2048² PCFSoft 阴影贴图）+ 半球环境光 + 夜间月光 + 最多 18 盏有限集合点光源（炉火/窗灯/灯笼），物理 candela 风格强度与距离衰减；阴影只在首帧和昼夜过渡时刷新。 |
-| **大气与后期** | 三色渐变天空穹顶 Shader + 420 颗夜间星星 + `FogExp2`；`EffectComposer`: RenderPass → UnrealBloomPass → OutputPass，ACES Filmic 色调映射，输出 sRGB。 |
-| **动态元素** | 招牌摆动、旗帜、风箱、炉火面片等由 `registry.animators` 驱动；炉口火星、烟囱烟雾、空气浮尘使用带逐点 size/alpha 的自定义 `Points` 着色器；150 片飘落秋叶用 `InstancedMesh`；粒子位置在 CPU 更新、绘制在 GPU。 |
-| **可交互性** | 第一人称步行：WASD/方向键、Shift 疾跑、Q/E 键盘转向、鼠标视角（Pointer Lock）或拖拽回退；第三人称 Orbit 旋转/缩放/平移；OBB 碰撞推挤、贴地、行走头部摆动；HUD 可切视角、昼夜、光照强度、雾气、Bloom、重置场景。 |
-| **可复现性** | 固定主种子 `20261227`（`mulberry32`），各模块独立随机流：地形 +11、道路 +22、建筑 +33、铁匠铺 +44、道具 +55、植被 +66、粒子 +77、布局 +88；同一版本每次加载布局一致。 |
-| **部署形态** | Vite 构建后把全部 JS/CSS 内联进一个 HTML；免安装、免服务器、免联网，双击即可离线运行。 |
-
-> 一句话：**它更像一个「可执行的微缩世界」而不是一张静态模型图**——几何在启动时生成，光照每帧计算，粒子与相机持续更新；真正被「部署」到浏览器里运行的是这套世界生成与渲染逻辑。
+- 对应提示词第七节：DirectionalLight 低角度夕阳、HemisphereLight、暖橙 PointLight、实时阴影、FogExp2、灯火亮度波动、克制的 Bloom、ACESFilmicToneMapping。
+- 按 `N` 或 HUD 切换后 2.5 秒过渡到 `nightness=1`：月/星/窗灯/炉火全开，仍为 240 fps。
 
 ---
 
-## 🎛 调参与关键规格
+## 🧩 生成产物的能力清单
 
-> 说明：本项目没有训练权重、学习率、batch size、epoch、temperature、top-p、困惑度之类指标。下面列出等价于「模型卡参数」的全部关键设置；数值均直接取自源码常量与最终构建的运行时读数。
+| 提示词要求 → 最终交付物中的实现 | 归属 | 验证 / 说明 |
+| --- | --- | --- |
+| 模块化程序化建模：建筑、屋顶瓦片、烟囱、门窗、阳台、酒馆/杂货铺/仓库/马厩/水井等 | Qwen4 生成 | `src/world/buildings.js`、`buildingParts.js`、`layout.js` 等；全景/内景截图 |
+| 铁匠铺室内锻造区：炉、炉口炭火、铁砧、风箱、淬火桶、工作台、磨刀石、武器工具 | Qwen4 生成 | `world/blacksmith.js`、`weapons.js`；第一人称内景图 |
+| 武器/工具用 ExtrudeGeometry、LatheGeometry、TubeGeometry 与自定义几何组合 | Qwen4 生成 | 源码几何工厂 `utils/geo.js` 与各模块；模型在 turn 1/3 多次自检修复 merged 几何问题 |
+| 程序化 PBR 材质：石/木/瓦/金属/布/皮革等风化纹理与法线/粗糙度 | Qwen4 生成 | `materials.js`、`textures/canvas.js`；无外部美术资源 |
+| 弯曲石板路、自然道具、秋季植被、远山与森林 | Qwen4 生成 | `world/road.js`、`props.js`、`nature.js`、`terrain.js` |
+| 夕阳/月光/炉火/窗灯、实时阴影、雾、Bloom、ACES、昼夜切换 | Qwen4 生成 | `fx/lighting.js`、`fx/postfx.js`；三张实机截图与夜景切换实测 |
+| 粒子：火星、烟、浮尘、飘叶、轻摆；固定种子可复现 | Qwen4 生成 | `fx/particles.js`、`config.js`；运行效果见截图 |
+| 第一人称 WASD/Shift/QE + 第三人称 Orbit、碰撞、昼夜/雾/Bloom/光照滑杆、重置 | Qwen4 生成 | `controls/fps.js`、`controls/orbit.js`、`ui/hud.js`；模型 turn 3 修复输入门控与出生点 |
+| 构建为可交付项目；`file://` 单文件离线版 | Qwen4（turn 4） | `npm run build` 初版通过；`scripts/make-single.mjs`、`铁匠街.html` |
+| **GPU 加速启动器、适配器检测/警告、真实帧率 HUD、GitHub Pages、模型卡** | **发布阶段增补** | `scripts/launch-gpu.ps1`、`src/utils/gpu.js`、当前 README 等；不计入 Qwen4 原始生成 |
 
-### 1) 世界生成与相机
+---
+
+## 📊 能力表现
+
+### A. 生成模型（本地千问4 35B）的实测表现
+
+| 维度 | 首轮生成 turn 1–3 | 同会话全部 5 轮 |
+| --- | ---: | ---: |
+| 墙钟跨度 | **34 分 02.193 秒**（含 54.371 秒错误等待） | **42 分 05.595 秒**（含用户阅读间隔） |
+| 有效推理/工具执行 | 模型回复 192 条；工具调用 266 次 | 模型回复 214 条；工具调用 291 次；DSH 记录 llmMs 21 分 56.981 秒 + toolMs 10 分 33.535 秒 |
+| 输出 tokens | **294,879** | **312,075** |
+| 未缓存输入 | 842,620 | 968,440 |
+| 缓存命中读取 | 23,146,861 | 25,686,038 |
+| 平均解码速度 | —（DSH 只给全会话 decodeMs） | **≈288.3 output tokens/s** |
+| 中断/恢复 | RAM 低水位中止 2 次，恢复后完成 | 全部任务最终 completed |
+| 交付物 | 可构建的 Vite/Three.js 场景项目 | + 可双击离线单文件 + 窗口调整 |
+
+**从这些记录能看到的能力**：单条 2,953 字符、覆盖面很广的中文需求，被拆成 192 次模型回复、266 次工具调用完成从零编码；能自己写模块、跑构建、看浏览器/截图、定位并修运行时错误（merge 几何、光照强度、输入、统计口径等），并在长上下文里通过 6 次压缩继续工作直到交付。最终源码在 turn 3 经 Vite 构建通过，turn 4 进一步做成离线可用单文件。
+
+**同时要如实写明的边界**：
+
+- 不是「一次生成零错误」。首轮被宿主内存保护打断两次（不是模型 API 格式错误），恢复后靠已有文件和检查点续作；编码过程也有多轮自检修复。
+- 生成模型 turn 3/4/5 对低帧率的解释（「虚拟显示适配器把 rAF 钳制在 20fps」等）**不准确**。发布阶段独立排查发现真正原因是 Edge 关闭硬件加速走 WARP 软件光栅化，真实只有约 8 fps；并且旧 HUD 因 dt 截断把 8 误显示成 20。该修复与 240 fps 成绩属于发布阶段加固，不应算作 Qwen4 的推理或建模成绩。
+- 以上是**单模型本地自测记录**，没有其它模型在同一提示词、同一机器上的对照；不引用营销跑分，不宣称排名。
+
+### B. 生成产物的运行表现（下游渲染）
+
+> 这一节回答「做出来的东西跑得怎么样」，与上一节大语言模型的推理速度不是同一指标。
+
+| 渲染路径 | 实际 WebGL 适配器 | 窗口内区分辨率 | 平均帧间隔 | 帧率（3 次 × 3 秒 rAF 采样） |
+| --- | --- | --- | --- | --- |
+| 🐌 CPU 软件渲染：本机默认 Edge（硬件加速被关闭） | ANGLE (Microsoft, **Microsoft Basic Render Driver** … Direct3D11 / WARP) | 1256 × 708 | 122.4 – 125.3 ms | **7.98 – 8.17 fps**，修正后 HUD 显示 8 fps |
+| ⚡ GPU：一键启动器实际窗口 · Chrome 159 | ANGLE (NVIDIA, **GeForce RTX 5070 Ti** … Direct3D11) | 1584 × 921 | **4.17 ms**（p50 4.2，p95 4.3） | **240.04 fps** × 3 |
+| ⚡ GPU：Chrome 标准开发窗口 | 同上 | 1264 × 705 | 4.17 ms | **240.05 fps** × 3 |
+| ⚡ GPU：Chrome 大窗口 | 同上 | 2544 × 1345 | 4.17 ms | **240.05 fps** × 3 |
+
+- 240 fps 是桌面 240 Hz 刷新率/`requestAnimationFrame` 节拍上限，不代表 GPU 已到极限；硬件路径相对软件 WARP 实测约 **30 倍**帧率。
+- GitHub Pages 线上同构建用硬件 Chrome 复测：240.05 / 239.69 / 240.06 fps，适配器为 RTX 5070 Ti；线上入口 HTTP 200，内容与 `docs/index.html` SHA-256 一致。
+- 渲染负载：黄昏全景 535 draws / 806,895 tris / 1,010 points；铁匠铺内景 90 draws / 709,037 tris；约 506 geometries、51 textures、37 shader programs（随视角微小浮动）。
+- 这些数字是**产物作为 WebGL 应用的运行性能**，不是 Qwen4 的生成速度；两边不要混为一谈。
+
+---
+
+## 🎛 产物侧调参：Three.js 场景与渲染规格
+
+> 以下是 Qwen4 写出的场景代码在最终版本中的关键参数（以及发布阶段对 HUD/帧率的修正）。它们是「生成物的调参」，不是大模型训练或采样超参。
+
+### 1）世界生成与相机
 
 | 参数 | 值 | 含义 |
 | --- | --- | --- |
-| `SEED` | `20261227` | 全局主随机种子，保证可复现 |
+| `SEED` | `20261227` | 固定主种子，场景可复现 |
 | `WORLD.block` | `80 × 100` m | 核心街区范围（x × z） |
 | `WORLD.groundSize` | `460` m | 含远景的地面总边长 |
-| `WORLD.streetWidth` | `5` m | 街道宽度 |
-| `WORLD.streetSetback` | `3.2` m | 街道两侧建筑退让距离 |
-| 街道中心线 | 9 个控制点，自南向北蜿蜒（z: -54 → +52） | 形成柔和弯街而不是笔直棋盘 |
-| 相机 FOV / near / far | `62°` / `0.1 m` / `900 m` | 透视相机 |
-| Orbit 初始机位 / 目标 | `[26, 18, 34]` / `[-2, 3, 2]` | 全景展示默认构图 |
-| Orbit 距离限制 / 俯仰上限 | `4–180 m` / `π × 0.495` | 不穿地、不飞出场景 |
-| Orbit 阻尼 | `dampingFactor = 0.06` | 拖拽收手的惯性 |
-| 第一人称眼高 | `1.7 m` | 贴近真实成人视平线 |
-| 步行 / 疾跑速度 | `3.4` / `6.0 m/s` | 可慢慢逛也可快速穿街 |
-| 玩家碰撞半径 / 活动边界 | `0.35 m` / `±210 m` | OBB 推挤求解 + 世界边界夹取 |
-| 第一人称传送样例 | `铁匠街.html?tp=smith`（再点第一人称） | 直接站到铁匠铺门口，用于展示/调试 |
+| `WORLD.streetWidth` / `streetSetback` | `5` m / `3.2` m | 弯曲街道宽、建筑退让 |
+| 街道中心线 | 9 个控制点，z: −54 → +52 | 南→北蜿蜒而非规则网格 |
+| FOV / near / far | `62°` / `0.1` / `900` m | 透视相机 |
+| Orbit 初始机位 / 目标 | `[26,18,34]` / `[-2,3,2]` | 默认全景构图 |
+| Orbit 距离 / 俯仰 / 阻尼 | `4–180 m` / `π×0.495` / `0.06` | 不穿地、不飞远、带惯性 |
+| 第一人称眼高 / 半径 | `1.7 m` / `0.35 m` | WASD 漫游与 OBB 推挤 |
+| 步行 / 疾跑 | `3.4` / `6.0 m/s` | 可慢逛可快跑 |
+| 开发传送 | `?tp=smith` 后点第一人称 | 直接进铁匠铺内景用于展示 |
 
-### 2) 渲染器档位
+### 2）渲染器与阴影
 
 | 参数 | 值 |
 | --- | --- |
-| 上下文 | WebGL2，`antialias: true`，`powerPreference: 'high-performance'` |
-| 像素比 | `min(2, devicePixelRatio)`；本机 DPR = 1，渲染分辨率与 CSS 像素 1:1 |
-| 阴影 | `PCFSoftShadowMap`；方向光阴影贴图 2048 × 2048；`autoUpdate = false`，首帧/昼夜过渡期间按需刷新 |
-| 阴影相机 | left/right `±62 m`，top/bottom `±62 m`，near `10`，far `260` |
-| 阴影偏移 | bias `-0.0004`，normalBias `0.45` |
-| 色调映射 | `ACESFilmicToneMapping`，`toneMappingExposure = 1.18` |
-| 输出色彩空间 | `SRGBColorSpace` |
-| 统计方式 | `renderer.info.autoReset = false`，按整帧手动 reset，计入后处理各 pass |
+| 上下文 | WebGL2，`antialias: true`，`powerPreference:'high-performance'` |
+| 像素比 | `min(2, devicePixelRatio)`；实测机 DPR 1 |
+| 阴影 | `PCFSoftShadowMap`，方向光贴图 `2048×2048` |
+| 阴影相机 / 偏移 | `±62 m` 正交范围，near 10 / far 260；bias −0.0004，normalBias 0.45 |
+| 阴影刷新 | `autoUpdate=false`；首帧与昼夜过渡期间按需刷新，静态帧不重算 |
+| 帧统计 | `info.autoReset=false`，每帧手动 reset 计入后处理全 pass；HUD fps 用未截断真实 dt |
 
-### 3) 光照、大气与后处理
+### 3）光照、大气、后期
 
 | 参数 | 黄昏 Dusk | 夜晚 Night |
 | --- | --- | --- |
-| 太阳/月亮主方向光强度 | `3.1`（暖橙 `#ffa050`） | `0.28`（冷月光色 `#8aa8d8`） |
-| 主光位置 | `[34, 26, 60]` 低角度东南夕阳 | `[-50, 40, -50]` |
-| 半球光强度 | `0.85` | `0.30` |
-| 额外月光方向光强度 | `0` | 最多 `0.5`（随 nightness 后半段淡入） |
-| 点光源亮度倍率 `pointScale` | `1.0` | `1.7` |
-| 雾（`FogExp2`）密度 | `0.0065` | `0.0065 × 1.35 ≈ 0.00878`；关闭时 `0.00001` |
-| 天空穹顶 | 球半径 `420 m`，32 × 20 分段，BackSide 三色渐变 Shader | 夜空三色 + 星星透明度最高 0.9 |
-| 星星 | — | `420` 个点，仅上半球，`sizeAttenuation:false` |
-| 昼夜过渡 | `nightness: 0 → 1` 线性插值，`2.5 s` 完成 | 反向同样 2.5 s |
-| 点光源上限 / 衰减 | 最多 `18` 盏，`decay = 1.8`；炉火 `distance = 11 m`，灯/窗 `7.5 m` | 强度随昼夜倍率同步过渡，炉火多频正弦叠加闪烁 |
-| 点光源基准强度 | `registry intensity × 14`（物理 candela 风格换算） | 光照滑杆范围 `0.1–2.5`，默认 `1.0` |
-| Bloom | `UnrealBloomPass(strength 0.38, radius 0.55, threshold 0.82)`，可开关 | 同左 |
-| 后期管线 | RenderPass → UnrealBloomPass → OutputPass | 同左 |
+| 主方向光强度 | `3.1`（暖橙 `#ffa050`） | `0.28`（冷月光色 `#8aa8d8`） |
+| 主光位置 | `[34,26,60]` 低角度东南夕阳 | `[-50,40,-50]` |
+| 半球环境光 | `0.85` | `0.30` |
+| 额外月光方向光 | 0 | 最多 `0.5` |
+| 点光源亮度倍率 | `1.0` | `1.7` |
+| `FogExp2` 密度 | `0.0065` | `×1.35 ≈ 0.00878`；关雾时 `0.00001` |
+| 天空穹顶 | 三色渐变 Shader，半径 420 m，32×20 段 BackSide | 夜空渐变；420 颗星透明度最高 0.9 |
+| 点光源 | 最多 `18` 盏，candela 风格基准 `registry intensity ×14`，decay `1.8`；炉火距离 11 m，窗/灯 7.5 m，闪烁为多频正弦 | 随 nightness 同步过渡；滑杆 0.1–2.5，默认 1.0 |
+| 昼夜过渡 | nightness 0→1 线性 2.5 s | 反向同速 |
+| 后处理 | RenderPass → UnrealBloomPass(`strength 0.38, radius 0.55, threshold 0.82`) → OutputPass；ACESFilmic 曝光 1.18，输出 sRGB | 同左，Bloom 可开关 |
 
-### 4) 粒子与动态细节
+### 4）粒子与动态细节
 
-| 系统 | 数量 / 参数 | 绘制方式 |
+| 系统 | 数量 / 参数 | 绘制 |
 | --- | --- | --- |
-| 熔炉火星 | 每个炉口发射器 `90` 粒子；寿命 `0.8–2.0 s`，初速向上 `0.7–1.9 m/s`，微重力、正弦湍流、暖色渐变 | 自定义 Points，Additive Blending，`depthWrite:false` |
-| 烟囱烟雾 | 每个烟囱 `9` 粒子；寿命 `4.5–7.5 s`，边升边扩散 `0.35 → 2.55` 尺寸，淡入淡出 | 自定义 Points，Normal Blending |
-| 空气浮尘 | `320` 粒子，在约 `80 × 7 × 96 m` 空间内做低频正弦漂浮 | 自定义 Points，Additive Blending |
-| 飘落秋叶 | `150` 片，三色金橙红，受风偏移、三轴旋转、落地后回到树冠 | InstancedMesh + `alphaTest:0.42` 程序化叶形贴图 |
-| 屋顶瓦片 / 石缝杂草 / 地面落叶 | 由世界模块批量写入 `registry`，主循环统一 InstancedMesh 实例化 | 每种材质一次绘制调用 |
-| 点精灵尺寸衰减 | `gl_PointSize = aSize × pixelRatio × (240 / max(1,-mv.z))` | 顶点着色器内完成 |
-
----
-
-## 🚀 本地部署状态
-
-| 项 | 状态 / 实测值 |
-| --- | --- |
-| 部署日期 | 2026-12-27（Asia/Shanghai） |
-| 交付物 | 根目录 `铁匠街.html` 单文件（696,774 bytes ≈ 680 KB，无外部请求）；`docs/index.html` 为同一份产物的 Pages 入口（逐字节一致） |
-| 构建链 | Vite 5.4.21 + Three.js 0.169.0；`npm run build:single` 重新构建并同步生成 Pages 入口 |
-| 本机系统 | Windows 11 专业工作站版，Build 26200；桌面 2560 × 1440 @ 240 Hz；DPR = 1；16 个逻辑处理器 |
-| 本机显卡 | NVIDIA GeForce RTX 5070 Ti，驱动 32.0.16.1664（另有一个 MuMu 虚拟显示适配器，不参与 WebGL 渲染） |
-| 实测浏览器 | Chrome 159.0.8154.113（独立 GPU 配置目录，应用窗口）；Edge 159 全新配置交叉验证结果一致 |
-| WebGL 后端 | WebGL2 / ANGLE Direct3D11（硬件） |
-| 实际适配器字符串 | `ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)` |
-| 页面内状态 | `window.__smith.gpu.software === false`；HUD 绿色 `⚡ GPU 加速 · NVIDIA GeForce RTX 5070 Ti` |
-| 稳定性 | 最终构建经启动器冷启动 → 自动核验 → 三次连续 3 秒采样 → 正常关闭，无报错；关闭后无残留测试进程 |
-| 默认 Edge 的状态 | ⚠ 该用户配置中 `hardware_acceleration_mode.enabled = false`，WebGL 回退 WARP 软件渲染；页面显示橙色警告 `⚠ CPU 软件渲染` 并提示使用 GPU 启动器（**未改动日常 Edge 配置**） |
-
-### 一键打开（Windows，推荐）
-
-双击根目录的 **`启动铁匠街（GPU加速）.cmd`**。
-
-- 启动器由 `scripts/launch-gpu.ps1` 实现，使用 `%LOCALAPPDATA%\TiejiangStreet\GpuBrowserProfile` **独立浏览器配置目录**启动 Chrome（未安装则回退 Edge）的 `--app` 无地址栏窗口。
-- 独立配置默认开启硬件加速，不继承日常 Edge 的禁用项；也不会碰你的书签、密码、扩展或登录数据。
-- 关键启动参数：`--use-angle=d3d11 --ignore-gpu-blocklist --enable-gpu-rasterization --enable-zero-copy --force_high_performance_gpu`。
-- 页面自身无法把已被浏览器指定的 WARP 上下文「切回」GPU（`powerPreference` 只是偏好提示）；所以要真正用上显卡，入口和浏览器配置必须一起对。启动器解决的就是这一层。
-
-### 其它打开方式
-
-| 方式 | 说明 |
-| --- | --- |
-| 在线版 | <https://zhaijinzhou.github.io/blacksmith-street/>（GitHub Pages，内容与离线单文件相同） |
-| 直接打开离线文件 | 用**已开启硬件加速**的 Chrome / Edge / Firefox 打开 `铁匠街.html`，无需服务器或联网 |
-| 希望日常直接双击 HTML 也用 GPU | 在 Edge「设置 → 系统和性能」开启「在可用时使用图形加速」，完全退出并重启 Edge |
-| 开发模式 | `npm install` → `npm run dev`（Vite 开发服务器，默认 `127.0.0.1:5173`） |
-| 重新出单文件 | `npm run build:single`（同时更新根目录 `铁匠街.html` 与 `docs/index.html`） |
-| 预览生产构建 | `npm run build` → `npm run preview -- --port 4173 --strictPort`；`dist/index.html` 需经 HTTP 访问，直接双击会被 `file://` 的 CORS 拦截 |
-
-> 若构建遇到 Windows 临时文件 `EBUSY`：先在 PowerShell 执行 `$env:TMP='E:\test\.tmp'; $env:TEMP='E:\test\.tmp'` 再构建。
-
----
-
-## 📊 能力表现（Benchmark）
-
-### 实验设置
-
-- **被测对象**：同一台机器、同一份最终构建、同一个默认第三人称机位；只有浏览器渲染路径不同。
-- **硬件组**：Chrome 159，独立配置目录 → ANGLE Direct3D11 直接调用 NVIDIA RTX 5070 Ti。
-- **软件对照组**：Edge 159 + 关闭硬件加速的用户配置（等价于本机默认双击 HTML 的路径）→ Microsoft Basic Render Driver（WARP，CPU 光栅化）。
-- **测量方法**：通过浏览器调试协议在页面内用 `requestAnimationFrame` 时间戳统计连续帧间隔，丢弃前 2 帧预热，每个工况连续采样 3 次 × 3 秒（每次约 721 帧 / 24–26 帧），取结果如下。HUD 的 fps 使用真实帧间隔统计，仿真步长仍单独限制在 50 ms，防止慢帧导致动画跳变。
-- **采样日期**：2026-12-27。
-
-### 帧率 / 帧时间
-
-| 渲染路径 | 实际 WebGL 适配器 | 渲染内区分辨率 | 平均帧间隔 | 帧率（三次采样） |
-| --- | --- | --- | --- | --- |
-| 🐌 CPU 软件渲染：默认 Edge，硬件加速关闭 | ANGLE (Microsoft, **Microsoft Basic Render Driver** … Direct3D11) | 1256 × 708 | 122.4 – 125.3 ms（p50 ≈ 121–125 ms） | **7.98 – 8.17 fps**，HUD 显示 `8 fps` |
-| ⚡ GPU 硬件加速：一键启动器实际窗口 | ANGLE (NVIDIA, **GeForce RTX 5070 Ti** … Direct3D11) | 1584 × 921 | **4.17 ms**（p50 4.2 ms，p95 4.3 ms） | **240.04 fps** × 3 次 |
-| ⚡ GPU 硬件加速：Chrome 标准开发窗口 | 同上 | 1264 × 705 | 4.17 ms（p50 4.2 ms，p95 4.3 ms） | **240.05 fps** × 3 次 |
-| ⚡ GPU 硬件加速：Chrome 大窗口 | 同上 | 2544 × 1345 | 4.17 ms（p50 4.2 ms，p95 4.3 ms） | **240.05 fps** × 3 次 |
-
-> **读法**：桌面与虚拟显示输出上限为 240 Hz，因此 4.17 ms ≈ 1/240 s 是 rAF 的节拍上限，不是 GPU 已满载。能确认的是：从 1256×708 到 2544×1345，RTX 5070 Ti 路径都稳定跟上 240 Hz；CPU WARP 路径则只有约 8 fps。相对软件路径，GPU 路径实测帧率约 **30 倍**、平均帧间隔约降至 **1/29**。不声称超过 240 fps 的极限性能。
-
-### 渲染负载
-
-| 视角 | draw calls | 三角面 | 点精灵 | HUD 帧率 |
-| --- | ---: | ---: | ---: | ---: |
-| 黄昏全景（第三人称默认机位，含 Bloom/Output 后处理） | 535 | 806,895 | 1,010 | 240 fps |
-| 第一人称 · 铁匠铺内景 | 90 | 709,037 | 场景粒子系统持续运行 | 240 fps |
-| 夜间全景（同机位，月亮/星空/灯火全开） | 535 | 806,895 | 1,010 | 240 fps |
-
-渲染器资源统计（默认全景）：约 506 geometries、51 textures、37 Shader programs；不同视角/时间段会因可见对象与材质略有浮动。
-
-### 能力清单
-
-| 能力 | 状态 | 证据 / 备注 |
-| --- | --- | --- |
-| 程序化生成完整街区：地形、远山、曲线道路、沿街建筑、屋顶、石墙/木梁/灰泥细节 | ✅ | 展示图①实机全景 |
-| 程序化 PBR 材质库与运行时 Canvas 纹理 | ✅ | 源码 `textures/canvas.js`、`materials.js`；无任何外部图片/模型文件 |
-| 可进入的铁匠铺内部：锻造炉、烟罩、风箱、铁砧、淬火桶、工具墙、木桶等 | ✅ | 展示图②第一人称实机截图 |
-| 第三人称轨道浏览 + 第一人称步行/疾跑/视角切换 | ✅ | 展示图①②；源码 `controls/orbit.js`、`controls/fps.js` |
-| 昼夜切换：天空、雾、主光、半球光、月光、星空、点光源整体 2.5 s 过渡 | ✅ | 展示图③；程序化切换到 `nightness = 1` 后实拍，240 fps |
-| 雾气开关、Bloom 开关、全局光照强度滑杆、场景重置 | ✅ 已实现 | HUD 绑定见 `ui/hud.js`；默认全开时测得上述成绩 |
-| 粒子与动态：火星、烟、浮尘、飘叶、招牌/旗帜/炉火等 | ✅ | Fire/烟粒子在展示图①③可见；自定义 Points Shader + InstancedMesh |
-| 碰撞、贴地与步行手感 | ✅ 已实现 | OBB 推挤求解、半径 0.35 m、眼高 1.7 m、头部摆动；可亲自用 WASD 体验 |
-| 确定性复现 | ✅ | 固定种子 + 模块独立随机流；每次加载布局一致 |
-| GPU / CPU 渲染路径自诊断 | ✅ 实机双路径验证 | `src/utils/gpu.js` 读取 `WEBGL_debug_renderer_info`；硬件绿色状态、软件橙色警告均已截图核实 |
-
-### 已知边界（不吹成全能）
-
-- **不是机器学习模型**：没有权重、训练/微调、推理框架、token/s、困惑度、MMLU 之类分数；「参数」是场景与渲染参数。
-- **不是扫描/摄影测量模型**：是代码生成的风格化低多边形世界，纹理是 Canvas 程序化绘制，不追求照片级材质。
-- **性能依赖渲染路径**：本机 GPU 路径 240 fps 封顶；若浏览器关闭硬件加速，WARP 约 8 fps。换其它显卡、高 DPR 屏幕或移动端未做系统横评，不保证同样帧率。
-- **未做第三方对比实验**：没有拿其它项目做同一 benchmark，因此不写「跑赢某模型」之类结论；「能力就这样子」——如实展示它已经做到的与没做的。
+| 熔炉火星 | 每发射器 `90` 粒子，寿命 0.8–2.0 s，初速向上 0.7–1.9 m/s，微重力+正弦湍流+暖色渐变；实测约 270 粒子 | 自定义 Points，Additive，depthWrite false |
+| 烟囱烟雾 | 每烟囱 `9` 粒子，寿命 4.5–7.5 s，上升扩散，淡入淡出；实测约 72 粒子 | 自定义 Points，Normal Blending |
+| 空气浮尘 | `320` 粒子，约 80×7×96 m 空间低频漂浮 | 自定义 Points，Additive |
+| 飘落秋叶 | `150` 片三色叶，受风偏移、三轴旋转、落地回树冠 | InstancedMesh + alphaTest 0.42 |
+| 瓦片/石缝草/落叶等 | 世界模块收集后统一 `InstancedMesh`；静态装饰合并几何 | 批量绘制，降 draw calls |
+| 点尺寸 | `aSize × pixelRatio × (240 / max(1, −mv.z))` | 顶点着色器 |
 
 ---
 
@@ -254,29 +490,31 @@
 | 输入 | 作用 |
 | --- | --- |
 | `V` | 第三人称轨道 / 第一人称步行 切换 |
-| 第一人称：点击画面 | 锁定鼠标指针（`Esc` 释放） |
+| 第一人称：点击画面 | 锁定鼠标（`Esc` 释放）；未锁定时左键拖拽或 Q/E 也可转向 |
 | `W A S D` / 方向键 | 移动；`Shift` 疾跑 |
-| `Q` / `E` | 键盘转向（指针锁定不可用时的回退） |
-| 第一人称未锁定：左键拖拽画面 | 回退视角 |
-| `N` | 黄昏 / 夜晚 切换（2.5 秒过渡） |
+| `N` | 黄昏 / 夜晚 切换（约 2.5 秒） |
 | `F` | 雾气开关 |
-| 第三人称：左键旋转 / 滚轮缩放 / 右键平移 | Orbit 相机 |
-| 左上 HUD | 视角切换、昼夜切换、光照强度滑杆、雾气、Bloom、重置场景 |
-| 右上 HUD | 真实 fps、draw calls、三角面数、实际显卡适配器 / 软件渲染警告 |
-| `?tp=smith` URL 参数 | 把第一人称出生点放到铁匠铺门口（进入后点「第一人称」或按 `V`） |
+| 第三人称：左键 / 滚轮 / 右键 | 旋转 / 缩放 / 平移 |
+| 左上 HUD | 视角、昼夜、光照强度、雾气、Bloom、重置 |
+| 右上 HUD | 真实 fps、draw calls、三角面数、实际适配器；软渲染时橙色警告 |
+| `?tp=smith` | 第一人称出生点放到铁匠铺门口/进入后点第一人称，直接看内景 |
+
+### 打开方式
+
+- **Windows 离线 GPU 推荐**：双击根目录 `启动铁匠街（GPU加速）.cmd`。它用独立配置目录启动 Chrome（无则 Edge）应用窗口，不改动日常浏览器设置；页面内明确显示实际适配器。
+- **在线版**：<https://zhaijinzhou.github.io/blacksmith-street/>
+- **直接打开**：用已开启硬件加速的 Chrome / Edge / Firefox 打开 `铁匠街.html`，无需联网或服务器。
+- **开发**：`npm install` → `npm run dev`；`npm run build:single` 同步生成根离线文件与 `docs/index.html`。
+- GPU 启动器与软件渲染警告属于发布阶段增补；详见下节。
 
 ---
 
-## 🔍 GPU 排障记录：为什么一开始「像跑在 CPU 上」
+## 🔍 产物运行排障：渲染路径为什么一开始像跑在 CPU 上
 
-这不是错觉，也不是 `powerPreference: 'high-performance'` 没写——**是默认浏览器真的把 WebGL 交给了 CPU 软件光栅器**。
-
-1. 本机 `.html` 默认关联 Microsoft Edge（`MSEdgeHTM`）。Edge 用户配置 `Local State` 中 `hardware_acceleration_mode.enabled = false`。
-2. 检查 Edge 的 GPU 进程命令行，实际带有 `--use-gl=angle --use-angle=d3d11-warp-webgl --disable-gpu-compositing`；页面里 `WEBGL_debug_renderer_info` 返回 `ANGLE (Microsoft, Microsoft Basic Render Driver … Direct3D11)`，即 **WARP**。
-3. 同一份页面、同一台机器，用独立新配置的 Chrome / Edge 打开时返回 `ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti … Direct3D11)`，帧率从约 8 fps 升到 240 fps——**场景代码没变，变的是浏览器用哪块芯片渲染**。
-4. 修复分两层：
-   - **启动层**：`启动铁匠街（GPU加速）.cmd` + `scripts/launch-gpu.ps1` 用独立配置和硬件 ANGLE 参数启动，打开即用 GPU；
-   - **应用层**：`src/utils/gpu.js` 检测真实适配器，HUD 标明 `⚡ GPU 加速` 或 `⚠ CPU 软件渲染`；软件路径会在页面底部弹出解决办法，并把真实帧率如实显示为约 8 fps（旧版因使用上限截断后的 dt 会把 8 fps 误显示成 20 fps，已修正统计口径）。
+1. 本机 `.html` 默认关联 Edge，其用户配置 `hardware_acceleration_mode.enabled=false`；GPU 进程命令行出现 `--use-angle=d3d11-warp-webgl --disable-gpu-compositing`，WebGL 返回 `ANGLE (Microsoft, Microsoft Basic Render Driver …)`，即 **WARP 用 CPU 做光栅化**。这就是原始生成会话里「慢/卡」的真正根因，不是 Qwen4 推理，也不是场景必须依赖 CPU。
+2. 同一份页面用新配置的 Chrome/Edge 打开，适配器变为 NVIDIA RTX 5070 Ti / Direct3D11，帧率从约 8 fps 升到 240 fps；场景代码没变，变的是浏览器使用哪块芯片。
+3. 修复分两层：`scripts/launch-gpu.ps1` 用独立配置 + 硬件 ANGLE 参数启动；`src/utils/gpu.js` 读取真实适配器，绿色 `⚡ GPU 加速` 或橙色 `⚠ CPU 软件渲染` + 底部解决办法。HUD 改用真实帧间隔，修正旧版把 8 fps 报成 20 fps 的问题。
+4. **这两个修复是发布阶段（另一 DeepSeek 会话）做的**。Qwen4 原始生成里已经把 WebGL 场景/程序化纹理/光照写出来，但没有完成可靠的 GPU 诊断；它的成绩应按产物主体、turn 3 构建通过、turn 4 单文件交付来记，不把后续加固混进去。
 
 ---
 
@@ -284,42 +522,50 @@
 
 ```text
 .
-├─ 铁匠街.html                  # 离线单文件产物（680 KB，所有 JS/CSS 内联）
-├─ 启动铁匠街（GPU加速）.cmd     # Windows 一键 GPU 加速启动入口（纯 ASCII，编码安全）
-├─ index.html                   # Vite 源入口（HUD/加载遮罩/提示样式）
+├─ PROMPT.md                    # ★ 生成模型收到的原始提示词全文（2,953 字符，逐字节原样）
+├─ 铁匠街.html                   # 离线单文件（Qwen4 turn4 产出；发布阶段重建加诊断，696,774 bytes）
+├─ 启动铁匠街（GPU加速）.cmd      # 发布阶段：Windows GPU 启动入口
+├─ index.html                   # Vite 源入口
 ├─ package.json / package-lock.json / vite.config.js
-├─ README.md                    # 本模型卡 / 展示面 / 实测记录
+├─ README.md                    # 本模型卡（发布阶段重写）
 ├─ LICENSE                      # MIT
-├─ docs/                        # GitHub Pages 发布目录（main 分支 /docs）
-│  ├─ index.html                # 与根目录离线版逐字节一致的 Pages 入口
+├─ docs/
+│  ├─ index.html                # GitHub Pages 入口（与离线版同产物）
+│  ├─ generation-record.json    # ★ 原始会话审计汇总：提示词哈希、模型/调参、每轮用时/tokens、产物归属
 │  ├─ .nojekyll
 │  └─ screenshots/
-│     ├─ hero-dusk.png          # 黄昏全景（实机）
-│     ├─ forge-interior.png     # 第一人称铁匠铺（实机）
-│     └─ night-lights.png       # 夜景灯火（实机）
+│     ├─ hero-dusk.png          # 黄昏全景实机
+│     ├─ forge-interior.png     # 第一人称铁匠铺实机
+│     └─ night-lights.png       # 夜景灯火实机
 ├─ scripts/
-│  ├─ launch-gpu.ps1            # 独立配置 GPU 启动器（UTF-8 with BOM）
-│  └─ make-single.mjs           # 内联成单文件并同步输出 docs/index.html
+│  ├─ make-single.mjs           # Qwen4 turn4 起：内联单文件；发布阶段扩展输出 docs
+│  └─ launch-gpu.ps1            # 发布阶段：独立配置 GPU 启动器（UTF-8 with BOM）
 └─ src/
-   ├─ main.js                   # 渲染器 / 世界装配 / 主循环 / 真实帧率统计
+   ├─ main.js                   # 总装/主循环/Qwen4 原版 + 发布阶段真实帧率统计
    ├─ config.js                 # 种子、世界尺寸、街道控制点、调色板、相机
-   ├─ materials.js              # PBR 材质库
-   ├─ textures/canvas.js        # 程序化纹理工厂（石/木/瓦/布/皮/金属/纸/旗…）
-   ├─ utils/                    # random / geo / meshify / gpu 适配器检测
+   ├─ materials.js / textures/canvas.js
+   ├─ utils/                    # random / geo / meshify（Qwen4）；gpu.js（发布阶段）
    ├─ world/                    # registry / street / layout / terrain / road /
    │                            # buildingParts / buildings / weapons / blacksmith / props / nature
    ├─ fx/                       # lighting / particles / postfx
    ├─ controls/                 # orbit / fps
-   └─ ui/hud.js                 # HUD 绑定、GPU/软件状态显示、加载进度
+   └─ ui/hud.js                 # Qwen4 原 HUD + 发布阶段适配器状态/警告
 ```
 
 ---
 
+## 🧾 证据与复算
+
+- **提示词**：`PROMPT.md` 2,953 字符，SHA-256 `1eb73d94365e830d6e004764146514fd530c2463a81214d7142dd9d09f0abfef`；与原始日志首个 `goal.objective` 逐字符一致（仅去掉 DSH 运行时 `<goal_round>Objective` 包装）。
+- **模型归属**：逐条解析 `session.v4.jsonl.zstd` 的 `request/header`、`request/context`、`assistant/message.source`、`assistant/message.usage`；所有成功的项目生成回复均为 `provider=basalt, model=qwen4`。
+- **时间/tokens**：`turn/start`、`turn/end` 的毫秒时间戳；`assistant/message.usage` 按 turn 求和，与 DSH 投影 `sessionStats`（`turns=5, steps=216, llmMs=1316981, toolMs=633535, ttftMs=234495, ttftSteps=214, decodeMs=1082486, decodeTokens=312075`）和 `tokenUsage.totals` 对账。
+- **机器可读**：[docs/generation-record.json](docs/generation-record.json)。原始完整日志体积 2,138,885 bytes，保留本地；不在仓库公开模型权重或含内部推理的整份转录。
+
 ## 🧱 技术栈与许可
 
-- **运行时**：Three.js r169、WebGL2、原生 ES Modules、CSS、Canvas 2D 程序化纹理
-- **构建**：Vite 5.4.21、Node.js 脚本内联
-- **辅助**：Windows PowerShell 5.1+ 启动器（已按 UTF-8 with BOM 写入并通过 PS 5.1 / pwsh 7 解析校验）
+- **生成模型**：本地千问4 35B —— Qwen4 35B A3B · Basalt NVFP4（provider `basalt` / model `qwen4`，Basalt v0.11.0，GPU0，KV int8）
+- **生成产物**：Three.js r169、WebGL2、原生 ES Modules、Canvas 2D 程序化纹理、Vite 5.4.21；离线单文件零外部资源
+- **发布工程**：Vite 构建/内联脚本、PowerShell GPU 启动器、GitHub Pages、DSH 原始会话审计
 - **许可证**：[MIT](LICENSE) © 2026 zhaijinzhou
 
-如果这个可执行的小世界让你会心一笑，欢迎点个 ⭐，或者打开在线版亲自走进铁匠铺看看炉火。⚒
+**从一段 2,953 字的中文提示词，到一座能在 RTX 5070 Ti 上以 240 fps 走进去的铁匠街——主体由这台机器上的本地千问4 35B 一步步写成。** ⚒

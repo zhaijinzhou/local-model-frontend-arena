@@ -1,0 +1,193 @@
+{
+  "schema": "tiejiangjie-generation-record/v1",
+  "auditedAt": "2026-12-27T16:10:00+08:00",
+  "sourceOfTruth": {
+    "tool": "DeepSeek Harness (DSH)",
+    "sessionId": "session-9cbc6ab2-d9f7-4450-a079-598c843e5778",
+    "sessionTitle": "HTML文件无法打开及GPU加速问题",
+    "workspace": "E:\\test",
+    "rawTranscript": "%USERPROFILE%\\.dsh\\sessions\\--E-test--\\session-9cbc6ab2-d9f7-4450-a079-598c843e5778\\session.v4.jsonl.zstd",
+    "rawTranscriptBytes": 2138885,
+    "projectionCache": "%USERPROFILE%\\.dsh\\storages\\session_projcache\\sessions\\session-9cbc6ab2-d9f7-4450-a079-598c843e5778.json",
+    "note": "原始日志含系统提示、内部推理与其他会话内容，仓库只摘取用户原始提示词及聚合统计，不公开整份日志。"
+  },
+  "model": {
+    "role": "生成铁匠街项目主体的本地大语言模型",
+    "provider": "basalt",
+    "modelId": "qwen4",
+    "displayName": "Qwen4 35B A3B · Basalt NVFP4",
+    "nameAsGivenByOperator": "本地千问4 35B",
+    "quantization": "NVFP4",
+    "runtime": "Basalt v0.11.0 · windows-x64",
+    "runtimeExecutable": "C:\\models\\basalt\\v0.11.0\\basalt-v0.11.0-windows-x64\\bin\\basalt.exe",
+    "weightsFile": "C:\\models\\basalt\\models\\Qwen4-35B-A3B-NVFP4.basalt",
+    "weightsBytes": 34384266513,
+    "weightsGiB": 32.02,
+    "endpoint": "http://127.0.0.1:8088/v1",
+    "api": "openai-completions",
+    "runtimeConfigFile": "C:\\models\\basalt\\basalt_config.json",
+    "runtimeConfigObserved": {
+      "alias": "qwen4",
+      "gpu": 0,
+      "kvCacheType": "int8",
+      "serverMaxContext": 131072,
+      "serverPort": 8088
+    }
+  },
+  "inferenceSettings": {
+    "observedInEveryRawRequestHeader": {
+      "provider": "basalt",
+      "model": "qwen4",
+      "reasoningEffort": "max",
+      "maxTokens": 32768
+    },
+    "observedInRequestContext": {
+      "contextWindow": 262144
+    },
+    "dshProfileMapping": {
+      "reasoningEffortOff": "none",
+      "reasoningEffortLow": "low",
+      "reasoningEffortHigh": "high",
+      "reasoningEffortMax": "xhigh"
+    },
+    "samplingNote": "原始事件只记录 reasoningEffort 与 maxTokens；temperature / top_p / top_k 等采样值未出现在所审计的请求头或用量事件中，因此不填写、不猜测。"
+  },
+  "prompt": {
+    "extractedFrom": "原始会话首个 goal/change(operation=create).goal.objective；即用户下达的原始任务正文",
+    "verbatimFile": "PROMPT.md",
+    "characters": 2953,
+    "lines": 171,
+    "utf8Bytes": 7315,
+    "sha256": "1eb73d94365e830d6e004764146514fd530c2463a81214d7142dd9d09f0abfef",
+    "firstRequestAt": "2026-12-27T13:37:05.012+08:00"
+  },
+  "timeline": [
+    {
+      "turn": 1,
+      "purpose": "凭原始提示词从空工作区生成完整项目",
+      "start": "13:37:05.012",
+      "end": "13:54:46.461",
+      "wallSeconds": 1061.449,
+      "modelMessages": 87,
+      "toolCalls": 140,
+      "usage": { "uncachedInputTokens": 524290, "outputTokens": 237097, "cacheReadTokens": 9530805 },
+      "outcome": "error",
+      "error": "DSH RAM low guard: 1472 MiB free < 2048 MiB; request stopped (宿主内存保护，不是模型输出错误)"
+    },
+    {
+      "turn": 2,
+      "purpose": "自动恢复重试",
+      "start": "13:55:00.248",
+      "end": "13:55:00.831",
+      "wallSeconds": 0.583,
+      "modelMessages": 0,
+      "toolCalls": 0,
+      "usage": { "uncachedInputTokens": 0, "outputTokens": 0, "cacheReadTokens": 0 },
+      "outcome": "error",
+      "error": "DSH RAM low guard: 1536 MiB free < 2048 MiB; request stopped before producing output"
+    },
+    {
+      "turn": 3,
+      "purpose": "从已写出的文件与压缩检查点继续，完成修复、构建与自检",
+      "start": "13:55:41.415",
+      "end": "14:11:07.205",
+      "wallSeconds": 925.790,
+      "modelMessages": 105,
+      "toolCalls": 126,
+      "usage": { "uncachedInputTokens": 318330, "outputTokens": 57782, "cacheReadTokens": 13616056 },
+      "outcome": "completed",
+      "goalMarkedCompleteAt": "14:10:56.100"
+    },
+    {
+      "turn": 4,
+      "purpose": "用户反馈交付的 dist HTML 双击打不开且很卡；生成单文件离线版并交付",
+      "start": "14:14:10.630",
+      "end": "14:15:49.535",
+      "wallSeconds": 98.905,
+      "modelMessages": 12,
+      "toolCalls": 15,
+      "usage": { "uncachedInputTokens": 114019, "outputTokens": 10251, "cacheReadTokens": 1246631 },
+      "outcome": "completed",
+      "userPrompt": "你交付的这个HTML文件我打不开呀。而且我在你的这几次调试中，看到好像运行得很慢很卡呀，它是不是在CPU上进行计算呢？为什么不放在GPU上呢？",
+      "deliverable": "E:\\test\\铁匠街.html",
+      "deliveredAt": "14:15:45.852",
+      "fileCreatedAt": "2026-12-27T14:15:03.562+08:00"
+    },
+    {
+      "turn": 5,
+      "purpose": "用户要求把窗口放到正常使用的屏幕；模型调整了 Edge 窗口位置与最大化",
+      "start": "14:17:55.522",
+      "end": "14:19:10.607",
+      "wallSeconds": 75.085,
+      "modelMessages": 10,
+      "toolCalls": 10,
+      "usage": { "uncachedInputTokens": 11801, "outputTokens": 6945, "cacheReadTokens": 1292546 },
+      "outcome": "completed",
+      "userPrompt": "> 虚拟显示适配器\n\n我想要它显示在我正常使用的这个屏幕上，好吧"
+    }
+  ],
+  "totals": {
+    "initialGenerationTurns1to3": {
+      "wallFirstRequestToTurn3EndSeconds": 2042.193,
+      "activeAttemptSeconds": 1987.822,
+      "interruptionGapSeconds": 54.371,
+      "modelMessages": 192,
+      "toolCalls": 266,
+      "uncachedInputTokens": 842620,
+      "outputTokens": 294879,
+      "cacheReadTokens": 23146861
+    },
+    "allFiveTurns": {
+      "sessionSpanSeconds": 2525.595,
+      "modelMessages": 214,
+      "toolCalls": 291,
+      "uncachedInputTokens": 968440,
+      "outputTokens": 312075,
+      "cacheReadTokens": 25686038,
+      "llmMs": 1316981,
+      "toolMs": 633535,
+      "decodeMs": 1082486,
+      "decodeTokens": 312075,
+      "ttftMs": 234495,
+      "averageDecodeTokensPerSecond": 288.3
+    },
+    "tokenAccountingNote": "outputTokens 为 DSH/模型 API 的用量口径，包含推理内容与工具调用参数，不等于最终交付的源代码 token 数或行数。"
+  },
+  "artifacts": [
+    {
+      "path": "E:\\test\\src\\",
+      "producer": "qwen4（主体）",
+      "description": "程序化场景源码：25 个 JS 文件中的原始 24 个由 qwen4 生成/修复；src/utils/gpu.js 为后续发布加固新增"
+    },
+    {
+      "path": "E:\\test\\index.html, vite.config.js, package.json, package-lock.json",
+      "producer": "qwen4",
+      "description": "Vite 入口、配置与依赖清单"
+    },
+    {
+      "path": "E:\\test\\dist\\",
+      "producer": "qwen4 代码经 Vite 构建",
+      "description": "首次生成阶段的构建产物；根目录离线版/ docs 版为后续单文件构建"
+    },
+    {
+      "path": "E:\\test\\铁匠街.html",
+      "producer": "qwen4（turn 4 新增 scripts/make-single.mjs 生成并交付）",
+      "description": "单文件离线版，创建于 14:15:03；当前字节经发布阶段重新构建"
+    },
+    {
+      "path": "E:\\test\\scripts\\make-single.mjs",
+      "producer": "qwen4（turn 4）",
+      "description": "内联 Vite 产物为单文件；发布阶段扩展为同时写 docs/index.html"
+    },
+    {
+      "path": "E:\\test\\scripts\\launch-gpu.ps1, src/utils/gpu.js, docs/, PROMPT.md, README.md（当前版本）",
+      "producer": "发布阶段增补（DeepSeek Harness 另一会话）",
+      "description": "GPU 启动器、适配器诊断、真实帧率统计、Pages、展示材料与本次模型卡更正；场景主体仍为 qwen4 的原生成果"
+    }
+  ],
+  "runtimeAudit": {
+    "generationTime": "本地 Basalt/qwen4 在 127.0.0.1:8088 实际完成推理；原始事件中 provider=basalt、model=qwen4",
+    "auditTimeBasaltHealth": "unreachable（审计时本地 Basalt 服务未运行，历史记录仍可读）",
+    "renderingNote": "生成后的 Three.js 产物在浏览器中的 WebGL 渲染是另一条计算路径，与生成本项目时的本地 Qwen4 推理不是同一件事。"
+  }
+}
