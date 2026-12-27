@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/zhaijinzhou/blacksmith-street/blob/main/experiments/schema/run.schema.json",
+  "title": "Local Model Evaluation · Run Record v1",
+  "description": "一轮本地模型能力测试的规范记录。一个 run = 一个固定提示词版本 + 一组模型/部署/推理参数 + 一次或多次可追溯的尝试。追加新文件，不覆盖历史 run。",
+  "type": "object",
+  "required": ["schemaVersion", "runId", "title", "createdAt", "status", "prompt", "model", "deployment", "inference", "timeline", "totals", "artifacts"],
+  "additionalProperties": true,
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "const": "local-model-eval/run/v1" },
+    "runId": {
+      "type": "string",
+      "pattern": "^[0-9]{8}-[0-9]{3}-[a-z0-9][a-z0-9-]+$",
+      "description": "YYYYMMDD-NNN-<model>-<prompt/variant>，必须与所在目录同名且全局唯一。"
+    },
+    "title": { "type": "string", "minLength": 1 },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "status": { "enum": ["completed", "partial", "failed", "aborted"] },
+    "isBaseline": { "type": "boolean" },
+    "tags": { "type": "array", "items": { "type": "string" } },
+    "prompt": {
+      "type": "object",
+      "required": ["id", "version", "file", "sha256", "characters"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]+$", "description": "同一提示词的不同修订用 version 区分；换题用新 id。" },
+        "version": { "type": "integer", "minimum": 1 },
+        "label": { "type": "string" },
+        "language": { "type": "string" },
+        "file": { "type": "string", "description": "相对仓库根目录的提示词原文文件。" },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "characters": { "type": "integer", "minimum": 1 },
+        "lines": { "type": "integer", "minimum": 1 },
+        "bytes": { "type": "integer", "minimum": 1 },
+        "deliveredAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "model": {
+      "type": "object",
+      "required": ["provider", "modelId", "displayName"],
+      "properties": {
+        "provider": { "type": "string" },
+        "modelId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "quantization": { "type": "string" },
+        "runtime": { "type": "string" },
+        "endpoint": { "type": "string" },
+        "weightsFile": { "type": "string" },
+        "weightsBytes": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "deployment": {
+      "type": "object",
+      "required": ["scope", "runtime"],
+      "properties": {
+        "scope": { "enum": ["local-machine", "lan-server", "remote-api"] },
+        "endpoint": { "type": "string" },
+        "runtime": { "type": "object", "required": ["name", "version"], "properties": { "name": { "type": "string" }, "version": { "type": "string" }, "platform": { "type": "string" }, "executable": { "type": "string" } } },
+        "weights": { "type": "object", "properties": { "path": { "type": "string" }, "bytes": { "type": "integer" }, "gib": { "type": "number" }, "precision": { "type": "string" }, "container": { "type": "string" } } },
+        "configFile": { "type": "string" },
+        "runtimeConfig": { "type": "object" },
+        "stateDuringGeneration": { "type": "string" },
+        "stateAtAudit": { "type": "object" },
+        "host": { "type": "object" },
+        "notes": { "type": "string" }
+      }
+    },
+    "inference": {
+      "type": "object",
+      "required": ["reasoningEffort", "maxTokens"],
+      "properties": {
+        "api": { "type": "string" },
+        "reasoningEffort": { "type": "string" },
+        "reasoningEffortMapped": { "type": "string" },
+        "maxTokens": { "type": "integer", "minimum": 1 },
+        "declaredContextWindow": { "type": "integer", "minimum": 1 },
+        "serverMaxContext": { "type": "integer", "minimum": 1 },
+        "kvCacheType": { "type": "string" },
+        "sampling": {
+          "type": "object",
+          "properties": {
+            "status": { "enum": ["observed", "not-recorded", "default-assumed"] },
+            "temperature": { "type": ["number", "null"] },
+            "topP": { "type": ["number", "null"] },
+            "topK": { "type": ["integer", "null"] },
+            "note": { "type": "string" }
+          }
+        }
+      }
+    },
+    "timeline": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["turn", "outcome"],
+        "properties": {
+          "turn": { "type": "integer", "minimum": 1 },
+          "purpose": { "type": "string" },
+          "start": { "type": "string" },
+          "end": { "type": "string" },
+          "wallSeconds": { "type": "number", "minimum": 0 },
+          "modelMessages": { "type": "integer", "minimum": 0 },
+          "toolCalls": { "type": "integer", "minimum": 0 },
+          "usage": { "type": "object" },
+          "outcome": { "type": "string" },
+          "error": { "type": "string" }
+        }
+      }
+    },
+    "totals": {
+      "type": "object",
+      "required": ["wallSeconds", "outputTokens", "modelMessages", "toolCalls"],
+      "properties": {
+        "wallSeconds": { "type": "number", "minimum": 0, "description": "整个 run 的墙钟跨度。" },
+        "outputTokens": { "type": "integer", "minimum": 0, "description": "API 用量口径，可能含 reasoning 与工具调用参数。" },
+        "uncachedInputTokens": { "type": ["integer", "null"], "minimum": 0 },
+        "cacheReadTokens": { "type": ["integer", "null"], "minimum": 0 },
+        "modelMessages": { "type": "integer", "minimum": 0 },
+        "toolCalls": { "type": "integer", "minimum": 0 },
+        "llmMs": { "type": ["number", "null"], "minimum": 0 },
+        "toolMs": { "type": ["number", "null"], "minimum": 0 },
+        "decodeMs": { "type": ["number", "null"], "minimum": 0 },
+        "decodeTokens": { "type": ["integer", "null"], "minimum": 0 },
+        "averageDecodeTokensPerSecond": { "type": ["number", "null"], "minimum": 0 }
+      }
+    },
+    "evaluation": {
+      "type": "object",
+      "properties": {
+        "comparisonGroup": { "type": "string" },
+        "outcome": { "type": "string" },
+        "summary": { "type": "string" },
+        "objective": {
+          "type": "object",
+          "description": "可复现的客观结果：构建/离线运行/截图/帧率等。区分模型原始产出与后续人工修改。",
+          "properties": {
+            "viteBuildPassed": { "type": ["boolean", "null"] },
+            "singleFileDelivered": { "type": ["boolean", "null"] },
+            "offlineOpenVerified": { "type": ["boolean", "null"] },
+            "webglRendered": { "type": ["boolean", "null"] },
+            "finalArtifactHasPostGenerationChanges": { "type": ["boolean", "null"] },
+            "finalArtifactRuntime": { "type": "object" }
+          }
+        },
+        "rubric": {
+          "type": "object",
+          "description": "人工评分位，统一 0–5；未评分必须为 null 并标 not-yet-scored。",
+          "properties": {
+            "status": { "enum": ["not-yet-scored", "scored"] },
+            "scale": { "type": "string" },
+            "instructionCoverage": { "type": ["number", "null"], "minimum": 0, "maximum": 5 },
+            "visualQuality": { "type": ["number", "null"], "minimum": 0, "maximum": 5 },
+            "interaction": { "type": ["number", "null"], "minimum": 0, "maximum": 5 },
+            "codeQuality": { "type": ["number", "null"], "minimum": 0, "maximum": 5 },
+            "robustness": { "type": ["number", "null"], "minimum": 0, "maximum": 5 },
+            "humanNotes": { "type": ["string", "null"] },
+            "note": { "type": "string" }
+          }
+        },
+        "limitations": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type"],
+        "properties": {
+          "type": { "type": "string" },
+          "path": { "type": "string" },
+          "publicPath": { "type": "string" },
+          "url": { "type": "string" },
+          "producer": { "type": "string" },
+          "visibility": { "enum": ["public", "local-only", "private"] },
+          "bytes": { "type": "integer", "minimum": 0 },
+          "sha256": { "type": "string" },
+          "notes": { "type": "string" }
+        }
+      }
+    },
+    "provenance": { "type": "object" },
+    "audit": { "type": "object" },
+    "links": { "type": "object" },
+    "notes": { "type": "string" }
+  }
+}

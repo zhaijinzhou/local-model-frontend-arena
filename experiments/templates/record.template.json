@@ -1,0 +1,123 @@
+{
+  "$schema": "../schema/run.schema.json",
+  "schemaVersion": "local-model-eval/run/v1",
+  "_template": "复制到 experiments/runs/<runId>/record.json，把 <...> 替换为实测值；未观测/未评分填 null 并在 note/status 里说明。不要编造采样参数或人工评分。",
+  "runId": "YYYYMMDD-NNN-<model-slug>-<prompt-id>",
+  "title": "<这一轮测试的一句话标题>",
+  "createdAt": "YYYY-MM-DDTHH:mm:ss.SSS+08:00",
+  "updatedAt": "YYYY-MM-DDTHH:mm:ss.SSS+08:00",
+  "status": "partial",
+  "isBaseline": false,
+  "tags": ["<tag>"],
+  "prompt": {
+    "id": "<prompt-id，小写字母数字连字符>",
+    "version": 1,
+    "label": "<提示词标签>",
+    "language": "zh-CN",
+    "file": "experiments/prompts/<prompt-file>.md",
+    "sha256": "<64位小写sha256，由 sync 校验>",
+    "characters": 0,
+    "lines": 0,
+    "bytes": 0,
+    "deliveredAt": "YYYY-MM-DDTHH:mm:ss.SSS+08:00"
+  },
+  "model": {
+    "provider": "<provider，如 basalt>",
+    "modelId": "<model id，如 qwen4>",
+    "displayName": "<运行时显示名>",
+    "quantization": "<如 NVFP4>",
+    "runtime": "<引擎与版本>",
+    "endpoint": "<http://127.0.0.1:PORT/v1>"
+  },
+  "deployment": {
+    "scope": "local-machine",
+    "endpoint": "<http://127.0.0.1:PORT/v1>",
+    "runtime": { "name": "<Basalt>", "version": "<vX.Y.Z>", "platform": "windows-x64", "executable": "<绝对路径>" },
+    "weights": { "path": "<权重绝对路径>", "bytes": 0, "gib": 0, "precision": "<量化>", "container": "<格式>" },
+    "configFile": "<运行时配置绝对路径>",
+    "runtimeConfig": {},
+    "stateDuringGeneration": "<online-and-producing / ...>",
+    "stateAtAudit": {},
+    "host": { "os": "<系统版本>", "gpu": "<GPU>", "driver": "<驱动>", "logicalProcessors": 0 },
+    "notes": "<资源限制、显存/内存告警、是否实测等>"
+  },
+  "inference": {
+    "api": "<openai-completions>",
+    "reasoningEffort": "<off|low|high|max 或运行时实际字符串>",
+    "reasoningEffortMapped": "<可选：映射后的档位>",
+    "maxTokens": 32768,
+    "declaredContextWindow": 0,
+    "serverMaxContext": 0,
+    "kvCacheType": "<如 int8>",
+    "sampling": {
+      "status": "not-recorded",
+      "temperature": null,
+      "topP": null,
+      "topK": null,
+      "note": "若实测/接口显式记录则改 status=observed 并填入数字；未捕获保持 null。"
+    }
+  },
+  "timeline": [
+    {
+      "turn": 1,
+      "purpose": "<本轮做什么>",
+      "start": "HH:mm:ss.SSS",
+      "end": "HH:mm:ss.SSS",
+      "wallSeconds": 0,
+      "modelMessages": 0,
+      "toolCalls": 0,
+      "usage": { "uncachedInputTokens": 0, "outputTokens": 0, "cacheReadTokens": 0 },
+      "outcome": "completed",
+      "error": "<可选>"
+    }
+  ],
+  "totals": {
+    "wallSeconds": 0,
+    "outputTokens": 0,
+    "uncachedInputTokens": 0,
+    "cacheReadTokens": 0,
+    "modelMessages": 0,
+    "toolCalls": 0,
+    "llmMs": null,
+    "toolMs": null,
+    "decodeMs": null,
+    "decodeTokens": null,
+    "averageDecodeTokensPerSecond": null
+  },
+  "evaluation": {
+    "comparisonGroup": "<通常等于 prompt.id>",
+    "outcome": "<completed / partial / failed / aborted>",
+    "summary": "<客观总结>",
+    "coverImage": null,
+    "objective": {
+      "viteBuildPassed": null,
+      "singleFileDelivered": null,
+      "offlineOpenVerified": null,
+      "webglRendered": null,
+      "finalArtifactHasPostGenerationChanges": null,
+      "finalArtifactRuntime": {}
+    },
+    "rubric": {
+      "status": "not-yet-scored",
+      "scale": "0-5",
+      "instructionCoverage": null,
+      "visualQuality": null,
+      "interaction": null,
+      "codeQuality": null,
+      "robustness": null,
+      "humanNotes": null,
+      "note": "人工评分必须由评审者给出；未评分保持 null。"
+    },
+    "limitations": []
+  },
+  "artifacts": [
+    { "type": "transcript", "path": "<原始会话日志本机路径>", "visibility": "local-only", "bytes": 0, "producer": "<记录工具>" },
+    { "type": "source-tree", "path": "<生成产物目录>", "producer": "<模型>" }
+  ],
+  "provenance": {
+    "generatedBy": "<生成模型>",
+    "postGenerationBy": "<后续人工/其它会话改动，没有则填 none>",
+    "boundary": "<哪些成绩属于模型原始产出，哪些属于后续加固>"
+  },
+  "notes": "<补充说明>"
+}

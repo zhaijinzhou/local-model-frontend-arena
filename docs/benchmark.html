@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="scripts/experiments.mjs · npm run bench:sync">
+<title>本地模型能力测试台 · 铁匠街评测台账</title>
+<style>
+:root{--bg:#0d0b09;--panel:#17130f;--panel2:#1e1812;--line:#3a2e21;--gold:#f2b45a;--gold2:#ffd591;--text:#efe6d3;--dim:#a6977f;--green:#7ed99a;--amber:#ffb45e;--red:#ff7b72;--blue:#7cc4ff;--mono:ui-monospace,"Cascadia Code",Consolas,"Courier New",monospace}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(1200px 520px at 10% -10%,#3a2110 0%,transparent 60%),radial-gradient(900px 480px at 100% 0,#172033 0%,transparent 55%),var(--bg);color:var(--text);font-family:"Segoe UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif;line-height:1.65;font-size:15px}
+a{color:var(--gold2);text-decoration:none}a:hover{text-decoration:underline}.wrap{max-width:1240px;margin:0 auto;padding:0 26px}.mono,code{font-family:var(--mono)}code{background:#0b0907;border:1px solid var(--line);border-radius:6px;padding:2px 7px;color:var(--gold2);font-size:.92em}.dim{color:var(--dim)}.small{font-size:12px}.ok{color:var(--green)}.bad{color:var(--red)}
+header.hero{padding:28px 0 30px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(13,11,9,.15),rgba(13,11,9,.72))}
+nav.top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:13px;margin-bottom:38px}nav.top .links{display:flex;gap:18px;flex-wrap:wrap}.kicker{font:600 12px/1.4 var(--mono);letter-spacing:.24em;color:var(--gold);margin-bottom:12px}h1{font-family:Georgia,"Noto Serif SC","Songti SC",serif;font-size:clamp(34px,5vw,62px);line-height:1.15;margin:0 0 14px;background:linear-gradient(100deg,#fff3d6,#f2b45a 55%,#d9822b);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.02em}.lead{max-width:880px;color:#d8c9ae;font-size:16.5px;margin:0 0 26px}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.stat{background:rgba(23,19,15,.86);border:1px solid var(--line);border-radius:13px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.22)}.stat .v{font:700 25px/1.25 var(--mono);color:var(--gold2);display:block}.stat .k{font-size:12px;color:var(--dim);letter-spacing:.04em}.stat small{font-size:12px;color:var(--dim);font-weight:400}
+main{padding:34px 0 46px}section{margin-bottom:44px}.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:15px}h2{font-family:Georgia,"Noto Serif SC",serif;font-size:26px;margin:0;color:#fff0d5}h3{margin:0;font-size:18px}
+.run-card{display:grid;grid-template-columns:minmax(240px,38%) 1fr;background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:17px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.3)}
+.cover{width:100%;height:100%;min-height:300px;object-fit:cover;display:block;border-right:1px solid var(--line)}.run-body{padding:21px 24px 22px;min-width:0}.run-top{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:11px}.pill{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font:600 11px/1.6 var(--mono);letter-spacing:.05em;color:var(--dim)}.pill.gold{color:#221405;background:linear-gradient(180deg,#ffd591,#e6a042);border-color:#ffd591}.pill.green{color:var(--green);border-color:rgba(126,217,154,.35);background:rgba(126,217,154,.08)}.pill.amber{color:var(--amber);border-color:rgba(255,180,94,.35);background:rgba(255,180,94,.08)}
+.run-card h3{font-size:23px;color:#fff3dd;margin-bottom:5px}.model-line{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;color:var(--gold2)}.desc{color:#cdbfa7;margin:10px 0 16px;font-size:14px}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}.metrics div{background:#100d0a;border:1px solid #2c231a;border-radius:9px;padding:9px 11px;min-width:0}.metrics span{display:block;color:var(--dim);font-size:11px}.metrics b{display:block;color:var(--gold2);font:700 16px/1.45 var(--mono);word-break:break-word}.metrics small{font-weight:400;color:var(--dim);font-size:11px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:13px}.chips span{font-size:11.5px;color:var(--dim);border:1px dashed #3a3025;border-radius:7px;padding:3px 8px;background:rgba(0,0,0,.16)}.chips b{color:#d7c6a7;font-family:var(--mono);font-weight:600}.artifact-strip{font-size:12.3px;color:var(--dim);background:rgba(126,217,154,.055);border:1px solid rgba(126,217,154,.18);border-radius:9px;padding:8px 11px;margin-bottom:15px}.artifact-strip b{color:#b6f0c7;font-family:var(--mono)}.links{display:flex;flex-wrap:wrap;gap:8px}.btn{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:12.5px;color:#e6d5b5;background:#120f0c;transition:.15s}.btn:hover{text-decoration:none;border-color:var(--gold);color:#fff}.btn.primary{background:linear-gradient(180deg,#8a5a20,#6e4517);border-color:#d99b4a;color:#fff2d8}
+.group{margin-bottom:24px}.group-head{display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:10px}.waiting{border:1px dashed #4d3b27;border-radius:11px;padding:10px 14px;color:#cbb996;background:rgba(242,180,90,.045);font-size:13px;margin-bottom:12px}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:13px;background:rgba(23,19,15,.8)}table{border-collapse:collapse;width:100%;min-width:1080px}th,td{text-align:left;vertical-align:top;padding:11px 13px;border-bottom:1px solid #2a2119;font-size:13px}th{font:600 11.5px/1.5 var(--mono);letter-spacing:.04em;color:var(--dim);text-transform:uppercase;background:#120f0c;white-space:nowrap}tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:rgba(242,180,90,.035)}td.num{text-align:right;font-family:var(--mono);white-space:nowrap;color:#ffe2ac}th:nth-last-child(-n+4),td:nth-last-child(-n+4){white-space:nowrap}
+.dimensions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}.dim-card{border:1px solid var(--line);border-radius:12px;padding:13px 15px;background:rgba(23,19,15,.7)}.dim-card h4{margin:0 0 4px;font-size:14px;color:var(--gold2)}.dim-card p{margin:0;color:var(--dim);font-size:12.5px}
+footer{border-top:1px solid var(--line);padding:22px 0 34px;color:var(--dim);font-size:12px}footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+@media(max-width:900px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.run-card{grid-template-columns:1fr}.cover{min-height:0;max-height:300px;border-right:0;border-bottom:1px solid var(--line)}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.dimensions{grid-template-columns:1fr}.wrap{padding:0 16px}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+<nav class="top"><div class="links"><a href="./">← 铁匠街在线体验</a><a href="https://github.com/zhaijinzhou/blacksmith-street/blob/main/README.md">模型卡 README</a><a href="https://github.com/zhaijinzhou/blacksmith-street/blob/main/experiments/COMPARISON.md">Markdown 对比台账</a></div><a href="https://github.com/zhaijinzhou/blacksmith-street/blob/main/experiments/README.md">实验规范 & 新增指南 ↗</a></nav>
+<div class="kicker">LOCAL MODEL EVALUATION LEDGER · 铁匠街实验序列</div>
+<h1>本地模型能力测试台</h1>
+<p class="lead">同一套规范，累计每一轮本地推理。固定提示词版本，记录模型、量化、部署、推理调参、耗时、tokens 与产物实测——换模型、换参数、换提示词都只追加新 Run，不覆盖基线。</p>
+<div class="stats">
+<div class="stat"><span class="v">1</span><span class="k">已登记 Run</span></div>
+<div class="stat"><span class="v">1</span><span class="k">被测模型</span></div>
+<div class="stat"><span class="v">1</span><span class="k">提示词版本</span></div>
+<div class="stat"><span class="v">312,075</span><span class="k">输出 tokens 合计 <small>含推理/工具参数</small></span></div>
+<div class="stat"><span class="v">42 分 5.59 秒</span><span class="k">墙钟耗时合计</span></div>
+</div>
+</div></header>
+<main class="wrap">
+<section>
+<div class="sec-head"><h2>注册的 Run</h2><span class="dim small">数据源：experiments/index.json · 由 record.json 自动生成</span></div>
+<article class="run-card">
+  <img class="cover" src="screenshots/hero-dusk.png" alt="从零生成可漫游的 Three.js 中世纪铁匠街 实机截图" loading="lazy">
+  <div class="run-body">
+    <div class="run-top"><span class="pill gold">★ BASELINE</span><span class="mono dim">20261227-001-basalt-qwen4-tiejiangjie</span><span class="pill green">completed</span></div>
+    <h3>从零生成可漫游的 Three.js 中世纪铁匠街</h3>
+    <div class="model-line"><strong>Qwen4 35B A3B · Basalt NVFP4</strong><span class="mono dim">basalt/qwen4</span></div>
+    <p class="desc">本地 Qwen4 35B 从空目录生成并迭代交付可构建、可离线打开、可实时渲染的 Three.js 场景；因宿主内存保护中断两次后恢复完成。</p>
+    <div class="metrics">
+      <div><span>墙钟跨度</span><b>42 分 5.59 秒</b></div>
+      <div><span>输出 tokens</span><b>312,075</b></div>
+      <div><span>平均解码</span><b>288.3 <small>tok/s</small></b></div>
+      <div><span>模型回复 / 工具</span><b>214 <small>/</small> 291</b></div>
+    </div>
+    <div class="chips">
+      <span>reasoning <b>max → xhigh</b></span>
+      <span>maxTokens <b>32768</b></span>
+      <span>KV <b>int8</b></span>
+      <span>服务端上下文 <b>131072</b></span>
+      <span>采样参数 <b>未记录</b></span>
+    </div>
+    <div class="artifact-strip"><span>产物实测（发布加固后）</span><b>240.04 fps</b> · 硬件 GPU &nbsp;|&nbsp; <b>7.98–8.17 fps</b> · WARP CPU &nbsp;|&nbsp; <b>535</b> draws · <b>806,895</b> tris</div>
+    <div class="links">
+      <a class="btn primary" href="./">▶ 打开生成物</a>
+      <a class="btn" href="https://github.com/zhaijinzhou/blacksmith-street/blob/main/experiments/runs/20261227-001-basalt-qwen4-tiejiangjie/record.json">record.json</a>
+      <a class="btn" href="https://github.com/zhaijinzhou/blacksmith-street/blob/main/experiments/prompts/tiejiangjie-v1.md">原始提示词</a>
+      <a class="btn" href="https://github.com/zhaijinzhou/blacksmith-street/blob/main/experiments/COMPARISON.md">Markdown 对比表</a>
+    </div>
+  </div>
+</article>
+</section>
+<section id="compare">
+<div class="sec-head"><h2>同提示词对比</h2><span class="dim small">只有 <code>prompt.id@version</code> 相同的轮次才并排；不同提示词只做观察，不硬比绝对分。</span></div>
+<div class="group">
+<div class="group-head"><h3><code>tiejiangjie-v1@v1</code> <span class="dim">Three.js 中世纪奇幻铁匠铺街景 · 完整原始需求</span></h3><span class="dim small">2953 字符 · SHA-256 1eb73d9436…0abfef</span></div>
+<div class="waiting">当前只有 1 条基线。再登记同一 <code>prompt.id@version</code> 的新 run（换模型、量化、reasoning、maxTokens…），会自动成为这里的第二列，无需改页面。</div>
+<div class="table-wrap"><table class="compare"><thead><tr><th>Run / 日期</th><th>模型</th><th>运行时 / 精度</th><th>推理调参</th><th>状态</th><th>墙钟</th><th>输出 tokens</th><th>平均 tok/s</th><th>构建</th><th>离线可开</th><th>产物 GPU fps</th><th>人工 Rubric</th></tr></thead><tbody><tr>
+<td><div class="mono">★ 20261227-001-basalt-qwen4-tiejiangjie</div><div class="dim small">2026-12-27</div></td>
+<td><b>Qwen4 35B A3B · Basalt NVFP4</b><div class="dim small mono">basalt/qwen4</div></td>
+<td>Basalt v0.11.0<div class="dim small">NVFP4 · int8</div></td>
+<td><span class="mono">max → xhigh</span><div class="dim small">maxTokens 32768 · T/top_p 未记录</div></td>
+<td><span class="pill green">completed</span></td>
+<td class="num">42 分 5.59 秒</td>
+<td class="num">312,075</td>
+<td class="num">288.3</td>
+<td><span class="ok">✓ 是</span></td>
+<td><span class="ok">✓ 是</span></td>
+<td class="num">240.04<div class="dim small">WARP 7.98–8.17 fps</div></td>
+<td><span class="dim">待评分 · null</span></td>
+</tr></tbody></table></div>
+</div>
+</section>
+<section>
+<div class="sec-head"><h2>对比维度：预留了什么</h2><span class="dim small">未测 / 未评分字段保持 null，不编造</span></div>
+<div class="dimensions">
+<div class="dim-card"><h4>① 推理效率与成本感</h4><p>墙钟 / 有效尝试、输出 tokens、未缓存输入、缓存命中、decodeMs、平均 tok/s、模型回复数、工具调用数、中断次数。</p></div>
+<div class="dim-card"><h4>② 交付可靠性</h4><p>status、是否完成、构建是否通过、单文件是否交付、离线能否打开、是否需要人工修复、后续改动是否单列。</p></div>
+<div class="dim-card"><h4>③ 产物能力（客观）</h4><p>WebGL 是否渲染、硬件 GPU / WARP CPU fps、draw calls、三角面、截图证据、demo 链接、模型原始成绩与发布加固分栏。</p></div>
+<div class="dim-card"><h4>④ 人工 Rubric（0–5）</h4><p>instructionCoverage · visualQuality · interaction · codeQuality · robustness；未评分统一 null，状态 not-yet-scored。</p></div>
+<div class="dim-card"><h4>⑤ 实验可比性</h4><p>模型 / 量化 / 运行时版本、reasoningEffort、maxTokens、上下文、KV Cache、温度/top_p（未观测则明确未记录）、硬件与驱动。</p></div>
+<div class="dim-card"><h4>⑥ 历史可追溯</h4><p>提示词原文 SHA-256、每轮 timeline、产物 producer 归属、Git commit/tag、Release、本机日志与权重路径。</p></div>
+</div>
+</section>
+</main>
+<footer><div class="wrap"><span>生成时间 2026-12-27T08:16:54.266Z · 由 <code>npm run bench:sync</code> 自动重建</span><span>新增一轮：复制 <code>experiments/templates/record.template.json</code> → <code>npm run bench:sync</code> → push</span></div></footer>
+</body>
+</html>

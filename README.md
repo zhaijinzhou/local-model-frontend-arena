@@ -6,6 +6,7 @@
 [![Measured](https://img.shields.io/badge/首轮生成-34分02秒_·_294,879输出tokens-1f6feb?style=flat-square)](#-生成耗时与用量dsh-日志实测)
 [![Runtime](https://img.shields.io/badge/产物实测-RTX_5070_Ti_·_240_FPS-2ea44f?style=flat-square)](#b-生成产物的运行表现下游渲染)
 [![Live Demo](https://img.shields.io/badge/▶_在线体验-GitHub_Pages-2ea44f?style=flat-square)](https://zhaijinzhou.github.io/blacksmith-street/)
+[![Benchmark Ledger](https://img.shields.io/badge/🧪_模型测试台账-可追加对比-8a5cf6?style=flat-square)](https://zhaijinzhou.github.io/blacksmith-street/benchmark.html)
 [![License MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 
 ![铁匠街黄昏全景——最终发布版实机画面，右上角 HUD 显示 240 fps 与 NVIDIA GeForce RTX 5070 Ti](docs/screenshots/hero-dusk.png)
@@ -20,6 +21,31 @@
 > | **东西都放哪儿？** | 生成产物：本机 **`E:\test\`**（`src/`、`index.html`、`dist/`、`铁匠街.html`、`scripts/make-single.mjs`）；线上：本仓库 + GitHub Pages；生成记录：`%USERPROFILE%\.dsh\sessions\--E-test--\session-9cbc6ab2-d9f7-4450-a079-598c843e5778\session.v4.jsonl.zstd`；模型与运行时：`C:\models\basalt\`。详见[产物在哪里](#-产物在哪里)与[本地部署状态](#-本地部署状态)。 |
 >
 > **归属说明**：场景源码主体、首次构建、单文件打包与原始 README 由本地 Qwen4 生成。后续另一次 DeepSeek 会话负责 GPU 排障/启动器、真实帧率 HUD、Pages 部署与本展示页整理；这些增补单独列出，不算作 Qwen4 的原始生成成绩。模型权重和完整原始日志不随仓库上传，本地保留。
+
+## 🧪 实验与对比空间：以后测多少轮都往这里追加
+
+这不是一次性的展示页，而是**持续累计的本地模型能力评测台账**。当前 `20261227-001` 只是第一条基线；以后换模型、换量化、换推理调参、换提示词版本、甚至失败/中断的尝试，都各自新增一个不可变的 Run，**不覆盖基线、不手改对比表**。
+
+| 入口 | 用途 |
+| --- | --- |
+| [🧪 在线测试台账](https://zhaijinzhou.github.io/blacksmith-street/benchmark.html) | 自动生成的对比面板：Run 卡片、同提示词并排表、预留维度；每新增一条记录自动多一行 |
+| [experiments/README.md](experiments/README.md) | 实验规范：命名、六步新增流程、归属规则、口径、如何保存新 demo |
+| [experiments/COMPARISON.md](experiments/COMPARISON.md) | 自动生成的 Markdown 对比表（与在线台账同源） |
+| [experiments/index.json](experiments/index.json) | 自动生成的机器可读摘要索引，供面板/脚本消费 |
+| [experiments/schema/run.schema.json](experiments/schema/run.schema.json) | 单轮记录 JSON Schema：模型、部署、推理调参、时间线、tokens、评价、产物 |
+| [experiments/templates/record.template.json](experiments/templates/record.template.json) | 下一轮的空白记录模板；复制到 `experiments/runs/<runId>/record.json` 填写 |
+| [experiments/prompts/](experiments/prompts/) | 提示词原文库：只增不改；当前 `tiejiangjie-v1.md` 与 PROMPT.md 逐字节一致 |
+| [本轮规范记录](experiments/runs/20261227-001-basalt-qwen4-tiejiangjie/record.json) | 基线 Run #001：首轮/全五轮耗时、tokens、调参、产物、客观结果与待评分 rubric |
+
+**预留的对比空间**
+
+- **同提示词 · 不同模型/量化/推理档位**：沿用同一个 `tiejiangjie-v1@v1`，例如以后新增 `20261227-002-<provider>-<model>-tiejiangjie`，面板会自动把它和基线并排放进同一张表。
+- **同模型 · 不同提示词/版本**：在 `experiments/prompts/` 新建原文，给新的 `prompt.id@version`；不同题进入不同对比组，不把不同任务硬比成排名。
+- **重复试验 · 失败样本**：`status` 支持 `completed / partial / failed / aborted`，中断和失败也留档；人工评分未做时严格保持 `null`。
+- **多次上传 · 新生成物**：以后每轮的 demo 放 `docs/demos/<runId>/index.html`，截图放 `docs/screenshots/`；基线 `docs/index.html` 永不被覆盖。大体积构建可用 `run/<runId>` 标签或 Release 资产。
+- **可持续维护**：`npm run bench:validate` 校验目录名、提示词 SHA-256/字数、turns token 求和、产物路径等；`npm run bench:sync` 自动重建索引、Markdown 表和在线面板。脚本零第三方依赖，已用合成第二轮记录验证能自动并排，验证数据随后删除、现在索引仍只有真实基线 1 条。
+
+> 模型推理速度（tok/s）、墙钟耗时、产物 WebGL fps、人工质量评分是不同维度，台账分栏记录；后续人工加固必须单列，不能混进模型原始成绩。
 
 ---
 
@@ -72,7 +98,7 @@
 
 - **下达时间**：2026-12-27 13:37:05.012（Asia/Shanghai），原始会话首个 `turn/start`。
 - **提取位置**：原始会话首个 `goal/change(operation=create).goal.objective`，即用户下达的原始任务正文。DSH 运行时在外层加的 `<goal_round> / Objective:` 包装不属于提示词。
-- **规模与校验**：2,953 个字符、171 行、UTF-8 7,315 bytes；SHA-256 `1eb73d94365e830d6e004764146514fd530c2463a81214d7142dd9d09f0abfef`。独立原样文件：[PROMPT.md](PROMPT.md)。机器可读记录：[docs/generation-record.json](docs/generation-record.json)。
+- **规模与校验**：2,953 个字符、171 行、UTF-8 7,315 bytes；SHA-256 `1eb73d94365e830d6e004764146514fd530c2463a81214d7142dd9d09f0abfef`。独立原样文件：[PROMPT.md](PROMPT.md)；规范实验记录：[Run #001 record.json](experiments/runs/20261227-001-basalt-qwen4-tiejiangjie/record.json)；v1.1.0 审计归档：[docs/generation-record.json](docs/generation-record.json)。
 
 ````text
 # Three.js 中世纪奇幻铁匠铺街景
@@ -308,7 +334,7 @@
 | `scripts/make-single.mjs` | **Qwen4（turn 4）** | 把 Vite 产物内联成单文件；发布阶段扩展为同步输出 `docs/index.html` |
 | **`铁匠街.html`** | **Qwen4（turn 4 生成并正式呈现）** | 零依赖离线单文件，首次创建 14:15:03.562；模型交付时约 677 KB；当前版本经发布阶段重新构建为 696,774 bytes（含 GPU 诊断 HUD） |
 | `README.md`（初版） | Qwen4 | turn 3/4 写过的初版说明；**你现在读到的模型卡已由发布阶段重写** |
-| `docs/screenshots/*.png`、`docs/generation-record.json`、`PROMPT.md`、`scripts/launch-gpu.ps1`、`src/utils/gpu.js`、当前 README | 发布阶段（DeepSeek Harness 另一会话） | 真实截图、模型卡与证据归档、GPU 启动/诊断、Pages 入口；不冒充 Qwen4 的原始输出 |
+| `docs/screenshots/*.png`、`docs/generation-record.json`、`PROMPT.md`、`scripts/launch-gpu.ps1`、`scripts/experiments.mjs`、`experiments/`、`docs/benchmark.html`、`src/utils/gpu.js`、当前 README | 发布阶段（DeepSeek Harness 另一会话） | 真实截图、模型卡、持续评测台账/在线对比面板、证据归档、GPU 启动/诊断、Pages 入口；不冒充 Qwen4 的原始输出 |
 
 ### 生成过程记录（本机 DSH 数据）
 
@@ -318,7 +344,10 @@
 | 会话投影缓存（标题、模型选择、统计 totals） | `%USERPROFILE%\.dsh\storages\session_projcache\sessions\session-9cbc6ab2-d9f7-4450-a079-598c843e5778.json` | 88,949 bytes |
 | DSH 本地模型配置 | `%USERPROFILE%\.dsh\profiles\desktop\cordis.patch.yml` 的 `llm-pi-ai.providers.basalt` | provider `basalt`，端点 8088，模型 `qwen4` |
 | 原始提示词（本仓库公开） | [PROMPT.md](PROMPT.md) | 7,315 bytes，2,953 字符，SHA-256 已记录 |
-| 原始提示词 + 时间线 + tokens（本仓库公开的脱敏汇总） | [docs/generation-record.json](docs/generation-record.json) | 机器可读 JSON |
+| 提示词原文库（规范位置） | [experiments/prompts/tiejiangjie-v1.md](experiments/prompts/tiejiangjie-v1.md) | 与 PROMPT.md 逐字节一致的规范副本；以后新提示词都放这里，只增不改 |
+| **Run #001 规范记录（后续对比基线）** | [experiments/runs/20261227-001-basalt-qwen4-tiejiangjie/record.json](experiments/runs/20261227-001-basalt-qwen4-tiejiangjie/record.json) | 机器可读 JSON：模型/部署/调参/5 轮时间线/tokens/产物/客观结果/待评分 rubric |
+| v1.1.0 原始审计汇总（归档保留） | [docs/generation-record.json](docs/generation-record.json) | 首版脱敏审计；规范化字段与后续追加以 Run record 为准 |
+| 自动汇总索引 / 对比表 / 在线台账 | [experiments/index.json](experiments/index.json) · [COMPARISON.md](experiments/COMPARISON.md) · [benchmark.html](https://zhaijinzhou.github.io/blacksmith-street/benchmark.html) | 由 `npm run bench:sync` 从所有 run 生成；不手改 |
 
 > 原始日志除用户提示词外还含系统提示、模型内部推理和其它会话内容，因此**不整份上传**；公开仓库只放用户原始提示词与聚合统计，完整原件留在本机上述路径。
 
@@ -531,15 +560,27 @@
 ├─ LICENSE                      # MIT
 ├─ docs/
 │  ├─ index.html                # GitHub Pages 入口（与离线版同产物）
-│  ├─ generation-record.json    # ★ 原始会话审计汇总：提示词哈希、模型/调参、每轮用时/tokens、产物归属
+│  ├─ benchmark.html            # ★ 在线测试台账（自动生成）：Run 卡片 + 同提示词对比 + 预留维度
+│  ├─ generation-record.json    # v1.1.0 原始会话审计归档（规范记录已迁入 experiments/runs/…）
+│  ├─ demos/                    # 预留：以后新 run 的 demo 放 demos/<runId>/index.html，不覆盖基线
 │  ├─ .nojekyll
 │  └─ screenshots/
 │     ├─ hero-dusk.png          # 黄昏全景实机
 │     ├─ forge-interior.png     # 第一人称铁匠铺实机
 │     └─ night-lights.png       # 夜景灯火实机
+├─ experiments/                 # ★ 本地模型能力测试的长期台账（只增不覆盖）
+│  ├─ README.md                 # 六步新增流程、命名、归属与口径规范
+│  ├─ index.json                # 自动生成：全部 run 的规范化索引
+│  ├─ COMPARISON.md             # 自动生成：同提示词分组对比表
+│  ├─ schema/run.schema.json    # 单轮记录 JSON Schema
+│  ├─ templates/                # record.template.json / prompt.template.md
+│  ├─ prompts/tiejiangjie-v1.md # 原始提示词库（只增不改，2,953 字符）
+│  └─ runs/
+│     └─ 20261227-001-basalt-qwen4-tiejiangjie/record.json   # ★ Run #001 基线记录
 ├─ scripts/
 │  ├─ make-single.mjs           # Qwen4 turn4 起：内联单文件；发布阶段扩展输出 docs
-│  └─ launch-gpu.ps1            # 发布阶段：独立配置 GPU 启动器（UTF-8 with BOM）
+│  ├─ launch-gpu.ps1            # 发布阶段：独立配置 GPU 启动器（UTF-8 with BOM）
+│  └─ experiments.mjs           # 发布阶段：台账校验、索引、Markdown 与在线面板生成
 └─ src/
    ├─ main.js                   # 总装/主循环/Qwen4 原版 + 发布阶段真实帧率统计
    ├─ config.js                 # 种子、世界尺寸、街道控制点、调色板、相机
@@ -559,13 +600,14 @@
 - **提示词**：`PROMPT.md` 2,953 字符，SHA-256 `1eb73d94365e830d6e004764146514fd530c2463a81214d7142dd9d09f0abfef`；与原始日志首个 `goal.objective` 逐字符一致（仅去掉 DSH 运行时 `<goal_round>Objective` 包装）。
 - **模型归属**：逐条解析 `session.v4.jsonl.zstd` 的 `request/header`、`request/context`、`assistant/message.source`、`assistant/message.usage`；所有成功的项目生成回复均为 `provider=basalt, model=qwen4`。
 - **时间/tokens**：`turn/start`、`turn/end` 的毫秒时间戳；`assistant/message.usage` 按 turn 求和，与 DSH 投影 `sessionStats`（`turns=5, steps=216, llmMs=1316981, toolMs=633535, ttftMs=234495, ttftSteps=214, decodeMs=1082486, decodeTokens=312075`）和 `tokenUsage.totals` 对账。
-- **机器可读**：[docs/generation-record.json](docs/generation-record.json)。原始完整日志体积 2,138,885 bytes，保留本地；不在仓库公开模型权重或含内部推理的整份转录。
+- **机器可读（规范）**：[experiments/runs/20261227-001-basalt-qwen4-tiejiangjie/record.json](experiments/runs/20261227-001-basalt-qwen4-tiejiangjie/record.json)，以及自动汇总的 [experiments/index.json](experiments/index.json)。v1.1.0 的原始审计归档仍保留在 [docs/generation-record.json](docs/generation-record.json)。原始完整日志体积 2,138,885 bytes，保留本地；不在仓库公开模型权重或含内部推理的整份转录。
+- **多轮对比规范**：见 [experiments/README.md](experiments/README.md)。摘要数值由 `npm run bench:validate` 校验（提示词文件 SHA-256/字符数/行数/bytes、runId=目录名、turns 输出 tokens 求和、rubric 0–5/null、产物路径与哈希等）；对比表、索引、在线面板只由 `npm run bench:sync` 生成。已进行两次合成的第二行验证并清理，最终台账只含真实基线 1 条。
 
 ## 🧱 技术栈与许可
 
 - **生成模型**：本地千问4 35B —— Qwen4 35B A3B · Basalt NVFP4（provider `basalt` / model `qwen4`，Basalt v0.11.0，GPU0，KV int8）
 - **生成产物**：Three.js r169、WebGL2、原生 ES Modules、Canvas 2D 程序化纹理、Vite 5.4.21；离线单文件零外部资源
-- **发布工程**：Vite 构建/内联脚本、PowerShell GPU 启动器、GitHub Pages、DSH 原始会话审计
+- **发布工程**：Vite 构建/内联脚本、PowerShell GPU 启动器、GitHub Pages、DSH 原始会话审计、零依赖 Node 评测台账（`bench:validate` / `bench:sync`）
 - **许可证**：[MIT](LICENSE) © 2026 zhaijinzhou
 
 **从一段 2,953 字的中文提示词，到一座能在 RTX 5070 Ti 上以 240 fps 走进去的铁匠街——主体由这台机器上的本地千问4 35B 一步步写成。** ⚒

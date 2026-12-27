@@ -1,0 +1,383 @@
+{
+  "$schema": "../schema/run.schema.json",
+  "schemaVersion": "local-model-eval/run/v1",
+  "runId": "20261227-001-basalt-qwen4-tiejiangjie",
+  "title": "从零生成可漫游的 Three.js 中世纪铁匠街",
+  "createdAt": "2026-12-27T13:37:05.012+08:00",
+  "updatedAt": "2026-12-27T16:15:00+08:00",
+  "status": "completed",
+  "isBaseline": true,
+  "tags": [
+    "baseline",
+    "code-generation",
+    "long-horizon",
+    "threejs",
+    "procedural-generation",
+    "game-environment"
+  ],
+  "prompt": {
+    "id": "tiejiangjie-v1",
+    "version": 1,
+    "label": "Three.js 中世纪奇幻铁匠铺街景 · 完整原始需求",
+    "language": "zh-CN",
+    "file": "experiments/prompts/tiejiangjie-v1.md",
+    "characters": 2953,
+    "lines": 171,
+    "bytes": 7315,
+    "sha256": "1eb73d94365e830d6e004764146514fd530c2463a81214d7142dd9d09f0abfef",
+    "deliveredAt": "2026-12-27T13:37:05.012+08:00",
+    "extractedFrom": "原始会话首个 goal/change(operation=create).goal.objective；即用户下达的原始任务正文"
+  },
+  "model": {
+    "role": "生成铁匠街项目主体的本地大语言模型",
+    "provider": "basalt",
+    "modelId": "qwen4",
+    "displayName": "Qwen4 35B A3B · Basalt NVFP4",
+    "nameAsGivenByOperator": "本地千问4 35B",
+    "quantization": "NVFP4",
+    "runtime": "Basalt v0.11.0 · windows-x64",
+    "runtimeExecutable": "C:\\models\\basalt\\v0.11.0\\basalt-v0.11.0-windows-x64\\bin\\basalt.exe",
+    "weightsFile": "C:\\models\\basalt\\models\\Qwen4-35B-A3B-NVFP4.basalt",
+    "weightsBytes": 34384266513,
+    "weightsGiB": 32.02,
+    "endpoint": "http://127.0.0.1:8088/v1",
+    "api": "openai-completions",
+    "runtimeConfigFile": "C:\\models\\basalt\\basalt_config.json",
+    "runtimeConfigObserved": {
+      "alias": "qwen4",
+      "gpu": 0,
+      "kvCacheType": "int8",
+      "serverMaxContext": 131072,
+      "serverPort": 8088
+    }
+  },
+  "deployment": {
+    "scope": "local-machine",
+    "endpoint": "http://127.0.0.1:8088/v1",
+    "runtime": {
+      "name": "Basalt",
+      "version": "v0.11.0",
+      "platform": "windows-x64",
+      "executable": "C:\\models\\basalt\\v0.11.0\\basalt-v0.11.0-windows-x64\\bin\\basalt.exe"
+    },
+    "weights": {
+      "path": "C:\\models\\basalt\\models\\Qwen4-35B-A3B-NVFP4.basalt",
+      "bytes": 34384266513,
+      "gib": 32.02,
+      "precision": "NVFP4",
+      "container": "basalt"
+    },
+    "configFile": "C:\\models\\basalt\\basalt_config.json",
+    "runtimeConfig": {
+      "alias": "qwen4",
+      "gpu": 0,
+      "kvCacheType": "int8",
+      "serverMaxContext": 131072,
+      "serverPort": 8088
+    },
+    "stateDuringGeneration": "online-and-producing",
+    "stateAtAudit": {
+      "checkedAt": "2026-12-27T16:07:34+08:00",
+      "health": "unreachable",
+      "loaded": false,
+      "note": "本地服务当前未运行；权重、运行时和历史用量记录仍在本机。"
+    },
+    "host": {
+      "os": "Windows 11 专业工作站版 Build 26200",
+      "logicalProcessors": 16,
+      "gpu": "NVIDIA GeForce RTX 5070 Ti",
+      "driver": "32.0.16.1664"
+    },
+    "notes": "首轮与第一次重试被 DSH 宿主内存保护中止（1472 / 1536 MiB free < 2048 MiB guard），恢复检查点后完成。未实测峰值显存/功耗，不填猜测值。"
+  },
+  "inference": {
+    "api": "openai-completions",
+    "reasoningEffort": "max",
+    "reasoningEffortMapped": "xhigh",
+    "maxTokens": 32768,
+    "declaredContextWindow": 262144,
+    "serverMaxContext": 131072,
+    "kvCacheType": "int8",
+    "sampling": {
+      "status": "not-recorded",
+      "temperature": null,
+      "topP": null,
+      "topK": null,
+      "note": "原始事件只记录 reasoningEffort 与 maxTokens；temperature / top_p / top_k 等采样值未出现在所审计的请求头或用量事件中，因此不填写、不猜测。"
+    },
+    "evidence": {
+      "observedInEveryRawRequestHeader": {
+        "provider": "basalt",
+        "model": "qwen4",
+        "reasoningEffort": "max",
+        "maxTokens": 32768
+      },
+      "observedInRequestContext": {
+        "contextWindow": 262144
+      },
+      "dshProfileMapping": {
+        "reasoningEffortOff": "none",
+        "reasoningEffortLow": "low",
+        "reasoningEffortHigh": "high",
+        "reasoningEffortMax": "xhigh"
+      },
+      "samplingNote": "原始事件只记录 reasoningEffort 与 maxTokens；temperature / top_p / top_k 等采样值未出现在所审计的请求头或用量事件中，因此不填写、不猜测。"
+    }
+  },
+  "timeline": [
+    {
+      "turn": 1,
+      "purpose": "凭原始提示词从空工作区生成完整项目",
+      "start": "13:37:05.012",
+      "end": "13:54:46.461",
+      "wallSeconds": 1061.449,
+      "modelMessages": 87,
+      "toolCalls": 140,
+      "usage": {
+        "uncachedInputTokens": 524290,
+        "outputTokens": 237097,
+        "cacheReadTokens": 9530805
+      },
+      "outcome": "error",
+      "error": "DSH RAM low guard: 1472 MiB free < 2048 MiB; request stopped (宿主内存保护，不是模型输出错误)"
+    },
+    {
+      "turn": 2,
+      "purpose": "自动恢复重试",
+      "start": "13:55:00.248",
+      "end": "13:55:00.831",
+      "wallSeconds": 0.583,
+      "modelMessages": 0,
+      "toolCalls": 0,
+      "usage": {
+        "uncachedInputTokens": 0,
+        "outputTokens": 0,
+        "cacheReadTokens": 0
+      },
+      "outcome": "error",
+      "error": "DSH RAM low guard: 1536 MiB free < 2048 MiB; request stopped before producing output"
+    },
+    {
+      "turn": 3,
+      "purpose": "从已写出的文件与压缩检查点继续，完成修复、构建与自检",
+      "start": "13:55:41.415",
+      "end": "14:11:07.205",
+      "wallSeconds": 925.79,
+      "modelMessages": 105,
+      "toolCalls": 126,
+      "usage": {
+        "uncachedInputTokens": 318330,
+        "outputTokens": 57782,
+        "cacheReadTokens": 13616056
+      },
+      "outcome": "completed",
+      "goalMarkedCompleteAt": "14:10:56.100"
+    },
+    {
+      "turn": 4,
+      "purpose": "用户反馈交付的 dist HTML 双击打不开且很卡；生成单文件离线版并交付",
+      "start": "14:14:10.630",
+      "end": "14:15:49.535",
+      "wallSeconds": 98.905,
+      "modelMessages": 12,
+      "toolCalls": 15,
+      "usage": {
+        "uncachedInputTokens": 114019,
+        "outputTokens": 10251,
+        "cacheReadTokens": 1246631
+      },
+      "outcome": "completed",
+      "userPrompt": "你交付的这个HTML文件我打不开呀。而且我在你的这几次调试中，看到好像运行得很慢很卡呀，它是不是在CPU上进行计算呢？为什么不放在GPU上呢？",
+      "deliverable": "E:\\test\\铁匠街.html",
+      "deliveredAt": "14:15:45.852",
+      "fileCreatedAt": "2026-12-27T14:15:03.562+08:00"
+    },
+    {
+      "turn": 5,
+      "purpose": "用户要求把窗口放到正常使用的屏幕；模型调整了 Edge 窗口位置与最大化",
+      "start": "14:17:55.522",
+      "end": "14:19:10.607",
+      "wallSeconds": 75.085,
+      "modelMessages": 10,
+      "toolCalls": 10,
+      "usage": {
+        "uncachedInputTokens": 11801,
+        "outputTokens": 6945,
+        "cacheReadTokens": 1292546
+      },
+      "outcome": "completed",
+      "userPrompt": "> 虚拟显示适配器\n\n我想要它显示在我正常使用的这个屏幕上，好吧"
+    }
+  ],
+  "totals": {
+    "initialGenerationTurns1to3": {
+      "wallFirstRequestToTurn3EndSeconds": 2042.193,
+      "activeAttemptSeconds": 1987.822,
+      "interruptionGapSeconds": 54.371,
+      "modelMessages": 192,
+      "toolCalls": 266,
+      "uncachedInputTokens": 842620,
+      "outputTokens": 294879,
+      "cacheReadTokens": 23146861
+    },
+    "allFiveTurns": {
+      "sessionSpanSeconds": 2525.595,
+      "modelMessages": 214,
+      "toolCalls": 291,
+      "uncachedInputTokens": 968440,
+      "outputTokens": 312075,
+      "cacheReadTokens": 25686038,
+      "llmMs": 1316981,
+      "toolMs": 633535,
+      "decodeMs": 1082486,
+      "decodeTokens": 312075,
+      "ttftMs": 234495,
+      "averageDecodeTokensPerSecond": 288.3
+    },
+    "tokenAccountingNote": "outputTokens 为 DSH/模型 API 的用量口径，包含推理内容与工具调用参数，不等于最终交付的源代码 token 数或行数。",
+    "sumOfOutputTokensAllTurns": 312075,
+    "comparisonNote": "outputTokens 为 API 用量口径，包含推理内容与工具调用参数；与最终源码体积无关。",
+    "wallSeconds": 2525.595,
+    "outputTokens": 312075,
+    "uncachedInputTokens": 968440,
+    "cacheReadTokens": 25686038,
+    "modelMessages": 214,
+    "toolCalls": 291,
+    "llmMs": 1316981,
+    "toolMs": 633535,
+    "decodeMs": 1082486,
+    "decodeTokens": 312075,
+    "averageDecodeTokensPerSecond": 288.3
+  },
+  "evaluation": {
+    "comparisonGroup": "tiejiangjie-v1",
+    "outcome": "completed-with-interruptions",
+    "summary": "本地 Qwen4 35B 从空目录生成并迭代交付可构建、可离线打开、可实时渲染的 Three.js 场景；因宿主内存保护中断两次后恢复完成。",
+    "objective": {
+      "viteBuildPassed": true,
+      "viteBuildEvidence": "Qwen4 turn 3 自检并在最终回复报告 npm run build 通过；原始工具日志见本机会话。",
+      "singleFileDelivered": true,
+      "singleFileCreatedAt": "2026-12-27T14:15:03.562+08:00",
+      "offlineOpenVerified": true,
+      "webglRendered": true,
+      "finalArtifactHasPostGenerationChanges": true,
+      "finalArtifactRuntime": {
+        "measuredBy": "发布阶段 DeepSeek 会话；不计作 Qwen4 原始成绩",
+        "browser": "Chrome 159.0.8154.113 · 独立 GPU 配置",
+        "resolution": "1584x921",
+        "adapter": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "hardwareFps": 240.04,
+        "hardwareFrameMs": 4.17,
+        "softwareFallback": {
+          "adapter": "ANGLE (Microsoft, Microsoft Basic Render Driver)",
+          "fps": [
+            7.98,
+            8.15,
+            8.17
+          ]
+        },
+        "overview": {
+          "drawCalls": 535,
+          "triangles": 806895,
+          "points": 1010,
+          "geometries": 506,
+          "textures": 51,
+          "programs": 37
+        },
+        "interior": {
+          "drawCalls": 90,
+          "triangles": 709037,
+          "fps": 240
+        }
+      }
+    },
+    "rubric": {
+      "status": "not-yet-scored",
+      "scale": "0-5",
+      "instructionCoverage": null,
+      "visualQuality": null,
+      "interaction": null,
+      "codeQuality": null,
+      "robustness": null,
+      "humanNotes": null,
+      "note": "预留统一人工评分位；未评分保持 null，不用渲染帧率冒充质量分。"
+    },
+    "limitations": [
+      "不是一次零错误直出：宿主 RAM guard 中断两次后恢复完成。",
+      "生成会话后期对低帧率的归因不准确；发布阶段独立排查确认真实根因为 Edge 关闭硬件加速走 WARP，旧 HUD dt 截断把约 8 fps 误显为 20 fps。",
+      "单模型自测，没有其它模型在同一提示词/硬件上的对照，不宣称排名。"
+    ],
+    "coverImage": "screenshots/hero-dusk.png"
+  },
+  "artifacts": [
+    {
+      "type": "source-tree",
+      "path": "E:\\test\\src\\",
+      "publicPath": "src/",
+      "producer": "qwen4 主体（原始24个JS）+ 发布阶段增补 gpu.js",
+      "notes": "程序化建模/材质/光照/粒子/控制源码"
+    },
+    {
+      "type": "offline-html",
+      "path": "E:\\test\\铁匠街.html",
+      "publicPath": "铁匠街.html",
+      "producer": "qwen4（turn 4 生成并交付；发布阶段重建）",
+      "bytes": 696774,
+      "sha256": "ef0bea28c4577a4b69371a1e39b3743b2426cffdd9f34af631aad7bf349fede0",
+      "notes": "原始文件创建于14:15:03.562；当前字节含发布阶段GPU诊断HUD"
+    },
+    {
+      "type": "online-demo",
+      "path": "E:\\test\\docs\\index.html",
+      "publicPath": "docs/index.html",
+      "url": "https://zhaijinzhou.github.io/blacksmith-street/",
+      "producer": "qwen4场景主体 + 发布阶段加固",
+      "bytes": 696774,
+      "sha256": "ef0bea28c4577a4b69371a1e39b3743b2426cffdd9f34af631aad7bf349fede0"
+    },
+    {
+      "type": "prompt",
+      "publicPath": "PROMPT.md",
+      "canonicalPath": "experiments/prompts/tiejiangjie-v1.md",
+      "producer": "用户原始输入",
+      "bytes": 7315,
+      "sha256": "1eb73d94365e830d6e004764146514fd530c2463a81214d7142dd9d09f0abfef"
+    },
+    {
+      "type": "transcript",
+      "path": "%USERPROFILE%\\.dsh\\sessions\\--E-test--\\session-9cbc6ab2-d9f7-4450-a079-598c843e5778\\session.v4.jsonl.zstd",
+      "visibility": "local-only",
+      "bytes": 2138885,
+      "producer": "DSH 原始会话",
+      "notes": "含系统提示、内部推理等，不整份公开"
+    },
+    {
+      "type": "audit-archive",
+      "publicPath": "docs/generation-record.json",
+      "producer": "发布阶段脱敏审计",
+      "notes": "v1.1.0 原始审计汇总；规范记录以本 record.json 为准"
+    }
+  ],
+  "provenance": {
+    "generatedBy": "basalt/qwen4（本地千问4 35B，Qwen4 35B A3B · Basalt NVFP4）",
+    "postGenerationBy": "DeepSeek Harness 另一会话（GPU 启动/诊断、真实帧率 HUD、Pages、模型卡、实验台账）",
+    "boundary": "场景源码主体、初版构建、turn4单文件、原始README为Qwen4产出；发布增补单独标注。"
+  },
+  "audit": {
+    "tool": "DeepSeek Harness (DSH)",
+    "sessionId": "session-9cbc6ab2-d9f7-4450-a079-598c843e5778",
+    "sessionTitle": "HTML文件无法打开及GPU加速问题",
+    "workspace": "E:\\test",
+    "rawTranscript": "%USERPROFILE%\\.dsh\\sessions\\--E-test--\\session-9cbc6ab2-d9f7-4450-a079-598c843e5778\\session.v4.jsonl.zstd",
+    "rawTranscriptBytes": 2138885,
+    "projectionCache": "%USERPROFILE%\\.dsh\\storages\\session_projcache\\sessions\\session-9cbc6ab2-d9f7-4450-a079-598c843e5778.json",
+    "note": "原始日志含系统提示、内部推理与其他会话内容，仓库只摘取用户原始提示词及聚合统计，不公开整份日志。"
+  },
+  "links": {
+    "demo": "https://zhaijinzhou.github.io/blacksmith-street/",
+    "dashboard": "https://zhaijinzhou.github.io/blacksmith-street/benchmark.html",
+    "prompt": "https://github.com/zhaijinzhou/blacksmith-street/blob/main/PROMPT.md",
+    "record": "https://github.com/zhaijinzhou/blacksmith-street/blob/main/experiments/runs/20261227-001-basalt-qwen4-tiejiangjie/record.json"
+  },
+  "notes": "首轮生成34分02.193秒、294,879输出tokens；turn4把交付修成可双击单文件；全5轮312,075输出tokens、约288.3 output tokens/s。详见 timeline/totals。"
+}

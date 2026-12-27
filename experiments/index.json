@@ -1,0 +1,139 @@
+{
+  "schema": "local-model-eval/index/v1",
+  "generatedAt": "2026-12-27T08:16:54.266Z",
+  "generator": "scripts/experiments.mjs",
+  "totals": {
+    "runs": 1,
+    "models": 1,
+    "prompts": 1,
+    "comparisonGroups": 1,
+    "outputTokens": 312075,
+    "wallSeconds": 2525.595
+  },
+  "runs": [
+    {
+      "runId": "20261227-001-basalt-qwen4-tiejiangjie",
+      "title": "从零生成可漫游的 Three.js 中世纪铁匠街",
+      "createdAt": "2026-12-27T13:37:05.012+08:00",
+      "updatedAt": "2026-12-27T16:15:00+08:00",
+      "status": "completed",
+      "isBaseline": true,
+      "tags": [
+        "baseline",
+        "code-generation",
+        "long-horizon",
+        "threejs",
+        "procedural-generation",
+        "game-environment"
+      ],
+      "prompt": {
+        "id": "tiejiangjie-v1",
+        "version": 1,
+        "label": "Three.js 中世纪奇幻铁匠铺街景 · 完整原始需求",
+        "language": "zh-CN",
+        "sha256": "1eb73d94365e830d6e004764146514fd530c2463a81214d7142dd9d09f0abfef",
+        "characters": 2953,
+        "file": "experiments/prompts/tiejiangjie-v1.md"
+      },
+      "model": {
+        "provider": "basalt",
+        "modelId": "qwen4",
+        "displayName": "Qwen4 35B A3B · Basalt NVFP4",
+        "quantization": "NVFP4"
+      },
+      "deployment": {
+        "scope": "local-machine",
+        "runtime": "Basalt v0.11.0",
+        "precision": "NVFP4",
+        "hostGpu": "NVIDIA GeForce RTX 5070 Ti"
+      },
+      "inference": {
+        "reasoningEffort": "max",
+        "reasoningEffortMapped": "xhigh",
+        "maxTokens": 32768,
+        "declaredContextWindow": 262144,
+        "serverMaxContext": 131072,
+        "kvCacheType": "int8",
+        "samplingStatus": "not-recorded",
+        "temperature": null,
+        "topP": null,
+        "topK": null
+      },
+      "totals": {
+        "wallSeconds": 2525.595,
+        "outputTokens": 312075,
+        "uncachedInputTokens": 968440,
+        "cacheReadTokens": 25686038,
+        "modelMessages": 214,
+        "toolCalls": 291,
+        "decodeMs": 1082486,
+        "decodeTokens": 312075,
+        "averageDecodeTokensPerSecond": 288.3
+      },
+      "evaluation": {
+        "outcome": "completed-with-interruptions",
+        "summary": "本地 Qwen4 35B 从空目录生成并迭代交付可构建、可离线打开、可实时渲染的 Three.js 场景；因宿主内存保护中断两次后恢复完成。",
+        "coverImage": "screenshots/hero-dusk.png",
+        "rubricStatus": "not-yet-scored",
+        "objective": {
+          "viteBuildPassed": true,
+          "singleFileDelivered": true,
+          "offlineOpenVerified": true,
+          "webglRendered": true,
+          "finalArtifactHasPostGenerationChanges": true
+        },
+        "finalArtifactRuntime": {
+          "hardwareFps": 240.04,
+          "softwareFps": [
+            7.98,
+            8.15,
+            8.17
+          ],
+          "drawCalls": 535,
+          "triangles": 806895,
+          "resolution": "1584x921",
+          "adapter": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        }
+      },
+      "artifacts": [
+        {
+          "type": "source-tree",
+          "publicPath": "src/",
+          "url": null,
+          "producer": "qwen4 主体（原始24个JS）+ 发布阶段增补 gpu.js"
+        },
+        {
+          "type": "offline-html",
+          "publicPath": "铁匠街.html",
+          "url": null,
+          "producer": "qwen4（turn 4 生成并交付；发布阶段重建）"
+        },
+        {
+          "type": "online-demo",
+          "publicPath": "docs/index.html",
+          "url": "https://zhaijinzhou.github.io/blacksmith-street/",
+          "producer": "qwen4场景主体 + 发布阶段加固"
+        },
+        {
+          "type": "prompt",
+          "publicPath": "PROMPT.md",
+          "url": null,
+          "producer": "用户原始输入"
+        },
+        {
+          "type": "transcript",
+          "publicPath": null,
+          "url": null,
+          "producer": "DSH 原始会话"
+        },
+        {
+          "type": "audit-archive",
+          "publicPath": "docs/generation-record.json",
+          "url": null,
+          "producer": "发布阶段脱敏审计"
+        }
+      ],
+      "recordPath": "experiments/runs/20261227-001-basalt-qwen4-tiejiangjie/record.json"
+    }
+  ]
+}

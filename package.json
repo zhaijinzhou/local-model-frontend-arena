@@ -24,7 +24,9 @@
     "dev": "vite",
     "build": "vite build",
     "build:single": "vite build && node scripts/make-single.mjs",
-    "preview": "vite preview --port 4173"
+    "preview": "vite preview --port 4173",
+    "bench:validate": "node scripts/experiments.mjs validate",
+    "bench:sync": "node scripts/experiments.mjs sync"
   },
   "dependencies": {
     "three": "^0.169.0"
