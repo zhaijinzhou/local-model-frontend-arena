@@ -1,0 +1,35 @@
+{
+  "name": "medieval-blacksmith-street",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Three.js 中世纪奇幻铁匠铺街景 - 程序化建模 / PBR 材质 / 动态光照 / 粒子系统",
+  "license": "MIT",
+  "author": "zhaijinzhou",
+  "homepage": "https://zhaijinzhou.github.io/blacksmith-street/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zhaijinzhou/blacksmith-street.git"
+  },
+  "keywords": [
+    "threejs",
+    "webgl",
+    "procedural-generation",
+    "3d",
+    "creative-coding",
+    "medieval",
+    "blacksmith"
+  ],
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:single": "vite build && node scripts/make-single.mjs",
+    "preview": "vite preview --port 4173"
+  },
+  "dependencies": {
+    "three": "^0.169.0"
+  },
+  "devDependencies": {
+    "vite": "^5.4.8"
+  }
+}

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>铁匠街 · 中世纪奇幻小镇 | Three.js</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #0b0e14; }
+    #app { position: fixed; inset: 0; }
+    canvas { display: block; }
+
+    /* ---------- 加载遮罩 ---------- */
+    #loading {
+      position: fixed; inset: 0; z-index: 50;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: radial-gradient(ellipse at 50% 40%, #2a2118 0%, #12100c 70%);
+      color: #e8d5b0; font-family: "Georgia", "STSong", serif;
+      transition: opacity 0.8s ease;
+    }
+    #loading.hidden { opacity: 0; pointer-events: none; }
+    #loading h1 { font-size: 30px; letter-spacing: 6px; margin-bottom: 14px; text-shadow: 0 0 24px rgba(255,150,50,.35); }
+    #loading .sub { font-size: 13px; color: #a89468; letter-spacing: 2px; margin-bottom: 26px; }
+    #loadbar-outer { width: 320px; height: 6px; background: rgba(255,255,255,.08); border-radius: 3px; overflow: hidden; }
+    #loadbar { width: 0%; height: 100%; background: linear-gradient(90deg, #b3541e, #f0a030); transition: width .3s; }
+    #loadtext { margin-top: 12px; font-size: 12px; color: #8a7a58; height: 16px; }
+
+    /* ---------- HUD 控制面板 ---------- */
+    #hud {
+      position: fixed; top: 14px; left: 14px; z-index: 20;
+      font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+      color: #e9dcc0; user-select: none;
+    }
+    .panel {
+      background: rgba(16, 13, 9, 0.82);
+      border: 1px solid rgba(214, 178, 110, 0.28);
+      border-radius: 10px;
+      padding: 12px 14px;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 6px 24px rgba(0,0,0,.45);
+      min-width: 232px;
+    }
+    .panel h2 {
+      font-size: 14px; letter-spacing: 2px; margin-bottom: 10px; color: #f2c877;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .panel h2::before { content: "⚒"; font-size: 15px; }
+    .row { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+    button.btn {
+      flex: 1; min-width: 96px;
+      background: linear-gradient(180deg, #3a2e1d, #2a2114);
+      color: #ecd9ae; border: 1px solid rgba(214,178,110,.35);
+      border-radius: 6px; padding: 7px 8px; font-size: 12px; cursor: pointer;
+      transition: all .15s;
+      font-family: inherit;
+    }
+    button.btn:hover { background: linear-gradient(180deg, #54432a, #3a2e1d); border-color: rgba(240,200,120,.6); }
+    button.btn.active { background: linear-gradient(180deg, #8a5a20, #6e4517); color: #fff2d8; border-color: #f0b45a; box-shadow: 0 0 10px rgba(240,160,60,.25) inset; }
+    .slider-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 12px; }
+    .slider-row label { width: 64px; color: #c9b58a; flex-shrink: 0; }
+    .slider-row input[type=range] { flex: 1; accent-color: #d08a30; height: 4px; }
+    .slider-row .val { width: 34px; text-align: right; color: #f0d9a8; font-size: 11px; }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; font-size: 12px; margin-bottom: 8px; color: #c9b58a; }
+    .switch { position: relative; width: 36px; height: 18px; }
+    .switch input { display: none; }
+    .switch .track {
+      position: absolute; inset: 0; background: #3a3226; border-radius: 9px; cursor: pointer; transition: .2s;
+      border: 1px solid rgba(214,178,110,.3);
+    }
+    .switch .track::after {
+      content: ""; position: absolute; width: 12px; height: 12px; border-radius: 50%;
+      background: #c9b58a; top: 2px; left: 2px; transition: .2s;
+    }
+    .switch input:checked + .track { background: #8a5a20; }
+    .switch input:checked + .track::after { left: 20px; background: #ffe0a0; }
+    #help {
+      margin-top: 10px; font-size: 11px; line-height: 1.7; color: #9a8a68;
+      border-top: 1px dashed rgba(214,178,110,.25); padding-top: 8px;
+    }
+    #help b { color: #d8c090; font-weight: 600; }
+    #stats {
+      position: fixed; top: 14px; right: 14px; z-index: 20;
+      font-family: Consolas, monospace; font-size: 11px; color: #b8a878;
+      background: rgba(16,13,9,.7); padding: 6px 10px; border-radius: 6px;
+      border: 1px solid rgba(214,178,110,.2);
+      text-align: right; line-height: 1.6; white-space: nowrap;
+    }
+    #stats .gpu-hw { color: #9fe08f; }
+    #stats .gpu-soft { color: #ffb45e; }
+    /* ---------- CPU 软件渲染警告（仅未启用硬件加速时显示） ---------- */
+    #gpu-warn[hidden] { display: none; }
+    #gpu-warn {
+      position: fixed; bottom: 62px; left: 50%; transform: translateX(-50%); z-index: 40;
+      width: min(680px, calc(100vw - 32px));
+      box-sizing: border-box;
+      padding: 13px 18px 12px;
+      background: rgba(52, 22, 10, 0.95);
+      border: 1px solid rgba(255, 160, 80, 0.75);
+      border-radius: 12px;
+      box-shadow: 0 10px 34px rgba(0,0,0,.55), 0 0 0 1px rgba(255,120,40,.12) inset;
+      color: #ffe6cc;
+      font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+      font-size: 13px; line-height: 1.75;
+      user-select: text;
+    }
+    #gpu-warn .gw-title { font-size: 15px; font-weight: 700; color: #ffc078; letter-spacing: .5px; margin-bottom: 4px; }
+    #gpu-warn .gw-body b { color: #fff3d6; }
+    #gpu-warn .gw-body b, #gpu-warn .gw-sub { user-select: text; }
+    #gpu-warn .gw-sub { margin-top: 4px; font-size: 12px; color: #dcb894; }
+    #crosshair {
+      position: fixed; left: 50%; top: 50%; z-index: 15; transform: translate(-50%,-50%);
+      width: 6px; height: 6px; pointer-events: none; display: none;
+    }
+    #crosshair::before, #crosshair::after {
+      content: ""; position: absolute; background: rgba(255, 235, 190, .8);
+      box-shadow: 0 0 3px rgba(0,0,0,.8);
+    }
+    #crosshair::before { left: 2.5px; top: 0; width: 1px; height: 6px; }
+    #crosshair::after { top: 2.5px; left: 0; height: 1px; width: 6px; }
+    #mode-hint {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 20;
+      font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+      font-size: 12px; color: #d8c49a; letter-spacing: 1px;
+      background: rgba(16,13,9,.72); padding: 7px 18px; border-radius: 20px;
+      border: 1px solid rgba(214,178,110,.25); pointer-events: none;
+      transition: opacity .5s;
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <div id="gpu-warn" role="alert" hidden>
+    <div class="gw-title">⚠ 当前未用上显卡：浏览器正在用 CPU 模拟渲染</div>
+    <div class="gw-body">检测到 <b id="gpu-warn-adapter"></b>，所以帧率被压得很低。要让 THREE.js 调用 GPU，请关闭本页，改为双击项目根目录的 <b>「启动铁匠街（GPU加速）.cmd」</b>。</div>
+    <div class="gw-sub">也可以把浏览器的「设置 → 系统和性能 → 在可用时使用图形加速」打开并重启浏览器。右上角会显示当前实际使用的适配器。</div>
+  </div>
+
+  <div id="loading">
+    <h1>铁 匠 街</h1>
+    <div class="sub">MEDIEVAL FANTASY BLACKSMITH QUARTER · THREE.JS</div>
+    <div id="loadbar-outer"><div id="loadbar"></div></div>
+    <div id="loadtext">正在苏醒…</div>
+  </div>
+
+  <div id="hud">
+    <div class="panel">
+      <h2>铁匠街控制台</h2>
+      <div class="row">
+        <button class="btn active" id="btn-orbit">第三人称</button>
+        <button class="btn" id="btn-fps">第一人称</button>
+      </div>
+      <div class="row">
+        <button class="btn" id="btn-daynight">🌗 昼夜切换</button>
+        <button class="btn" id="btn-reset">↺ 重置场景</button>
+      </div>
+      <div class="slider-row">
+        <label>光照强度</label>
+        <input type="range" id="sl-light" min="0.1" max="2.5" step="0.05" value="1" />
+        <span class="val" id="sl-light-val">1.0</span>
+      </div>
+      <div class="toggle-row">
+        <span>雾气</span>
+        <span class="switch"><input type="checkbox" id="tg-fog" checked /><span class="track" onclick="this.previousElementSibling.checked=!this.previousElementSibling.checked;this.previousElementSibling.dispatchEvent(new Event('change'))"></span></span>
+      </div>
+      <div class="toggle-row">
+        <span>Bloom 辉光</span>
+        <span class="switch"><input type="checkbox" id="tg-bloom" checked /><span class="track" onclick="this.previousElementSibling.checked=!this.previousElementSibling.checked;this.previousElementSibling.dispatchEvent(new Event('change'))"></span></span>
+      </div>
+      <div id="help">
+        <b>第一人称</b>：点击画面锁定鼠标 · WASD 移动 · Shift 疾跑 · Esc 释放<br/>
+        <b>第三人称</b>：左键旋转 · 滚轮缩放 · 右键平移<br/>
+        <b>V</b> 切换视角 · <b>N</b> 昼夜 · <b>F</b> 雾气 · 走进铁匠铺大门可查看内部锻造区
+      </div>
+    </div>
+  </div>
+
+  <div id="stats">-- fps<br/>-- draws</div>
+  <div id="crosshair"></div>
+  <div id="mode-hint">第三人称观察模式 · 拖拽旋转场景</div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

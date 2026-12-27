@@ -1,0 +1,14 @@
+# 依赖与临时构建目录（不提交）
+node_modules/
+dist/
+.tmp/
+.dsh-orchestrator/
+
+# 编辑器 / 系统杂项
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+
+# 说明：根目录的 `铁匠街.html` 与 `docs/index.html` 是可直接运行的构建产物，故意纳入版本管理。
