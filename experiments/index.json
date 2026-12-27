@@ -1,16 +1,158 @@
 {
   "schema": "local-model-eval/index/v1",
-  "generatedAt": "2026-12-27T08:16:54.266Z",
+  "generatedAt": "2026-12-27T12:44:00.444Z",
   "generator": "scripts/experiments.mjs",
   "totals": {
-    "runs": 1,
+    "runs": 2,
     "models": 1,
-    "prompts": 1,
-    "comparisonGroups": 1,
-    "outputTokens": 312075,
-    "wallSeconds": 2525.595
+    "prompts": 2,
+    "comparisonGroups": 2,
+    "outputTokens": 1764599,
+    "wallSeconds": 16020.512999999999
   },
   "runs": [
+    {
+      "runId": "20261227-002-basalt-qwen4-emberforge",
+      "title": "余烬铁匠铺 · EMBERFORGE — 12×12m 收藏级中世纪奇幻微缩场景",
+      "createdAt": "2026-12-27T16:25:48.086+08:00",
+      "updatedAt": "2026-12-27T20:41:04.768+08:00",
+      "status": "completed",
+      "isBaseline": false,
+      "tags": [
+        "different-prompt",
+        "same-model-different-prompt",
+        "long-horizon",
+        "goal-loop-9-rounds",
+        "threejs-r180",
+        "procedural-generation",
+        "3d-diorama",
+        "game-environment",
+        "emberforge"
+      ],
+      "prompt": {
+        "id": "emberforge-v1",
+        "version": 1,
+        "label": "Three.js 风格化中世纪奇幻铁匠铺 · 12×12m 收藏级微缩场景（原始完整需求）",
+        "language": "zh-CN",
+        "sha256": "189d9674eb3dc1686f6e5e23fabc0dadeec1231ceb3124b367c1ec8682483e87",
+        "characters": 2387,
+        "file": "experiments/prompts/emberforge-v1.md"
+      },
+      "model": {
+        "provider": "basalt",
+        "modelId": "qwen4",
+        "displayName": "Qwen4 35B A3B · Basalt NVFP4",
+        "quantization": "NVFP4"
+      },
+      "deployment": {
+        "scope": "local-machine",
+        "runtime": "Basalt v0.11.0",
+        "precision": "NVFP4",
+        "hostGpu": "NVIDIA GeForce RTX 5070 Ti"
+      },
+      "inference": {
+        "reasoningEffort": "max",
+        "reasoningEffortMapped": "xhigh",
+        "maxTokens": 32768,
+        "declaredContextWindow": 131072,
+        "serverMaxContext": 131072,
+        "kvCacheType": "nvfp4 (live API)",
+        "samplingStatus": "not-recorded",
+        "temperature": null,
+        "topP": null,
+        "topK": null
+      },
+      "totals": {
+        "wallSeconds": 13494.918,
+        "outputTokens": 1452524,
+        "uncachedInputTokens": 28397978,
+        "cacheReadTokens": 7134004,
+        "modelMessages": 632,
+        "toolCalls": 1031,
+        "decodeMs": 4782252,
+        "decodeTokens": 1452524,
+        "averageDecodeTokensPerSecond": 303.73
+      },
+      "evaluation": {
+        "outcome": "completed",
+        "summary": "同一个本地千问4 35B 在完全不同的提示词下，用 9 轮自动 goal 续作、632 条模型回复、1031 次工具调用，从空目录建成可运行的 12×12m 收藏级中世纪奇幻铁匠铺微缩场景。模型自行定位并修复 NaN 几何、语法、挂点、穿模等问题，最终所有轮次 completed。发布阶段独立复测：最终源码原样发布，无人工修改；Chromium 硬件 GPU 下零 console/page error、零失败请求，约 237.5 rAF fps。",
+        "coverImage": "screenshots/20261227-002-emberforge-forge.png",
+        "rubricStatus": "not-yet-scored",
+        "objective": {
+          "viteBuildPassed": null,
+          "noBuildStep": true,
+          "singleFileDelivered": false,
+          "offlineOpenVerified": true,
+          "webglRendered": true,
+          "finalArtifactHasPostGenerationChanges": false
+        },
+        "finalArtifactRuntime": {
+          "hardwareFps": 237.53,
+          "softwareFps": null,
+          "drawCalls": 1356,
+          "triangles": 151963,
+          "resolution": "1600x1000",
+          "adapter": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        }
+      },
+      "artifacts": [
+        {
+          "type": "source-tree",
+          "publicPath": "docs/demos/20261227-002-basalt-qwen4-emberforge/src/",
+          "url": null,
+          "producer": "qwen4 主体（9轮生成与修复）"
+        },
+        {
+          "type": "generated-app",
+          "publicPath": "docs/demos/20261227-002-basalt-qwen4-emberforge/",
+          "url": null,
+          "producer": "qwen4（完整原始最终产物，发布阶段原样复制）"
+        },
+        {
+          "type": "online-demo",
+          "publicPath": "docs/demos/20261227-002-basalt-qwen4-emberforge/index.html",
+          "url": "https://zhaijinzhou.github.io/blacksmith-street/demos/20261227-002-basalt-qwen4-emberforge/",
+          "producer": "qwen4（源码/页面零改动）"
+        },
+        {
+          "type": "prompt",
+          "publicPath": "experiments/prompts/emberforge-v1.md",
+          "url": null,
+          "producer": "用户原始输入（从会话日志逐字提取）"
+        },
+        {
+          "type": "screenshot",
+          "publicPath": "docs/screenshots/20261227-002-emberforge-overview.png",
+          "url": null,
+          "producer": "发布阶段独立复测（DeepSeek 会话，Headless Chrome 159 + RTX 5070 Ti，对 Qwen4 最终代码未作改动）"
+        },
+        {
+          "type": "screenshot",
+          "publicPath": "docs/screenshots/20261227-002-emberforge-forge.png",
+          "url": null,
+          "producer": "发布阶段独立复测（DeepSeek 会话，Headless Chrome 159 + RTX 5070 Ti，对 Qwen4 最终代码未作改动）"
+        },
+        {
+          "type": "screenshot",
+          "publicPath": "docs/screenshots/20261227-002-emberforge-front.png",
+          "url": null,
+          "producer": "发布阶段独立复测（DeepSeek 会话，Headless Chrome 159 + RTX 5070 Ti，对 Qwen4 最终代码未作改动）"
+        },
+        {
+          "type": "transcript",
+          "publicPath": null,
+          "url": null,
+          "producer": "DSH 原始会话日志"
+        },
+        {
+          "type": "session-projection",
+          "publicPath": null,
+          "url": null,
+          "producer": "DSH 会话投影缓存"
+        }
+      ],
+      "recordPath": "experiments/runs/20261227-002-basalt-qwen4-emberforge/record.json"
+    },
     {
       "runId": "20261227-001-basalt-qwen4-tiejiangjie",
       "title": "从零生成可漫游的 Three.js 中世纪铁匠街",
@@ -77,6 +219,7 @@
         "rubricStatus": "not-yet-scored",
         "objective": {
           "viteBuildPassed": true,
+          "noBuildStep": false,
           "singleFileDelivered": true,
           "offlineOpenVerified": true,
           "webglRendered": true,

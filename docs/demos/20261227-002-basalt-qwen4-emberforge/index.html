@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>中世纪奇幻铁匠铺 · 微缩场景</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚒️</text></svg>">
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #0a0c14; }
+  #app { position: fixed; inset: 0; }
+  canvas { display: block; }
+  #hud {
+    position: fixed; left: 18px; bottom: 16px; color: #cfd6e6; z-index: 10;
+    font-family: "Segoe UI", "Microsoft YaHei", sans-serif; user-select: none; pointer-events: none;
+  }
+  #hud .title { font-size: 17px; font-weight: 600; letter-spacing: 2px; color: #ffd9a0;
+    text-shadow: 0 0 12px rgba(255,150,40,.35), 0 1px 2px #000; }
+  #hud .hint { font-size: 11.5px; margin-top: 6px; color: #8b93a8; letter-spacing: .5px; }
+  #toolbar { position: fixed; right: 16px; top: 14px; z-index: 10; display: flex; gap: 8px; }
+  #toolbar button {
+    background: rgba(24,28,42,.82); color: #cfd6e6; border: 1px solid #3a4258; border-radius: 6px;
+    padding: 6px 12px; font-size: 12px; cursor: pointer; font-family: inherit; letter-spacing: 1px;
+  }
+  #toolbar button:hover { background: rgba(48,56,80,.92); color: #ffd9a0; }
+  #toolbar button.active { border-color: #ff9d3c; color: #ffc47e; }
+  #loading {
+    position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at 50% 42%, #141a2c 0%, #0a0c14 70%);
+    color: #e8c98f; font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+    font-size: 15px; letter-spacing: 3px; transition: opacity .6s ease;
+  }
+  #loading.done { opacity: 0; pointer-events: none; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three/build/three.module.js",
+    "three/addons/": "./vendor/three/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="app"></div>
+<div id="loading">炉火点燃中 · 正在生成微缩世界 …</div>
+<div id="hud">
+  <div class="title">⚒ 余烬铁匠铺 · EMBERFORGE</div>
+  <div class="hint">左键旋转 · 右键平移 · 滚轮缩放 · 正视图看立面 —— 全部几何与贴图由代码程序化生成</div>
+</div>
+<div id="toolbar">
+  <button id="btn-rotate">自动旋转</button>
+  <button id="btn-reset">重置视角</button>
+  <button id="btn-view">正视图</button>
+</div>
+<script>
+  // 运行时错误浮层：截图/排障时直接可见，不用开 DevTools
+  window.addEventListener('error', (e) => {
+    const d = document.createElement('div');
+    d.style.cssText = 'position:fixed;left:8px;top:8px;z-index:99;background:rgba(150,20,20,.92);color:#fff;font:12px/1.5 monospace;padding:8px 10px;max-width:82vw;white-space:pre-wrap;border-radius:6px';
+    d.textContent = 'ERR: ' + (e.message || (e.error && e.error.message) || 'unknown');
+    document.body.appendChild(d);
+  });
+</script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

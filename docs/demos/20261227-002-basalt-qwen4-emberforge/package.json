@@ -1,0 +1,13 @@
+{
+  "name": "blacksmith-diorama",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "EMBERFORGE —— 程序化生成的中世纪奇幻铁匠铺微缩场景（Three.js r169，无构建器）",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "three": "^0.180.0"
+  }
+}

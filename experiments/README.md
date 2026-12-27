@@ -6,7 +6,8 @@
 - 在线对比面板：<https://zhaijinzhou.github.io/blacksmith-street/benchmark.html>
 - Markdown 对比表：[COMPARISON.md](COMPARISON.md)
 - 机器可读索引：[index.json](index.json)
-- 当前唯一基线：`20261227-001-basalt-qwen4-tiejiangjie`（本地千问4 35B，详见[基线模型卡](#当前基线)）
+- 已登记 **2 条真实记录**：`20261227-001-basalt-qwen4-tiejiangjie`（基线）与 `20261227-002-basalt-qwen4-emberforge`（同模型 / 不同提示词），详见[已登记 Runs](#4-已登记-runs)
+- 跨提示词事实并列见在线台账与 [COMPARISON.md](COMPARISON.md) 的「⓪ 跨提示词事实一览」；同题对照按 `prompt.id@version` 分组。
 
 ---
 
@@ -23,10 +24,14 @@ experiments/
 │  ├─ record.template.json   # 新 run 的空白记录模板
 │  └─ prompt.template.md     # 新提示词的空模板
 ├─ prompts/                  # ★ 提示词原文库：只增不改
-│  └─ tiejiangjie-v1.md      # 当前基线原始提示词（2,953 字符，SHA-256 1eb73d94…fef）
+│  ├─ tiejiangjie-v1.md      # Run #001：80×100m 可漫游街区（2,953 字符，SHA-256 1eb73d94…fef）
+│  └─ emberforge-v1.md       # Run #002：12×12m 收藏级微缩工坊（2,387 字符，SHA-256 189d9674…83e87）
 └─ runs/                     # ★ 每轮测试一个目录，永不覆盖
-   └─ 20261227-001-basalt-qwen4-tiejiangjie/
-      └─ record.json         # 这一轮的唯一事实来源：模型/部署/调参/时间线/tokens/评价/产物/归属
+   ├─ 20261227-001-basalt-qwen4-tiejiangjie/
+   │  └─ record.json         # 这一轮的唯一事实来源：模型/部署/调参/时间线/tokens/评价/产物/归属
+   └─ 20261227-002-basalt-qwen4-emberforge/
+      ├─ record.json         # 同模型不同提示词；9 轮 goal、632 回复、1031 工具调用
+      └─ README.md           # Run #002 专属模型卡：提示词全文、耗时/tokens、截图、复测、归属
 ```
 
 自动生成的在线展示与索引：
@@ -118,7 +123,7 @@ git push origin "run/<runId>"                                         # 如果�
 
 ### 只有同提示词版本才并排
 
-面板与 `COMPARISON.md` 按 `prompt.id@version` 分组。`tiejiangjie-v1` 的 run 只和 `tiejiangjie-v1` 的其它 run 同表。换题（不同 id/version）自动进入另一个组，**不把不同提示词任务的绝对 tokens/fps 硬比成排名**。
+面板与 `COMPARISON.md` 按 `prompt.id@version` 分组。`tiejiangjie-v1` 的 run 只和 `tiejiangjie-v1` 的其它 run 同表；`emberforge-v1` 的 run 只和 `emberforge-v1` 的其它 run 同表。换题（不同 id/version）自动进入另一个组，**不把不同提示词任务的绝对 tokens/fps 硬比成排名**。为方便看「同一模型换题表现」，总览另设「跨提示词事实一览」仅并列客观数字，不评分。
 
 ### 可横向比较的维度
 
@@ -141,7 +146,9 @@ git push origin "run/<runId>"                                         # 如果�
 
 ---
 
-## 4. 当前基线
+## 4. 已登记 Runs
+
+### ★ Run #001 · 基线 · `tiejiangjie-v1`（不同题：80×100m 可漫游街区）
 
 `20261227-001-basalt-qwen4-tiejiangjie`
 
@@ -156,5 +163,23 @@ git push origin "run/<runId>"                                         # 如果�
 | 交付 | turn 4 修成单文件，`铁匠街.html` 创建于 14:15:03.562；全 5 轮结束 14:19:10.607 |
 | 最终产物参考 | 发布阶段加固后 RTX 5070 Ti WebGL 240 fps；WARP CPU ≈8 fps；人工 rubric 仍未评分（null） |
 | 记录 | [runs/20261227-001-basalt-qwen4-tiejiangjie/record.json](runs/20261227-001-basalt-qwen4-tiejiangjie/record.json) |
+
+### Run #002 · 同模型不同提示词 · `emberforge-v1`（12×12m 收藏级微缩工坊）
+
+`20261227-002-basalt-qwen4-emberforge`
+
+| 项 | 值 |
+| --- | --- |
+| 模型 | 同 Run #001：provider `basalt` / model `qwen4` · **Qwen4 35B A3B · Basalt NVFP4** · Basalt v0.11.0 |
+| 生成时调参 | `reasoningEffort=max → xhigh` · `maxTokens=32768` · DSH request-context / 服务端 max-context `131072` · temperature/top_p/top_k 未记录 |
+| 提示词 | `emberforge-v1` v1，**2,387 字符 / 129 行 / 6,366 bytes**，SHA-256 `189d9674eb3dc1686f6e5e23fabc0dadeec1231ceb3124b367c1ec8682483e87`，原文 [prompts/emberforge-v1.md](prompts/emberforge-v1.md) |
+| 生成跨度 | 2026-12-27 **16:25:48.086 → 20:10:43.004**，墙钟 **3 小时 44 分 54.918 秒**；9 个自动 goal 轮次全部 completed，无报错/内存中断 |
+| 模型用量 | 输出 **1,452,524 tokens**，未缓存输入 28,397,978，缓存读取 7,134,004；模型回复 632，工具调用 1,031；`decodeMs=4,782,252`，**平均解码 303.73 tok/s** |
+| 交付物 | **余烬铁匠铺 · EMBERFORGE**：`index.html` + 12 个原生 ESM 模块（约 4,642 行）+ vendored three r180；无构建器、无外链资源，静态 HTTP 直接运行 |
+| 公开产物 | `docs/demos/20261227-002-basalt-qwen4-emberforge/`（30 文件 / 2,327,175 bytes，与原始目录逐文件哈希一致） |
+| 在线体验 | <https://zhaijinzhou.github.io/blacksmith-street/demos/20261227-002-basalt-qwen4-emberforge/> |
+| 独立复测 | 发布阶段对**原样最终代码**：Headless Chrome 159 + RTX 5070 Ti，1600×1000，HTTP 200、零 console/page error、零失败请求；三采样 239.70 / 239.02 / 233.87 → 均值 **237.53 fps**；1,356 draw calls / 151,963 tris。不是 Qwen4 生成速度，也没有人工修改代码。 |
+| 规模对比（不同题不排名） | Run #001 墙钟 42 分 05.6 秒 / 312,075 输出 tokens / 288.3 tok/s；Run #002 墙钟 3 小时 44 分 54.9 秒 / 1,452,524 tokens / 303.73 tok/s。解码吞吐接近，任务规模/目标不同。 |
+| 记录 / 模型卡 | [record.json](runs/20261227-002-basalt-qwen4-emberforge/record.json) · [Run #002 README（提示词全文、时间线、截图、归属）](runs/20261227-002-basalt-qwen4-emberforge/README.md) |
 
 下一轮要做的只是：准备提示词/模型配置 → 跑 → 复制模板填实测 → `npm run bench:sync` → push。页面与对比表会自动多一行，不需要再改展示代码。

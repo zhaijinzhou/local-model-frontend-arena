@@ -1,0 +1,545 @@
+{
+  "$schema": "../schema/run.schema.json",
+  "schemaVersion": "local-model-eval/run/v1",
+  "runId": "20261227-002-basalt-qwen4-emberforge",
+  "title": "余烬铁匠铺 · EMBERFORGE — 12×12m 收藏级中世纪奇幻微缩场景",
+  "createdAt": "2026-12-27T16:25:48.086+08:00",
+  "updatedAt": "2026-12-27T20:41:04.768+08:00",
+  "status": "completed",
+  "isBaseline": false,
+  "tags": [
+    "different-prompt",
+    "same-model-different-prompt",
+    "long-horizon",
+    "goal-loop-9-rounds",
+    "threejs-r180",
+    "procedural-generation",
+    "3d-diorama",
+    "game-environment",
+    "emberforge"
+  ],
+  "prompt": {
+    "id": "emberforge-v1",
+    "version": 1,
+    "label": "Three.js 风格化中世纪奇幻铁匠铺 · 12×12m 收藏级微缩场景（原始完整需求）",
+    "language": "zh-CN",
+    "file": "experiments/prompts/emberforge-v1.md",
+    "characters": 2387,
+    "lines": 129,
+    "bytes": 6366,
+    "sha256": "189d9674eb3dc1686f6e5e23fabc0dadeec1231ceb3124b367c1ec8682483e87",
+    "deliveredAt": "2026-12-27T16:25:48.079+08:00",
+    "extractedFrom": "原始会话 session-session-b12d94cb-5cb3-4b76-bdfc-6b408caf590f 首个 goal/change(operation=create).goal.objective；仅去掉 DSH 运行时 goal_round/Objective 包装"
+  },
+  "model": {
+    "role": "从自然语言提示词生成整个 3D 微缩场景项目主体的本地大语言模型",
+    "provider": "basalt",
+    "modelId": "qwen4",
+    "displayName": "Qwen4 35B A3B · Basalt NVFP4",
+    "nameAsGivenByOperator": "本地千问4 35B",
+    "family": "Qwen4",
+    "quantization": "NVFP4",
+    "runtime": "Basalt v0.11.0 · windows-x64",
+    "runtimeExecutable": "C:/models/basalt/v0.11.0/basalt-v0.11.0-windows-x64/bin/basalt.exe",
+    "weightsFile": "C:/models/basalt/models/Qwen4-35B-A3B-NVFP4.basalt",
+    "weightsBytes": 34384266513,
+    "weightsGiB": 32.02,
+    "endpoint": "http://127.0.0.1:8088/v1",
+    "api": "openai-completions"
+  },
+  "deployment": {
+    "scope": "local-machine",
+    "endpoint": "http://127.0.0.1:8088/v1",
+    "runtime": {
+      "name": "Basalt",
+      "version": "v0.11.0",
+      "platform": "windows-x64",
+      "executable": "C:/models/basalt/v0.11.0/basalt-v0.11.0-windows-x64/bin/basalt.exe"
+    },
+    "weights": {
+      "path": "C:/models/basalt/models/Qwen4-35B-A3B-NVFP4.basalt",
+      "bytes": 34384266513,
+      "gib": 32.02,
+      "precision": "NVFP4",
+      "container": "basalt"
+    },
+    "configFile": "C:/models/basalt/basalt_config.json",
+    "runtimeConfigFileObserved": {
+      "alias": "qwen4",
+      "gpu": 0,
+      "kv": "int8",
+      "maxContext": 131072,
+      "port": 8088,
+      "note": "这是磁盘上 basalt_config.json 的字面值；与实际运行进程的 live API 读数不同，见 liveApiAtAudit。"
+    },
+    "liveApiAtAudit": {
+      "checkedAt": "2026-12-27T20:37:13+08:00",
+      "health": "ok",
+      "loaded": true,
+      "loading": false,
+      "model": "qwen4",
+      "maxContext": 131072,
+      "service": "basalt",
+      "architecture": {
+        "input": [
+          "text",
+          "image"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "reasoning": {
+        "supportedEfforts": [
+          "xhigh",
+          "high",
+          "low",
+          "none"
+        ],
+        "defaultEffort": "xhigh"
+      },
+      "basalt": {
+        "gpus": 1,
+        "gpuIds": [
+          0
+        ],
+        "kv": "nvfp4",
+        "slots": 2,
+        "video": true
+      },
+      "contextLength": 131072,
+      "note": "来自本机 http://127.0.0.1:8088/health 与 /v1/models 审计时实时返回。kv 的配置文件/运行进程差异原样记录，不强行归一。"
+    },
+    "stateDuringGeneration": "online-and-producing：9 轮实际响应均来自本地 basalt/qwen4；审计时仍需在线并已加载",
+    "host": {
+      "os": "Windows 11 专业工作站版 Build 26200",
+      "logicalProcessors": 16,
+      "gpu": "NVIDIA GeForce RTX 5070 Ti",
+      "driver": "32.0.16.1664"
+    },
+    "notes": "本次 9 轮全部 completed，未见宿主 RAM guard 报错；每个 turn 连续由 goal 自动续作。"
+  },
+  "inference": {
+    "api": "openai-completions",
+    "reasoningEffort": "max",
+    "reasoningEffortMapped": "xhigh",
+    "maxTokens": 32768,
+    "declaredContextWindow": 131072,
+    "serverMaxContext": 131072,
+    "kvCacheType": "nvfp4 (live API)",
+    "defaultEffortAtServer": "xhigh",
+    "slotsAtAudit": 2,
+    "gpusAtAudit": 1,
+    "sampling": {
+      "status": "not-recorded",
+      "temperature": null,
+      "topP": null,
+      "topK": null,
+      "note": "原始会话记录到 490 个 request/header，config 全部为 provider=basalt, model=qwen4, reasoningEffort=max, maxTokens=32768；temperature/top_p/top_k 未出现在所审计事件中，保持 null 不猜测。"
+    },
+    "evidence": {
+      "requestHeaderCount": 490,
+      "distinctRequestConfigs": [
+        "{\"maxTokens\": 32768, \"model\": \"qwen4\", \"provider\": \"basalt\", \"reasoningEffort\": \"max\"}"
+      ],
+      "requestContext": {
+        "provider": "basalt",
+        "model": "qwen4",
+        "contextWindow": 131072
+      }
+    }
+  },
+  "timeline": [
+    {
+      "turn": 1,
+      "purpose": "首轮从零生成：勘察环境、本地化 three.js、编写程序化材质/纹理与场景模块、构建并运行",
+      "start": "16:25:48.086",
+      "end": "17:13:55.490",
+      "wallSeconds": 2887.404,
+      "modelMessages": 75,
+      "toolCalls": 169,
+      "usage": {
+        "uncachedInputTokens": 3962913,
+        "outputTokens": 518548,
+        "cacheReadTokens": 631689
+      },
+      "outcome": "completed"
+    },
+    {
+      "turn": 2,
+      "purpose": "修复 mergedFrom 不支持数组 scale 导致的 32 个 NaN 网格，场景恢复完整渲染",
+      "start": "17:13:55.495",
+      "end": "17:42:00.857",
+      "wallSeconds": 1685.362,
+      "modelMessages": 89,
+      "toolCalls": 112,
+      "usage": {
+        "uncachedInputTokens": 4562130,
+        "outputTokens": 142458,
+        "cacheReadTokens": 308391
+      },
+      "outcome": "completed"
+    },
+    {
+      "turn": 3,
+      "purpose": "门廊横幅/灯串悬点校正、修复 details.js rand 调用、正视图复核与渲染验证",
+      "start": "17:42:00.863",
+      "end": "18:36:07.242",
+      "wallSeconds": 3246.379,
+      "modelMessages": 117,
+      "toolCalls": 294,
+      "usage": {
+        "uncachedInputTokens": 5708495,
+        "outputTokens": 439039,
+        "cacheReadTokens": 1584326
+      },
+      "outcome": "completed"
+    },
+    {
+      "turn": 4,
+      "purpose": "四机位渲染验收（final-front / side / top / forge），记录观察项",
+      "start": "18:36:07.247",
+      "end": "19:17:12.213",
+      "wallSeconds": 2464.966,
+      "modelMessages": 158,
+      "toolCalls": 194,
+      "usage": {
+        "uncachedInputTokens": 6681284,
+        "outputTokens": 165472,
+        "cacheReadTokens": 1685100
+      },
+      "outcome": "completed"
+    },
+    {
+      "turn": 5,
+      "purpose": "收尾修复 main.js 补丁残留语法错误、重置视角按钮状态，浏览器实测交互",
+      "start": "19:17:12.223",
+      "end": "19:31:20.254",
+      "wallSeconds": 848.031,
+      "modelMessages": 57,
+      "toolCalls": 90,
+      "usage": {
+        "uncachedInputTokens": 1796205,
+        "outputTokens": 66300,
+        "cacheReadTokens": 1317457
+      },
+      "outcome": "completed"
+    },
+    {
+      "turn": 6,
+      "purpose": "炉膛内加热剑坯辉光、移除前景悬空树根，刷新截图复验",
+      "start": "19:31:20.260",
+      "end": "19:40:49.162",
+      "wallSeconds": 568.902,
+      "modelMessages": 39,
+      "toolCalls": 47,
+      "usage": {
+        "uncachedInputTokens": 1509477,
+        "outputTokens": 28524,
+        "cacheReadTokens": 535260
+      },
+      "outcome": "completed"
+    },
+    {
+      "turn": 7,
+      "purpose": "四机位质检（等轴全景、正立面、招牌、工作台），确认破面/穿模/悬空",
+      "start": "19:40:49.168",
+      "end": "19:53:41.966",
+      "wallSeconds": 772.798,
+      "modelMessages": 42,
+      "toolCalls": 48,
+      "usage": {
+        "uncachedInputTokens": 1872486,
+        "outputTokens": 45872,
+        "cacheReadTokens": 369809
+      },
+      "outcome": "completed"
+    },
+    {
+      "turn": 8,
+      "purpose": "逐条规格审计与补强：屋顶破瓦、梁箍、铁砧方孔、锉刀、武器挂位、铁匠双手等",
+      "start": "19:53:41.973",
+      "end": "20:04:45.002",
+      "wallSeconds": 663.029,
+      "modelMessages": 32,
+      "toolCalls": 49,
+      "usage": {
+        "uncachedInputTokens": 1378718,
+        "outputTokens": 34780,
+        "cacheReadTokens": 379755
+      },
+      "outcome": "completed"
+    },
+    {
+      "turn": 9,
+      "purpose": "最后补全黑铁门铰链与 LatheGeometry 蜡烛；10 节审计后标记目标 complete 并交付",
+      "start": "20:04:45.009",
+      "end": "20:10:43.004",
+      "wallSeconds": 357.995,
+      "modelMessages": 23,
+      "toolCalls": 28,
+      "usage": {
+        "uncachedInputTokens": 926270,
+        "outputTokens": 11531,
+        "cacheReadTokens": 322217
+      },
+      "outcome": "completed"
+    }
+  ],
+  "totals": {
+    "wallSeconds": 13494.918,
+    "outputTokens": 1452524,
+    "uncachedInputTokens": 28397978,
+    "cacheReadTokens": 7134004,
+    "modelMessages": 632,
+    "toolCalls": 1031,
+    "llmMs": 7398596,
+    "toolMs": 613188,
+    "ttftMs": 2616344,
+    "ttftSteps": 632,
+    "ttftAverageMs": 4139.78,
+    "decodeMs": 4782252,
+    "decodeTokens": 1452524,
+    "averageDecodeTokensPerSecond": 303.73,
+    "averageTokensPerSecondOverLlmMs": 196.32,
+    "otherWallMs": 5483134,
+    "otherWallSeconds": 5483.134,
+    "contextCompactions": {
+      "startEvents": 1109,
+      "endEvents": 1109,
+      "summaryEvents": 753
+    },
+    "goalRounds": 9,
+    "turnBoundaries": 9,
+    "tokenAccountingNote": "outputTokens 为 DSH/模型 API 用量口径，包含 reasoning 与工具调用参数，不等于最终交付源码体积；wallSeconds 含模型、工具、上下文压缩与编排开销，无人工停顿混入。"
+  },
+  "evaluation": {
+    "comparisonGroup": "emberforge-v1",
+    "outcome": "completed",
+    "deliveredName": "余烬铁匠铺 · EMBERFORGE",
+    "summary": "同一个本地千问4 35B 在完全不同的提示词下，用 9 轮自动 goal 续作、632 条模型回复、1031 次工具调用，从空目录建成可运行的 12×12m 收藏级中世纪奇幻铁匠铺微缩场景。模型自行定位并修复 NaN 几何、语法、挂点、穿模等问题，最终所有轮次 completed。发布阶段独立复测：最终源码原样发布，无人工修改；Chromium 硬件 GPU 下零 console/page error、零失败请求，约 237.5 rAF fps。",
+    "coverImage": "screenshots/20261227-002-emberforge-forge.png",
+    "objective": {
+      "viteBuildPassed": null,
+      "noBuildStep": true,
+      "buildDescription": "无构建步骤：原生 ES Modules + importmap + vendored three 本地文件，直接由静态 HTTP 服务运行；不适用 Vite build。",
+      "singleFileDelivered": false,
+      "singleFileNote": "原始提示词没有要求单文件；交付为多文件 ESM 项目 + vendored three，需经静态 HTTP 访问。",
+      "offlineOpenVerified": true,
+      "localHttpServeVerified": true,
+      "offlineNote": "所有依赖已 vendored 到项目，运行期无外部 CDN/图片请求；通过本机 HTTP 服务访问，不是 file:// 单文件。",
+      "webglRendered": true,
+      "syntaxCheckPassed": true,
+      "browserSmokeAuditedBy": "发布阶段 DeepSeek 会话 · HeadlessChrome/159.0.0.0 + puppeteer-core（仅审计/截图，不改源码）",
+      "browserConsoleErrors": 0,
+      "pageErrors": 0,
+      "failedNetworkRequests": 0,
+      "httpStatus": 200,
+      "finalArtifactHasPostGenerationChanges": false,
+      "postGenerationNote": "发布副本与原始 E:\\test\\blacksmith-diorama 排除 node_modules 后 30 个文件逐个 SHA-256 一致；仅做独立截图/复测，没有改动生成代码。",
+      "finalArtifactRuntime": {
+        "measuredBy": "发布阶段 DeepSeek 会话独立复测最终 Qwen4 产物；不属于 Qwen4 生成速度，也不冒充其原始成绩中的渲染数字",
+        "checkedAt": "2026-12-27T12:39:36.152Z",
+        "browser": "HeadlessChrome/159.0.0.0（Chrome 159）+ puppeteer-core",
+        "adapter": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "viewport": "1600x1000",
+        "dpr": 1,
+        "pixelRatio": 1,
+        "canvasPixels": {
+          "x": 1600,
+          "y": 1000
+        },
+        "hardwareFps": 237.53,
+        "hardwareFrameMs": 4.21,
+        "hardwareFpsSamples": [
+          239.7,
+          239.02,
+          233.87
+        ],
+        "hardwareFrameAvgMsSamples": [
+          4.17,
+          4.18,
+          4.28
+        ],
+        "p95Ms": [
+          4.3,
+          4.3,
+          4.3
+        ],
+        "frameCounts": [
+          721,
+          718,
+          703
+        ],
+        "sampleMs": [
+          3003.6,
+          3000.4,
+          3000.5
+        ],
+        "refreshCadenceNote": "rAF 上限来自 240Hz 桌面的节拍；三采样 239.70 / 239.02 / 233.87 fps，均值 237.53 fps，受帧调度波动轻微下浮。",
+        "softwareFallback": null,
+        "softwareFallbackNote": "本次未测 CPU/WARP 回退路径；不填猜测帧率。",
+        "oneFrameRender": {
+          "calls": 1356,
+          "triangles": 151963,
+          "points": 496,
+          "lines": 0,
+          "geometries": 697,
+          "textures": 46,
+          "programs": 30
+        },
+        "sceneStats": {
+          "objects": 967,
+          "meshes": 786,
+          "instancedMeshes": 0,
+          "lights": 7,
+          "uniqueMaterials": 246,
+          "uniqueGeometries": 692
+        },
+        "rendererSettings": {
+          "pixelRatio": 1,
+          "size": {
+            "x": 1600,
+            "y": 1000
+          },
+          "toneMappingExposure": 1.32,
+          "shadowEnabled": true
+        },
+        "cameraType": "OrthographicCamera",
+        "hud": "⚒ 余烬铁匠铺 · EMBERFORGE\n左键旋转 · 右键平移 · 滚轮缩放 · 正视图看立面 —— 全部几何与贴图由代码程序化生成",
+        "screenshotFiles": [
+          "docs/screenshots/20261227-002-emberforge-overview.png",
+          "docs/screenshots/20261227-002-emberforge-forge.png",
+          "docs/screenshots/20261227-002-emberforge-front.png"
+        ]
+      }
+    },
+    "rubric": {
+      "status": "not-yet-scored",
+      "scale": "0-5",
+      "instructionCoverage": null,
+      "visualQuality": null,
+      "interaction": null,
+      "codeQuality": null,
+      "robustness": null,
+      "humanNotes": null,
+      "note": "人工评分留给评审者；未评分保持 null。"
+    },
+    "modelSelfCheckHighlights": [
+      "修复 mergedFrom 数组 scale 导致 32 个 NaN 网格，修复后 NaN 网格为 0",
+      "多轮语法检查/浏览器截图自检，最终 12 个 JS 源模块可加载无报错",
+      "9 轮结束后 update_goal 标记 complete；最终可见回复自述已交付 EMBERFORGE"
+    ],
+    "limitations": [
+      "提示词与基线完全不同（12×12m 单座工坊微缩景观 vs 80×100m 可漫游街区），不把 tokens/耗时/fps 的绝对差当作同题模型强弱排名。",
+      "产物为手绘风格化暗夜暖冷光照，默认画面较暗但实机无渲染错误；未做移动端/其它 GPU 横评。",
+      "runtime fps 是发布阶段对最终产物的独立复测，不是 Qwen4 生成速度，也不计入模型原始生成成绩。",
+      "kv 字段在配置文件与运行进程 live API 间读数不同，已原样并列记录，不猜测生成每步的实际生效值。"
+    ]
+  },
+  "artifacts": [
+    {
+      "type": "source-tree",
+      "path": "E:\\test\\blacksmith-diorama\\src\\",
+      "publicPath": "docs/demos/20261227-002-basalt-qwen4-emberforge/src/",
+      "producer": "qwen4 主体（9轮生成与修复）",
+      "files": 12,
+      "bytes": 216181,
+      "notes": "12 个原生 ES Module：base/building/characters/details/forge/main/materials/props/textures/utils/weapons/yard"
+    },
+    {
+      "type": "generated-app",
+      "path": "E:\\test\\blacksmith-diorama\\",
+      "publicPath": "docs/demos/20261227-002-basalt-qwen4-emberforge/",
+      "producer": "qwen4（完整原始最终产物，发布阶段原样复制）",
+      "files": 30,
+      "bytes": 2327175,
+      "treeManifestSha256": "1ea3b7e3ccb8b6e848638bf68e16817af531b55714521f565033631ee7d103f6",
+      "notes": "排除 node_modules；包含 index.html、src、vendored three r180、package*.json、server.js；逐文件哈希与原始目录一致"
+    },
+    {
+      "type": "online-demo",
+      "publicPath": "docs/demos/20261227-002-basalt-qwen4-emberforge/index.html",
+      "url": "https://zhaijinzhou.github.io/blacksmith-street/demos/20261227-002-basalt-qwen4-emberforge/",
+      "producer": "qwen4（源码/页面零改动）",
+      "bytes": 3077,
+      "sha256": "735916308991b834da983e922b53187c0fe5a2ef8b2edb5f004186815fa6bd85"
+    },
+    {
+      "type": "prompt",
+      "publicPath": "experiments/prompts/emberforge-v1.md",
+      "producer": "用户原始输入（从会话日志逐字提取）",
+      "bytes": 6366,
+      "sha256": "189d9674eb3dc1686f6e5e23fabc0dadeec1231ceb3124b367c1ec8682483e87"
+    },
+    {
+      "type": "screenshot",
+      "publicPath": "docs/screenshots/20261227-002-emberforge-overview.png",
+      "bytes": 566211,
+      "sha256": "55763f6d04494dc30ae6278ff52c98be5be7707e6979fa314b877dd079dd5af7",
+      "producer": "发布阶段独立复测（DeepSeek 会话，Headless Chrome 159 + RTX 5070 Ti，对 Qwen4 最终代码未作改动）",
+      "notes": "默认等轴机位"
+    },
+    {
+      "type": "screenshot",
+      "publicPath": "docs/screenshots/20261227-002-emberforge-forge.png",
+      "bytes": 540440,
+      "sha256": "47fa49cd3adf04e1a37a822cd94c8666efc7609366159668656f426b9b78dead",
+      "producer": "发布阶段独立复测（DeepSeek 会话，Headless Chrome 159 + RTX 5070 Ti，对 Qwen4 最终代码未作改动）",
+      "notes": "近景/更亮机位，用作封面"
+    },
+    {
+      "type": "screenshot",
+      "publicPath": "docs/screenshots/20261227-002-emberforge-front.png",
+      "bytes": 504593,
+      "sha256": "9f7a6b42c81e651ba52b36951c39a955794cbe7004563995c946d66f48bc9f38",
+      "producer": "发布阶段独立复测（DeepSeek 会话，Headless Chrome 159 + RTX 5070 Ti，对 Qwen4 最终代码未作改动）",
+      "notes": "正面 3/4 机位"
+    },
+    {
+      "type": "transcript",
+      "path": "%USERPROFILE%/.dsh/sessions/--E-test--/session-b12d94cb-5cb3-4b76-bdfc-6b408caf590f/session.v4.jsonl.zstd",
+      "visibility": "local-only",
+      "bytes": 32838526,
+      "producer": "DSH 原始会话日志",
+      "notes": "含系统提示/内部推理/其它上下文，不整份公开；只公开用户原始提示词与聚合统计。"
+    },
+    {
+      "type": "session-projection",
+      "path": "%USERPROFILE%/.dsh/storages/session_projcache/sessions/session-b12d94cb-5cb3-4b76-bdfc-6b408caf590f.json",
+      "visibility": "local-only",
+      "bytes": 104832,
+      "producer": "DSH 会话投影缓存",
+      "notes": "用于对账 sessionStats/tokenUsage"
+    }
+  ],
+  "provenance": {
+    "generatedBy": "basalt/qwen4 · 本地千问4 35B · Qwen4 35B A3B · Basalt NVFP4",
+    "postGenerationBy": "none：发布阶段 DeepSeek 会话没有修改生成源码、HTML 或 vendor；仅复制、审计、截图、写模型卡",
+    "boundary": "整个 EMBERFORGE 项目（index.html、12 个 src 模块、原始 vendor/配置）属于 Qwen4 原始最终产出。独立复测 fps/draw calls/截图是发布阶段测量结果，不算模型生成成绩。"
+  },
+  "audit": {
+    "sourceOfTruth": {
+      "tool": "DeepSeek Harness (DSH)",
+      "sessionId": "session-b12d94cb-5cb3-4b76-bdfc-6b408caf590f",
+      "workspace": "E:\\test",
+      "objectiveId": "goal-efd34751-5558-48b2-bb60-e27822666b04",
+      "rawTranscript": "%USERPROFILE%/.dsh/sessions/--E-test--/session-b12d94cb-5cb3-4b76-bdfc-6b408caf590f/session.v4.jsonl.zstd",
+      "rawTranscriptBytes": 32838526,
+      "projectionCache": "%USERPROFILE%/.dsh/storages/session_projcache/sessions/session-b12d94cb-5cb3-4b76-bdfc-6b408caf590f.json",
+      "note": "原始日志只公开用户原始提示词与聚合统计；逐条统计来自对 zstd 原始事件的流式审计，与 DSH sessionStats/tokenUsage 对账一致。"
+    },
+    "runtimeAudit": {
+      "atGeneration": "本地 Basalt/qwen4，127.0.0.1:8088；490 个请求头配置全部一致",
+      "atPublishAudit": "2026-12-27 20:37 左右 /health=ok loaded=true model=qwen4 max_context=131072；服务当前仍在线"
+    }
+  },
+  "links": {
+    "demo": "https://zhaijinzhou.github.io/blacksmith-street/demos/20261227-002-basalt-qwen4-emberforge/",
+    "localPreview": "http://127.0.0.1:3000/",
+    "record": "https://github.com/zhaijinzhou/blacksmith-street/blob/main/experiments/runs/20261227-002-basalt-qwen4-emberforge/record.json",
+    "dashboard": "https://zhaijinzhou.github.io/blacksmith-street/benchmark.html"
+  },
+  "notes": "同一个本地模型 qwen4 的第二个提示词实验（different-prompt）。首轮单次提示→9轮自动goal续作；墙钟3小时44分54.918秒，输出1,452,524 tokens，平均解码303.73 tokens/s。完整提示词见 experiments/prompts/emberforge-v1.md 与 run README。"
+}

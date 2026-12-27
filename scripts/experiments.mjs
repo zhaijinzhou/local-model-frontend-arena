@@ -32,6 +32,12 @@ const md = (s) => String(s ?? '—').replace(/\|/g, '\\|').replace(/\r?\n/g, ' '
 const fmtDuration = (s) => {
   if (!isFiniteNum(s)) return '—';
   if (s < 90) return `${s.toFixed(2)} s`;
+  if (s >= 3600) {
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s - h * 3600) / 60);
+    const sec = s - h * 3600 - m * 60;
+    return `${h} 小时 ${m} 分 ${sec.toFixed(2)} 秒`;
+  }
   const m = Math.floor(s / 60);
   return `${m} 分 ${(s - m * 60).toFixed(2)} 秒`;
 };
@@ -232,7 +238,7 @@ function summaryOf(entry) {
     deployment: { scope: r.deployment.scope, runtime: `${r.deployment.runtime.name} ${r.deployment.runtime.version}`, precision: r.deployment.weights?.precision || r.model.quantization || null, hostGpu: r.deployment.host?.gpu || null },
     inference: { reasoningEffort: r.inference.reasoningEffort, reasoningEffortMapped: r.inference.reasoningEffortMapped || null, maxTokens: r.inference.maxTokens, declaredContextWindow: r.inference.declaredContextWindow ?? null, serverMaxContext: r.inference.serverMaxContext ?? null, kvCacheType: r.inference.kvCacheType || null, samplingStatus: r.inference.sampling?.status || 'not-declared', temperature: r.inference.sampling?.temperature ?? null, topP: r.inference.sampling?.topP ?? null, topK: r.inference.sampling?.topK ?? null },
     totals: { wallSeconds: r.totals.wallSeconds, outputTokens: r.totals.outputTokens, uncachedInputTokens: r.totals.uncachedInputTokens ?? null, cacheReadTokens: r.totals.cacheReadTokens ?? null, modelMessages: r.totals.modelMessages, toolCalls: r.totals.toolCalls, decodeMs: r.totals.decodeMs ?? null, decodeTokens: r.totals.decodeTokens ?? null, averageDecodeTokensPerSecond: tps(r) },
-    evaluation: { outcome: e.outcome || r.status, summary: e.summary || '', coverImage: e.coverImage || null, rubricStatus: e.rubric?.status || 'not-yet-scored', objective: { viteBuildPassed: obj.viteBuildPassed ?? null, singleFileDelivered: obj.singleFileDelivered ?? null, offlineOpenVerified: obj.offlineOpenVerified ?? null, webglRendered: obj.webglRendered ?? null, finalArtifactHasPostGenerationChanges: obj.finalArtifactHasPostGenerationChanges ?? null }, finalArtifactRuntime: { hardwareFps: rt.hardwareFps ?? null, softwareFps: Array.isArray(sw.fps) ? sw.fps : null, drawCalls: rt.overview?.drawCalls ?? null, triangles: rt.overview?.triangles ?? null, resolution: rt.resolution || null, adapter: rt.adapter || null } },
+    evaluation: { outcome: e.outcome || r.status, summary: e.summary || '', coverImage: e.coverImage || null, rubricStatus: e.rubric?.status || 'not-yet-scored', objective: { viteBuildPassed: obj.viteBuildPassed ?? null, noBuildStep: obj.noBuildStep === true, singleFileDelivered: obj.singleFileDelivered ?? null, offlineOpenVerified: obj.offlineOpenVerified ?? null, webglRendered: obj.webglRendered ?? null, finalArtifactHasPostGenerationChanges: obj.finalArtifactHasPostGenerationChanges ?? null }, finalArtifactRuntime: { hardwareFps: rt.hardwareFps ?? null, softwareFps: Array.isArray(sw.fps) ? sw.fps : null, drawCalls: rt.overview?.drawCalls ?? rt.oneFrameRender?.calls ?? rt.oneFrameRender?.drawCalls ?? null, triangles: rt.overview?.triangles ?? rt.oneFrameRender?.triangles ?? null, resolution: rt.resolution || rt.viewport || null, adapter: rt.adapter || null } },
     artifacts: (r.artifacts || []).map((a) => ({ type: a.type, publicPath: a.publicPath || null, url: a.url || null, producer: a.producer || null })),
     recordPath: entry.file
   };
@@ -256,6 +262,12 @@ function buildComparison(index) {
   L.push('> 本文件由 `npm run bench:sync` 从 `experiments/runs/*/record.json` 自动生成，请勿手改；请改记录后重新同步。', '');
   L.push(`生成时间：\`${index.generatedAt}\` · 已登记 **${index.totals.runs}** 轮 · **${index.totals.models}** 个模型 · **${index.totals.prompts}** 个提示词版本`, '');
   L.push('## 总览', '', '| 指标 | 累计 / 覆盖 |', '| --- | ---: |', `| 已登记 Run | ${index.totals.runs} |`, `| 被测模型（provider/model） | ${index.totals.models} |`, `| 提示词版本（id@version） | ${index.totals.prompts} |`, `| 同提示词对比组 | ${index.totals.comparisonGroups} |`, `| 模型输出 tokens 合计（含 reasoning/工具参数口径） | ${fmtInt(index.totals.outputTokens)} |`, `| 墙钟耗时合计（各 run 含间隔） | ${fmtDuration(index.totals.wallSeconds)} |`, '');
+  L.push('## ⓪ 跨提示词事实一览（只并列记录，不按不同题排名）', '');
+  L.push('| Run | 模型 | 提示词 | 状态 | 墙钟 | 输出 tokens | 平均 tok/s | 模型回复 / 工具调用 |', '| --- | --- | --- | --- | ---: | ---: | ---: | ---: |');
+  for (const s of [...index.runs].sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1))) {
+    L.push(`| ${s.isBaseline ? '★ ' : ''}\`${s.runId}\` | ${md(s.model.displayName)}<br>\`${s.model.provider}/${s.model.modelId}\` | \`${s.prompt.id}@v${s.prompt.version}\`<br>${md(s.prompt.label)} | ${s.status} | ${fmtDuration(s.totals.wallSeconds)} | ${fmtInt(s.totals.outputTokens)} | ${fmtNum(s.totals.averageDecodeTokensPerSecond, 1)} | ${s.totals.modelMessages} / ${s.totals.toolCalls} |`);
+  }
+  L.push('', '> 不同提示词对应的任务规模/目标不同：上表只让事实可见，不把绝对耗时或 tokens 当作同题优劣评分；同题对照请看 ①。', '');
   L.push('## ① 生成效率与推理参数（同提示词分组对比）', '');
   const groups = new Map();
   for (const s of [...index.runs].sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1))) {
@@ -266,7 +278,7 @@ function buildComparison(index) {
   for (const [key, rows] of groups) {
     const first = rows[0];
     L.push(`### \`${key}\` · ${md(first.prompt.label)}`, '');
-    L.push(rows.length < 2 ? `> 当前仅 ${rows.length} 条基线；再追加同 \`prompt.id@version\` 的新 run 后，会自动在下方并排。` : `> 共 ${rows.length} 条同提示词结果，可按列横向比较。`, '');
+    L.push(rows.length < 2 ? `> 当前该提示词组只有 ${rows.length} 条${rows[0].isBaseline ? '基线' : ''}记录；再追加同 \`prompt.id@version\` 的新 run 后，会自动在下方并排。` : `> 共 ${rows.length} 条同提示词结果，可按列横向比较。`, '');
     L.push('| Run | 提交时间 | 模型 | 运行时 / 量化 | reasoningEffort | maxTokens | temperature / top_p | 状态 | 墙钟 | 输出 tokens | 平均 tok/s | 模型回复 | 工具调用 |', '| --- | --- | --- | --- | --- | ---: | --- | --- | ---: | ---: | ---: | ---: | ---: |');
     for (const s of rows) {
       const temp = s.inference.temperature === null && s.inference.topP === null ? '未记录' : `${s.inference.temperature ?? '—'} / ${s.inference.topP ?? '—'}`;
@@ -274,14 +286,16 @@ function buildComparison(index) {
     }
     L.push('');
   }
-  L.push('## ② 产物质量与下游实测（只登记有证据的指标）', '', '| Run | Vite 构建通过 | 单文件交付 | 离线打开验证 | WebGL 渲染 | 产物硬件 GPU fps | 软件回退 fps | Draw calls | 三角面 | 人工 Rubric |', '| --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: | --- |');
+  L.push('## ② 产物质量与下游实测（只登记有证据的指标）', '', '| Run | 构建 / 运行方式 | 单文件交付 | 离线本地打开验证 | WebGL 渲染 | 产物硬件 GPU fps | 软件回退 fps | Draw calls | 三角面 | 人工 Rubric |', '| --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: | --- |');
   const yn = (v) => (v === true ? '✅' : v === false ? '❌' : '—');
   for (const s of [...index.runs].sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1))) {
     const o = s.evaluation.objective, rt = s.evaluation.finalArtifactRuntime;
     const sw = rt.softwareFps && rt.softwareFps.length ? `${Math.min(...rt.softwareFps)}–${Math.max(...rt.softwareFps)}` : '—';
-    L.push(`| \`${s.runId}\` | ${yn(o.viteBuildPassed)} | ${yn(o.singleFileDelivered)} | ${yn(o.offlineOpenVerified)} | ${yn(o.webglRendered)} | ${rt.hardwareFps ?? '—'} | ${sw} | ${rt.drawCalls ?? '—'} | ${rt.triangles ? fmtInt(rt.triangles) : '—'} | ${s.evaluation.rubricStatus === 'scored' ? '已评分' : '待评分（null）'} |`);
+    const build = o.noBuildStep ? '✅ 无需构建（原生 ESM 直跑）' : yn(o.viteBuildPassed);
+    const single = o.noBuildStep && o.singleFileDelivered === false ? '— 本提示词不要求' : yn(o.singleFileDelivered);
+    L.push(`| \`${s.runId}\` | ${build} | ${single} | ${yn(o.offlineOpenVerified)} | ${yn(o.webglRendered)} | ${rt.hardwareFps ?? '—'} | ${sw} | ${rt.drawCalls ?? '—'} | ${rt.triangles ? fmtInt(rt.triangles) : '—'} | ${s.evaluation.rubricStatus === 'scored' ? '已评分' : '待评分（null）'} |`);
   }
-  L.push('', '> 产物 fps 是生成物在浏览器里的 WebGL 渲染性能，不是大语言模型推理速度；若产物经过发布阶段人工加固，须在 `evaluation.objective.finalArtifactHasPostGenerationChanges` 标注，不能冒充模型原始成绩。', '');
+  L.push('', '> 产物 fps 是生成物在浏览器里的 WebGL 渲染性能，不是大语言模型推理速度；若产物经过发布阶段人工加固，须在 `evaluation.objective.finalArtifactHasPostGenerationChanges` 标注，不能冒充模型原始成绩。不同提示词对交付形态要求不同（单文件 HTML、原生 ESM 多文件……），「不要求」不等于失败。', '');
   L.push('## ③ 如何追加下一轮', '', '1. 新提示词或修订：在 `experiments/prompts/` 新建文件，不改旧文件；更新 `prompt.id/version`。', '2. 新建 `experiments/runs/YYYYMMDD-NNN-<model>-<prompt-slug>/record.json`，从 `experiments/templates/record.template.json` 复制填写。', '3. 若产出了新 demo：单文件放到 `docs/demos/<runId>/index.html`；不要覆盖基线 `docs/index.html`。', '4. 在本机执行 `npm run bench:sync`：校验、重算本表与 `docs/benchmark.html`。', '5. 提交并上传；同一提示词版本的不同模型/调参会自动并排。', '');
   return L.join('\n');
 }
@@ -298,14 +312,18 @@ function buildDashboard(index) {
   const repoBlob = 'https://github.com/zhaijinzhou/blacksmith-street/blob/main/';
   const cards = index.runs.map((s) => {
     const rt = s.evaluation.finalArtifactRuntime;
+    const o = s.evaluation.objective;
     const demo = s.artifacts.find((a) => a.type === 'online-demo');
-    const demoHref = s.isBaseline ? './' : (demo?.url || (demo?.publicPath ? '../' + demo.publicPath.replace(/^docs\//, '') : null));
+    const demoHref = s.isBaseline ? './' : (demo?.publicPath ? demo.publicPath.replace(/^docs\//, '') : (demo?.url || null));
     const cover = s.evaluation.coverImage ? `<img class="cover" src="${html(s.evaluation.coverImage)}" alt="${html(s.title)} 实机截图" loading="lazy">` : '';
     const sw = rt.softwareFps && rt.softwareFps.length ? `${Math.min(...rt.softwareFps)}–${Math.max(...rt.softwareFps)} fps` : '—';
+    const runNo = (s.runId.split('-')[1] || '').replace(/^0+/, '') || s.runId;
+    const rtLabel = o.finalArtifactHasPostGenerationChanges ? '产物实测（发布阶段加固后）' : '产物实测（原始生成物独立复测）';
+    const swPart = sw !== '—' ? ` &nbsp;|&nbsp; <b>${sw}</b> · WARP CPU` : '';
     return `<article class="run-card">
   ${cover}
   <div class="run-body">
-    <div class="run-top"><span class="pill ${s.isBaseline ? 'gold' : ''}">${s.isBaseline ? '★ BASELINE' : 'RUN'}</span><span class="mono dim">${html(s.runId)}</span><span class="pill ${s.status === 'completed' ? 'green' : 'amber'}">${html(s.status)}</span></div>
+    <div class="run-top"><span class="pill ${s.isBaseline ? 'gold' : ''}">${s.isBaseline ? '★ BASELINE · RUN #001' : 'RUN #' + html(runNo)}</span><span class="mono dim">${html(s.runId)}</span><span class="pill ${s.status === 'completed' ? 'green' : 'amber'}">${html(s.status)}</span></div>
     <h3>${html(s.title)}</h3>
     <div class="model-line"><strong>${html(s.model.displayName)}</strong><span class="mono dim">${html(s.model.provider)}/${html(s.model.modelId)}</span></div>
     <p class="desc">${html(s.evaluation.summary)}</p>
@@ -322,9 +340,10 @@ function buildDashboard(index) {
       <span>服务端上下文 <b>${html(s.inference.serverMaxContext ?? '—')}</b></span>
       <span>采样参数 <b>${s.inference.samplingStatus === 'not-recorded' ? '未记录' : html(s.inference.samplingStatus)}</b></span>
     </div>
-    <div class="artifact-strip"><span>产物实测（发布加固后）</span><b>${rt.hardwareFps ?? '—'} fps</b> · 硬件 GPU &nbsp;|&nbsp; <b>${sw}</b> · WARP CPU &nbsp;|&nbsp; <b>${fmtInt(rt.drawCalls)}</b> draws · <b>${fmtInt(rt.triangles)}</b> tris</div>
+    <div class="artifact-strip"><span>${rtLabel}</span> <b>${rt.hardwareFps ?? '—'} fps</b> · 硬件 GPU${swPart} &nbsp;|&nbsp; <b>${fmtInt(rt.drawCalls)}</b> draws · <b>${fmtInt(rt.triangles)}</b> tris</div>
     <div class="links">
       ${demoHref ? `<a class="btn primary" href="${html(demoHref)}">▶ 打开生成物</a>` : ''}
+      <a class="btn" href="${repoBlob}experiments/runs/${html(s.runId)}/README.md">Run 报告</a>
       <a class="btn" href="${repoBlob}${html(s.recordPath)}">record.json</a>
       <a class="btn" href="${repoBlob}${html(s.prompt.file)}">原始提示词</a>
       <a class="btn" href="${repoBlob}experiments/COMPARISON.md">Markdown 对比表</a>
@@ -346,7 +365,7 @@ function buildDashboard(index) {
 <td class="num">${fmtDuration(s.totals.wallSeconds)}</td>
 <td class="num">${fmtInt(s.totals.outputTokens)}</td>
 <td class="num">${fmtNum(s.totals.averageDecodeTokensPerSecond, 1)}</td>
-<td>${yn(o.viteBuildPassed)}</td>
+<td>${o.noBuildStep ? '<span class="ok">✓ 无需构建 · ESM 直跑</span>' : yn(o.viteBuildPassed)}</td>
 <td>${yn(o.offlineOpenVerified)}</td>
 <td class="num">${rt.hardwareFps ?? '—'}<div class="dim small">WARP ${rt.softwareFps ? Math.min(...rt.softwareFps) + '–' + Math.max(...rt.softwareFps) : '—'} fps</div></td>
 <td>${s.evaluation.rubricStatus === 'scored' ? '<span class="ok">已评分</span>' : '<span class="dim">待评分 · null</span>'}</td>
@@ -354,10 +373,22 @@ function buildDashboard(index) {
     }).join('\n');
     return `<div class="group">
 <div class="group-head"><h3><code>${html(key)}</code> <span class="dim">${html(rows[0].prompt.label)}</span></h3><span class="dim small">${rows[0].prompt.characters} 字符 · SHA-256 ${html(short(rows[0].prompt.sha256, 10, 6))}</span></div>
-${rows.length < 2 ? '<div class="waiting">当前只有 1 条基线。再登记同一 <code>prompt.id@version</code> 的新 run（换模型、量化、reasoning、maxTokens…），会自动成为这里的第二列，无需改页面。</div>' : ''}
+${rows.length < 2 ? `<div class="waiting">当前该提示词组只有 1 条${rows[0].isBaseline ? '基线' : ''}记录。再登记同一 <code>prompt.id@version</code> 的新 run（换模型、量化、reasoning、maxTokens…），会自动成为这里的第二行，无需改页面。</div>` : ''}
 <div class="table-wrap"><table class="compare"><thead><tr><th>Run / 日期</th><th>模型</th><th>运行时 / 精度</th><th>推理调参</th><th>状态</th><th>墙钟</th><th>输出 tokens</th><th>平均 tok/s</th><th>构建</th><th>离线可开</th><th>产物 GPU fps</th><th>人工 Rubric</th></tr></thead><tbody>${body}</tbody></table></div>
 </div>`;
   }).join('\n');
+
+  const crossRows = [...index.runs].sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1)).map((s) => `<tr>
+<td><div class="mono">${s.isBaseline ? '★ ' : ''}${html(s.runId)}</div><div class="dim small">${html(s.createdAt.slice(0, 10))} · ${html(s.status)}</div></td>
+<td><code>${html(s.prompt.id)}@v${html(s.prompt.version)}</code><div class="dim small" style="max-width:320px;white-space:normal">${html(s.prompt.label)}</div></td>
+<td><b>${html(s.model.displayName)}</b><div class="dim small mono">${html(s.model.provider)}/${html(s.model.modelId)} · ${html(s.deployment.runtime)}</div></td>
+<td class="num">${fmtDuration(s.totals.wallSeconds)}</td>
+<td class="num">${fmtInt(s.totals.outputTokens)}</td>
+<td class="num">${fmtNum(s.totals.averageDecodeTokensPerSecond, 1)}</td>
+<td class="num">${s.totals.modelMessages} <span class="dim">/</span> ${s.totals.toolCalls}</td>
+<td>${s.evaluation.rubricStatus === 'scored' ? '<span class="ok">已评分</span>' : '<span class="dim">待评分 · null</span>'}</td>
+</tr>`).join('\n');
+  const crossTable = `<div class="table-wrap"><table class="compare"><thead><tr><th>Run / 状态</th><th>提示词版本与任务</th><th>模型 / 运行时</th><th>墙钟</th><th>输出 tokens</th><th>平均 tok/s</th><th>模型回复 / 工具调用</th><th>人工 Rubric</th></tr></thead><tbody>${crossRows}</tbody></table></div>`;
 
   return `<!doctype html>
 <html lang="zh-CN">
@@ -403,6 +434,11 @@ footer{border-top:1px solid var(--line);padding:22px 0 34px;color:var(--dim);fon
 <section>
 <div class="sec-head"><h2>注册的 Run</h2><span class="dim small">数据源：experiments/index.json · 由 record.json 自动生成</span></div>
 ${cards || '<p class="dim">还没有登记任何 run。</p>'}
+</section>
+<section id="cross">
+<div class="sec-head"><h2>跨提示词事实并列</h2><span class="dim small">同一个本地模型的不同题；只展示事实，不按不同任务排名</span></div>
+${crossTable}
+<p class="dim small" style="margin:10px 2px 0">不同提示词的目标规模/形态不同：有的要单文件可漫游街区，有的要 12×12m 收藏级微缩工坊。绝对耗时、tokens、fps 不可直接当作同题优劣；同一 <code>prompt.id@version</code> 的对照见下一节。</p>
 </section>
 <section id="compare">
 <div class="sec-head"><h2>同提示词对比</h2><span class="dim small">只有 <code>prompt.id@version</code> 相同的轮次才并排；不同提示词只做观察，不硬比绝对分。</span></div>

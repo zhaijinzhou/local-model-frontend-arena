@@ -1,17 +1,18 @@
 # ⚒ 铁匠街 · Blacksmith Street
 
-**本地千问4 35B 的一次完整交付：一段 2,953 字提示词，到一座可在浏览器里走进去的 Three.js 中世纪街区。**
+**同一个本地千问4 35B，两道完全不同的提示词：一座可漫游的秋暮铁匠街，一座收藏级暗夜微缩工坊。**
 
 [![Local Model](https://img.shields.io/badge/本地模型-Qwen4_35B_A3B_·_Basalt_NVFP4-8a5cf6?style=for-the-badge)](#-模型卡本地千问4-35b)
-[![Measured](https://img.shields.io/badge/首轮生成-34分02秒_·_294,879输出tokens-1f6feb?style=flat-square)](#-生成耗时与用量dsh-日志实测)
-[![Runtime](https://img.shields.io/badge/产物实测-RTX_5070_Ti_·_240_FPS-2ea44f?style=flat-square)](#b-生成产物的运行表现下游渲染)
+[![Run 001](https://img.shields.io/badge/Run_%23001_基线-42分05秒_·_312,075_tokens-1f6feb?style=flat-square)](https://zhaijinzhou.github.io/blacksmith-street/benchmark.html)
+[![Run 002](https://img.shields.io/badge/Run_%23002_同模型不同题-3h44m55s_·_1,452,524_tokens-f0a030?style=flat-square)](https://zhaijinzhou.github.io/blacksmith-street/benchmark.html)
+[![Runtime](https://img.shields.io/badge/产物实测-RTX_5070_Ti_·_240_/_237.5_FPS-2ea44f?style=flat-square)](#run-002)
 [![Live Demo](https://img.shields.io/badge/▶_在线体验-GitHub_Pages-2ea44f?style=flat-square)](https://zhaijinzhou.github.io/blacksmith-street/)
 [![Benchmark Ledger](https://img.shields.io/badge/🧪_模型测试台账-可追加对比-8a5cf6?style=flat-square)](https://zhaijinzhou.github.io/blacksmith-street/benchmark.html)
 [![License MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 
 ![铁匠街黄昏全景——最终发布版实机画面，右上角 HUD 显示 240 fps 与 NVIDIA GeForce RTX 5070 Ti](docs/screenshots/hero-dusk.png)
 
-> ## ⚡ 先把四件事说清楚
+> ## ⚡ Run #001 基线 · 先把四件事说清楚
 >
 > | 你关心的 | 从原始生成日志查实的结果 |
 > | --- | --- |
@@ -24,7 +25,7 @@
 
 ## 🧪 实验与对比空间：以后测多少轮都往这里追加
 
-这不是一次性的展示页，而是**持续累计的本地模型能力评测台账**。当前 `20261227-001` 只是第一条基线；以后换模型、换量化、换推理调参、换提示词版本、甚至失败/中断的尝试，都各自新增一个不可变的 Run，**不覆盖基线、不手改对比表**。
+这不是一次性的展示页，而是**持续累计的本地模型能力评测台账**。截至 2026-12-27 20:41 已登记 **2 条真实 Run**：`20261227-001` 基线 + `20261227-002` 同模型不同提示词。以后换模型、换量化、换推理调参、换提示词版本、甚至失败/中断的尝试，都各自新增一个不可变的 Run，**不覆盖基线、不手改对比表**。
 
 | 入口 | 用途 |
 | --- | --- |
@@ -34,18 +35,40 @@
 | [experiments/index.json](experiments/index.json) | 自动生成的机器可读摘要索引，供面板/脚本消费 |
 | [experiments/schema/run.schema.json](experiments/schema/run.schema.json) | 单轮记录 JSON Schema：模型、部署、推理调参、时间线、tokens、评价、产物 |
 | [experiments/templates/record.template.json](experiments/templates/record.template.json) | 下一轮的空白记录模板；复制到 `experiments/runs/<runId>/record.json` 填写 |
-| [experiments/prompts/](experiments/prompts/) | 提示词原文库：只增不改；当前 `tiejiangjie-v1.md` 与 PROMPT.md 逐字节一致 |
-| [本轮规范记录](experiments/runs/20261227-001-basalt-qwen4-tiejiangjie/record.json) | 基线 Run #001：首轮/全五轮耗时、tokens、调参、产物、客观结果与待评分 rubric |
+| [experiments/prompts/](experiments/prompts/) | 提示词原文库：只增不改；`tiejiangjie-v1.md`（2,953 字符，80×100m 可漫游街区）与 `emberforge-v1.md`（2,387 字符，12×12m 收藏级微缩工坊） |
+| [Run #001 规范记录](experiments/runs/20261227-001-basalt-qwen4-tiejiangjie/record.json) | ★ 基线：首轮/全五轮耗时、tokens、调参、产物、客观结果与待评分 rubric |
+| [Run #002 规范记录](experiments/runs/20261227-002-basalt-qwen4-emberforge/record.json) · [模型卡](experiments/runs/20261227-002-basalt-qwen4-emberforge/README.md) | 同模型 / 不同提示词：原始提示词全文、9 轮耗时 3h44m54.918s、1,452,524 输出 tokens、632 回复 / 1,031 工具调用、产物与独立复测、归属 |
 
 **预留的对比空间**
 
-- **同提示词 · 不同模型/量化/推理档位**：沿用同一个 `tiejiangjie-v1@v1`，例如以后新增 `20261227-002-<provider>-<model>-tiejiangjie`，面板会自动把它和基线并排放进同一张表。
-- **同模型 · 不同提示词/版本**：在 `experiments/prompts/` 新建原文，给新的 `prompt.id@version`；不同题进入不同对比组，不把不同任务硬比成排名。
+- **同提示词 · 不同模型/量化/推理档位**：沿用同一个 `tiejiangjie-v1@v1` 或 `emberforge-v1@v1`，例如以后新增 `20261227-003-<provider>-<model>-tiejiangjie`，面板会自动把它和对应基线并排进同一张表。
+- **同模型 · 不同提示词/版本**：已实际落地 Run #002：同一 `basalt/qwen4`、同一推理档位，换成 `emberforge-v1` 后进入独立对比组；总览新增「跨提示词事实并列」只展示客观数字，不把不同题硬排成模型强弱。
 - **重复试验 · 失败样本**：`status` 支持 `completed / partial / failed / aborted`，中断和失败也留档；人工评分未做时严格保持 `null`。
 - **多次上传 · 新生成物**：以后每轮的 demo 放 `docs/demos/<runId>/index.html`，截图放 `docs/screenshots/`；基线 `docs/index.html` 永不被覆盖。大体积构建可用 `run/<runId>` 标签或 Release 资产。
-- **可持续维护**：`npm run bench:validate` 校验目录名、提示词 SHA-256/字数、turns token 求和、产物路径等；`npm run bench:sync` 自动重建索引、Markdown 表和在线面板。脚本零第三方依赖，已用合成第二轮记录验证能自动并排，验证数据随后删除、现在索引仍只有真实基线 1 条。
+- **可持续维护**：`npm run bench:validate` 校验目录名、提示词 SHA-256/字数、turns token 求和、产物路径/哈希等；`npm run bench:sync` 自动重建索引、Markdown 表和在线面板。脚本零第三方依赖；当前索引含 **2 条真实记录**，并已验证新增记录会自动进入对应分组与跨提示词总览。
 
 > 模型推理速度（tok/s）、墙钟耗时、产物 WebGL fps、人工质量评分是不同维度，台账分栏记录；后续人工加固必须单列，不能混进模型原始成绩。
+
+<a id="run-002"></a>
+
+## 🆕 最新登记 · Run #002 · 余烬铁匠铺 EMBERFORGE
+
+**同一个本地千问4 35B，换了一道更“刁钻”的题：不建街区，改做一座 12×12 米以内的收藏级暗夜微缩工坊。它自主打磨了 9 轮，最终交付可运行的原生 ESM Three.js 项目。**
+
+![余烬铁匠铺 EMBERFORGE 最终原样代码实机截图：暖橙炉火、蓝紫瓦顶、灯串、烟囱与浮岛庭院](docs/screenshots/20261227-002-emberforge-forge.png)
+
+| Run #002 实查 | 结果 |
+| --- | --- |
+| 模型 / 调参 | 本地 **Qwen4 35B A3B · Basalt NVFP4**（`basalt/qwen4`，Basalt v0.11.0，GPU0，生成时本地 8088 在线）；`reasoningEffort=max → xhigh`、`maxTokens=32768`、request-context/服务端 max-context `131072`；temperature 等未记录保持 null |
+| 提示词 | `emberforge-v1` v1，**2,387 字符 / 129 行 / 6,366 bytes**，2026-12-27 **16:25:48** 下达，SHA-256 `189d9674eb3dc1686f6e5e23fabc0dadeec1231ceb3124b367c1ec8682483e87`；全文逐字收录在 [Run #002 模型卡](experiments/runs/20261227-002-basalt-qwen4-emberforge/README.md) 与 [提示词原文](experiments/prompts/emberforge-v1.md) |
+| 生成耗时 | **16:25:48.086 → 20:10:43.004** = **3 小时 44 分 54.918 秒**；9 轮自动 goal 续作全部 completed、无报错中断；模型累计 2h03m18.6s、工具 10m13.2s、其余为编排/上下文压缩 |
+| 模型用量 | 输出 **1,452,524 tokens**（含 reasoning/工具调用参数），未缓存输入 28,397,978，缓存读取 7,134,004；模型回复 **632**、工具调用 **1,031**；平均解码 **303.73 tokens/s**（全会话均值） |
+| 做成了什么 | **余烬铁匠铺 · EMBERFORGE**：暗夜浮岛上的高密度手绘风格化铁匠工坊——蓝紫瓦顶/老虎窗/暖黄木梁灰泥墙、炉房与烟囱烟柱、炉火/加热剑坯/热浪/串灯/旗帜、铁匠与铁砧、盔甲武器、工作台工具、水井/推车/木桶/草花蘑菇。`index.html` + **12 个原生 ESM 模块**约 4,642 行 + vendored **Three.js r180**，无构建器、无外链资源 |
+| 产物在哪 | 本机原始：`E:\test\blacksmith-diorama\`；公开副本：[docs/demos/20261227-002-basalt-qwen4-emberforge/](docs/demos/20261227-002-basalt-qwen4-emberforge/)（30 文件 / 2,327,175 bytes，与原始排除 `node_modules` 后逐文件 SHA-256 一致）；在线玩：<https://zhaijinzhou.github.io/blacksmith-street/demos/20261227-002-basalt-qwen4-emberforge/> |
+| 独立复测（发布阶段，不改模型源码） | Headless Chrome 159 + **RTX 5070 Ti · ANGLE D3D11**，1600×1000，HTTP 200、console/page error 0、失败请求 0；rAF 三采样 **239.70 / 239.02 / 233.87 fps → 均值 237.53 fps**；**1,356 draw calls / 151,963 三角面** / 496 points；场景 967 对象、786 Mesh、7 灯、246 材质、692 几何。属于下游渲染成绩，不是 Qwen4 生成速度 |
+| 归属 | **整个项目均为 Qwen4 原始产出**；发布阶段只做原样复制、独立复测、截图与模型卡，源码零改动。因此 fps/截图是测量结果，不算模型原始成绩 |
+
+**与 Run #001 怎么对照**：两轮同为 `Qwen4 35B A3B · Basalt NVFP4`、`max/32768`，但提示词是不同任务（2,953 字符 80×100m 可漫游街区 vs 2,387 字符 12×12m 收藏级微缩工坊）。事实并列：Run #001 42 分 05.6 秒 / 214 回复 / 291 工具调用 / 312,075 tokens / 288.3 tok/s；Run #002 3 小时 44 分 54.9 秒 / 632 回复 / 1,031 工具调用 / 1,452,524 tokens / 303.73 tok/s。两者解码吞吐接近；耗时/tokens 差异主要来自任务规模、9 轮自主精修与交付形态不同，**不据此给不同题排名**。人工 Rubric 两轮都仍为 `null`。完整九轮时间线、提示词原文、截图与证据见 [Run #002 模型卡](experiments/runs/20261227-002-basalt-qwen4-emberforge/README.md)。
 
 ---
 
@@ -345,7 +368,9 @@
 | DSH 本地模型配置 | `%USERPROFILE%\.dsh\profiles\desktop\cordis.patch.yml` 的 `llm-pi-ai.providers.basalt` | provider `basalt`，端点 8088，模型 `qwen4` |
 | 原始提示词（本仓库公开） | [PROMPT.md](PROMPT.md) | 7,315 bytes，2,953 字符，SHA-256 已记录 |
 | 提示词原文库（规范位置） | [experiments/prompts/tiejiangjie-v1.md](experiments/prompts/tiejiangjie-v1.md) | 与 PROMPT.md 逐字节一致的规范副本；以后新提示词都放这里，只增不改 |
+| Run #002 提示词原文（第二道题） | [experiments/prompts/emberforge-v1.md](experiments/prompts/emberforge-v1.md) | 2,387 字符 / 129 行 / 6,366 bytes，SHA-256 `189d9674…83e87`；与原始首轮 goal.objective 逐字一致 |
 | **Run #001 规范记录（后续对比基线）** | [experiments/runs/20261227-001-basalt-qwen4-tiejiangjie/record.json](experiments/runs/20261227-001-basalt-qwen4-tiejiangjie/record.json) | 机器可读 JSON：模型/部署/调参/5 轮时间线/tokens/产物/客观结果/待评分 rubric |
+| **Run #002 规范记录 + 模型卡** | [record.json](experiments/runs/20261227-002-basalt-qwen4-emberforge/record.json) · [Run #002 README](experiments/runs/20261227-002-basalt-qwen4-emberforge/README.md) | 同模型不同提示词：9 轮自动 goal、632 回复/1031 工具调用、墙钟/tokens/吞吐、独立复测、原始提示词全文、归属；公开展示副本已在 `docs/demos/…` |
 | v1.1.0 原始审计汇总（归档保留） | [docs/generation-record.json](docs/generation-record.json) | 首版脱敏审计；规范化字段与后续追加以 Run record 为准 |
 | 自动汇总索引 / 对比表 / 在线台账 | [experiments/index.json](experiments/index.json) · [COMPARISON.md](experiments/COMPARISON.md) · [benchmark.html](https://zhaijinzhou.github.io/blacksmith-street/benchmark.html) | 由 `npm run bench:sync` 从所有 run 生成；不手改 |
 
@@ -556,27 +581,33 @@
 ├─ 启动铁匠街（GPU加速）.cmd      # 发布阶段：Windows GPU 启动入口
 ├─ index.html                   # Vite 源入口
 ├─ package.json / package-lock.json / vite.config.js
-├─ README.md                    # 本模型卡（发布阶段重写）
+├─ README.md                    # 台账总览 + Run #001 基线模型卡 + Run #002 最新登记
 ├─ LICENSE                      # MIT
 ├─ docs/
 │  ├─ index.html                # GitHub Pages 入口（与离线版同产物）
 │  ├─ benchmark.html            # ★ 在线测试台账（自动生成）：Run 卡片 + 同提示词对比 + 预留维度
 │  ├─ generation-record.json    # v1.1.0 原始会话审计归档（规范记录已迁入 experiments/runs/…）
-│  ├─ demos/                    # 预留：以后新 run 的 demo 放 demos/<runId>/index.html，不覆盖基线
+│  ├─ demos/20261227-002-basalt-qwen4-emberforge/   # ★ Run #002 公开可玩副本（Qwen4 原始最终代码，多文件 ESM）
 │  ├─ .nojekyll
 │  └─ screenshots/
 │     ├─ hero-dusk.png          # 黄昏全景实机
 │     ├─ forge-interior.png     # 第一人称铁匠铺实机
-│     └─ night-lights.png       # 夜景灯火实机
+│     ├─ night-lights.png       # 夜景灯火实机
+│     └─ 20261227-002-emberforge-{overview,forge,front}.png  # Run #002 最终原样代码独立复拍
 ├─ experiments/                 # ★ 本地模型能力测试的长期台账（只增不覆盖）
 │  ├─ README.md                 # 六步新增流程、命名、归属与口径规范
 │  ├─ index.json                # 自动生成：全部 run 的规范化索引
 │  ├─ COMPARISON.md             # 自动生成：同提示词分组对比表
 │  ├─ schema/run.schema.json    # 单轮记录 JSON Schema
 │  ├─ templates/                # record.template.json / prompt.template.md
-│  ├─ prompts/tiejiangjie-v1.md # 原始提示词库（只增不改，2,953 字符）
+│  ├─ prompts/
+│  │  ├─ tiejiangjie-v1.md      # Run #001：80×100m 可漫游街区，2,953 字符
+│  │  └─ emberforge-v1.md       # Run #002：12×12m 收藏级微缩工坊，2,387 字符
 │  └─ runs/
-│     └─ 20261227-001-basalt-qwen4-tiejiangjie/record.json   # ★ Run #001 基线记录
+│     ├─ 20261227-001-basalt-qwen4-tiejiangjie/record.json   # ★ Run #001 基线记录
+│     └─ 20261227-002-basalt-qwen4-emberforge/
+│        ├─ record.json         # Run #002 规范记录：9轮/tokens/复测/归属
+│        └─ README.md           # Run #002 专属模型卡（提示词全文、时间线、截图）
 ├─ scripts/
 │  ├─ make-single.mjs           # Qwen4 turn4 起：内联单文件；发布阶段扩展输出 docs
 │  ├─ launch-gpu.ps1            # 发布阶段：独立配置 GPU 启动器（UTF-8 with BOM）
@@ -601,13 +632,15 @@
 - **模型归属**：逐条解析 `session.v4.jsonl.zstd` 的 `request/header`、`request/context`、`assistant/message.source`、`assistant/message.usage`；所有成功的项目生成回复均为 `provider=basalt, model=qwen4`。
 - **时间/tokens**：`turn/start`、`turn/end` 的毫秒时间戳；`assistant/message.usage` 按 turn 求和，与 DSH 投影 `sessionStats`（`turns=5, steps=216, llmMs=1316981, toolMs=633535, ttftMs=234495, ttftSteps=214, decodeMs=1082486, decodeTokens=312075`）和 `tokenUsage.totals` 对账。
 - **机器可读（规范）**：[experiments/runs/20261227-001-basalt-qwen4-tiejiangjie/record.json](experiments/runs/20261227-001-basalt-qwen4-tiejiangjie/record.json)，以及自动汇总的 [experiments/index.json](experiments/index.json)。v1.1.0 的原始审计归档仍保留在 [docs/generation-record.json](docs/generation-record.json)。原始完整日志体积 2,138,885 bytes，保留本地；不在仓库公开模型权重或含内部推理的整份转录。
-- **多轮对比规范**：见 [experiments/README.md](experiments/README.md)。摘要数值由 `npm run bench:validate` 校验（提示词文件 SHA-256/字符数/行数/bytes、runId=目录名、turns 输出 tokens 求和、rubric 0–5/null、产物路径与哈希等）；对比表、索引、在线面板只由 `npm run bench:sync` 生成。已进行两次合成的第二行验证并清理，最终台账只含真实基线 1 条。
+- **Run #002 证据**：原始会话 `session-b12d94cb-5cb3-4b76-bdfc-6b408caf590f`（32,838,526 bytes，最后写入 20:10:43）逐条审计：9 个 turn 全 completed；490 个请求头全 `basalt/qwen4/max/32768`；632 条回复 usage 求和输出 1,452,524 / 未缓存输入 28,397,978 / cacheRead 7,134,004；`tool/call` 1,031；与投影 `sessionStats`（turns9, steps632, llmMs7398596, toolMs613188, ttftMs2616344, ttftSteps632, decodeMs4782252, decodeTokens1452524）完全对账。提示词原文 2,387 字符 hash `189d9674…83e87`。完整规范 [record.json](experiments/runs/20261227-002-basalt-qwen4-emberforge/record.json) + [Run #002 模型卡](experiments/runs/20261227-002-basalt-qwen4-emberforge/README.md)。
+- **多轮对比规范**：见 [experiments/README.md](experiments/README.md)。摘要数值由 `npm run bench:validate` 校验（提示词文件 SHA-256/字符数/行数/bytes、runId=目录名、turns 输出 tokens 求和、rubric 0–5/null、产物路径与哈希等）；对比表、索引、在线面板只由 `npm run bench:sync` 生成。当前真实登记 **2 条 Run / 1 个模型 / 2 个提示词版本**；曾用合成第二行验证自动并排并清理，本轮又实际新增了 Run #002。
 
 ## 🧱 技术栈与许可
 
 - **生成模型**：本地千问4 35B —— Qwen4 35B A3B · Basalt NVFP4（provider `basalt` / model `qwen4`，Basalt v0.11.0，GPU0，KV int8）
 - **生成产物**：Three.js r169、WebGL2、原生 ES Modules、Canvas 2D 程序化纹理、Vite 5.4.21；离线单文件零外部资源
+- **Run #002 产物**：Three.js **r180**（vendored 本地副本，无 CDN）、原生 ES Modules + importmap、12 个源码模块约 4,642 行、无构建器；静态 HTTP 直接运行
 - **发布工程**：Vite 构建/内联脚本、PowerShell GPU 启动器、GitHub Pages、DSH 原始会话审计、零依赖 Node 评测台账（`bench:validate` / `bench:sync`）
 - **许可证**：[MIT](LICENSE) © 2026 zhaijinzhou
 
-**从一段 2,953 字的中文提示词，到一座能在 RTX 5070 Ti 上以 240 fps 走进去的铁匠街——主体由这台机器上的本地千问4 35B 一步步写成。** ⚒
+**从 2,953 字的可漫游街区，到 2,387 字的收藏级微缩工坊——两座不同的 Three.js 世界，主体都由这台机器上的本地千问4 35B 一步步写成。** ⚒
