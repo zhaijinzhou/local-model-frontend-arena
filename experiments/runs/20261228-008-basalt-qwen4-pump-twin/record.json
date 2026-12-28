@@ -1,0 +1,339 @@
+{
+  "$schema": "../schema/run.schema.json",
+  "schemaVersion": "local-model-eval/run/v1",
+  "runId": "20261228-008-basalt-qwen4-pump-twin",
+  "title": "TURBINE–PUMP UNIT 07 · 赛博朋克工业数字孪生热感监控",
+  "createdAt": "2026-12-28T18:03:30.593+08:00",
+  "updatedAt": "2026-12-28T19:00:22.207+08:00",
+  "status": "completed",
+  "isBaseline": false,
+  "tags": [
+    "different-prompt",
+    "babylonjs",
+    "basalt-adaptive",
+    "ram-interruption",
+    "data-driven",
+    "emissive-wireframe",
+    "qa-passed"
+  ],
+  "prompt": {
+    "id": "pump-twin-v1",
+    "version": 1,
+    "label": "Babylon.js 赛博朋克数字孪生泵机/涡轮热感监控（原始完整需求）",
+    "language": "zh-CN",
+    "file": "experiments/prompts/pump-twin-v1.md",
+    "characters": 750,
+    "lines": 7,
+    "bytes": 1484,
+    "sha256": "e3211f7e8a510b42136d4aa8d1205099b059fa5a531b0a0aff82e7877dac8065",
+    "deliveredAt": "2026-12-28T18:03:30.593+08:00",
+    "extractedFrom": "原始会话 session-e7595ff8-ccec-4410-9de7-3228a4faf966 用户原始输入 goal.objective",
+    "originalRawSha256": "ec43586bd8c5c217ebb8ca10034e79d2af3a815c769b5dc6b2252066a4747c33",
+    "lineEndingNormalization": "仅将原始 CRLF 统一为 LF；未改任何文字、标点或空白内容"
+  },
+  "model": {
+    "role": "生成本地前端 3D 场景/产品展示项目主体的本地大语言模型",
+    "provider": "basalt",
+    "modelId": "qwen4",
+    "displayName": "Qwen4 35B A3B · Basalt NVFP4",
+    "nameAsGivenByOperator": "本地千问4 35B",
+    "family": "Qwen4",
+    "quantization": "NVFP4",
+    "runtime": "Basalt v0.11.0 · windows-x64",
+    "runtimeExecutable": "C:/models/basalt/v0.11.0/basalt-v0.11.0-windows-x64/bin/basalt.exe",
+    "weightsFile": "C:/models/basalt/models/Qwen4-35B-A3B-NVFP4.basalt",
+    "weightsBytes": 34384266513,
+    "weightsGiB": 32.02,
+    "endpoint": "http://127.0.0.1:8088/v1",
+    "api": "openai-completions"
+  },
+  "deployment": {
+    "scope": "local-machine",
+    "endpoint": "http://127.0.0.1:8088/v1",
+    "runtime": {
+      "name": "Basalt",
+      "version": "v0.11.0",
+      "platform": "windows-x64",
+      "executable": "C:/models/basalt/v0.11.0/basalt-v0.11.0-windows-x64/bin/basalt.exe"
+    },
+    "weights": {
+      "path": "C:/models/basalt/models/Qwen4-35B-A3B-NVFP4.basalt",
+      "bytes": 34384266513,
+      "gib": 32.02,
+      "precision": "NVFP4",
+      "container": "basalt"
+    },
+    "configFile": "C:/models/basalt/basalt_config.json",
+    "host": {
+      "os": "Windows 11 专业工作站版 Build 26200",
+      "logicalProcessors": 16,
+      "gpu": "NVIDIA GeForce RTX 5070 Ti",
+      "driver": "32.0.16.1664"
+    },
+    "stateDuringGeneration": "online-and-producing：原始会话每次成功响应均来自本地 basalt/qwen4",
+    "stateAtAudit": {
+      "checkedAt": "2026-12-28T18:54:00+08:00",
+      "health": "unreachable",
+      "loaded": false,
+      "note": "审计时 Basalt 进程未运行；权重、运行时配置、原始用量记录和历史截图仍在。"
+    },
+    "notes": "生成期间曾发生宿主 RAM 低水位保护中止，随后 goal resume 成功。"
+  },
+  "inference": {
+    "api": "openai-completions",
+    "reasoningEffort": "high",
+    "reasoningEffortMapped": "high",
+    "harnessPreset": "basalt-adaptive",
+    "maxTokens": 32768,
+    "declaredContextWindow": 131072,
+    "serverMaxContext": 131072,
+    "sampling": {
+      "status": "not-recorded",
+      "temperature": null,
+      "topP": null,
+      "topK": null,
+      "note": "原始会话只记录 reasoningEffort/maxTokens；temperature/top_p/top_k 未在事件中捕获，保持 null 不猜测。"
+    },
+    "evidence": {
+      "requestHeaderCounts": {
+        "{\"maxTokens\": 32768, \"model\": \"qwen4\", \"provider\": \"basalt\", \"reasoningEffort\": \"high\"}": 7
+      },
+      "requestContext": {
+        "provider": "basalt",
+        "model": "qwen4",
+        "contextWindow": 131072
+      }
+    }
+  },
+  "timeline": [
+    {
+      "turn": 1,
+      "purpose": "首轮尝试（已产出局部过程）：逐项核对 Babylon 9.40 API/单行源码，turn于18:04因宿主 RAM 低水位中止（1266MiB <2048MiB guard）",
+      "start": "18:03:30.593",
+      "end": "18:04:44.237",
+      "wallSeconds": 73.644,
+      "modelMessages": 7,
+      "toolCalls": 10,
+      "usage": {
+        "uncachedInputTokens": 11869,
+        "outputTokens": 9669,
+        "cacheReadTokens": 225224
+      },
+      "outcome": "error",
+      "error": "RAM low (1266 MiB free < 2048 MiB guard): request stopped; other programs took 2326 MiB since the engine was ready"
+    },
+    {
+      "turn": 2,
+      "purpose": "18:21 goal resume 后继续：完成 index.html 场景/材质预热/30Hz数据映射/GlowLayer/管线，最终 QA与交付",
+      "start": "18:21:28.939",
+      "end": "18:31:08.280",
+      "wallSeconds": 579.341,
+      "modelMessages": 56,
+      "toolCalls": 77,
+      "usage": {
+        "uncachedInputTokens": 211707,
+        "outputTokens": 100560,
+        "cacheReadTokens": 3589055
+      },
+      "outcome": "completed"
+    }
+  ],
+  "totals": {
+    "wallSeconds": 1657.687,
+    "outputTokens": 110229,
+    "uncachedInputTokens": 223576,
+    "cacheReadTokens": 3814279,
+    "modelMessages": 63,
+    "toolCalls": 87,
+    "llmMs": 372736,
+    "toolMs": 198525,
+    "ttftMs": 37090,
+    "ttftSteps": 63,
+    "decodeMs": 335646,
+    "decodeTokens": 110229,
+    "averageDecodeTokensPerSecond": 328.41,
+    "averageTokensPerSecondOverLlmMs": 295.73,
+    "otherWallMs": 1086426,
+    "goalRounds": 2,
+    "contextCompactions": {
+      "startEvents": 5,
+      "endEvents": 5,
+      "summaryEvents": 5
+    },
+    "tokenAccountingNote": "outputTokens 为 DSH/API 用量口径，含 reasoning 与工具调用参数，不等于最终源码体积。",
+    "activeAttemptSeconds": 652.985,
+    "interruptionGapSeconds": 1004.702,
+    "wallNote": "墙钟含 turn1 被 RAM guard 中止后等待恢复的约16分44.7秒；有效尝试合计约10分52.985秒。"
+  },
+  "evaluation": {
+    "comparisonGroup": "pump-twin-v1",
+    "outcome": "completed-after-ram-interruption",
+    "summary": "756字符高约束提示：Babylon.js 赛博朋克极暗蓝黑背景、ArcRotateCamera低角度、基本几何拼装泵机/涡轮；每部件PBRMaterial、以emissiveColor驱动冷青→品红→橙红热感，异常件叠wireframe ShaderMaterial做正弦脉冲；30Hz onBeforeRenderObservable更新但材质预热不重建；GlowLayer blurKernelSize64/intensity0.8、DefaultRenderingPipeline bloomThreshold约0.1+轻微色散。模型首轮在18:04被宿主RAM guard中止，17分钟后goal resume，最终2 turn/64回复/87工具调用/110,229输出tokens，交付完全离线index+assets；QA四视图ok/issues[]，硬件复测可见强烈热感霓虹与数据面板。",
+    "coverImage": "screenshots/20261228-008-pump-twin-default.png",
+    "objective": {
+      "viteBuildPassed": null,
+      "noBuildStep": true,
+      "singleFileDelivered": null,
+      "offlineOpenVerified": true,
+      "localHttpServeVerified": true,
+      "webglRendered": true,
+      "finalArtifactHasPostGenerationChanges": false,
+      "browserConsoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "finalArtifactRuntime": {
+        "measuredBy": "发布阶段 DeepSeek 会话，对 docs/demos 公开副本（或托管适配副本）的独立硬件复测；不是 Qwen4 生成速度",
+        "checkedAt": "2026-12-28T11:00:22.205Z",
+        "browser": "HeadlessChrome/159.0.0.0 + puppeteer-core",
+        "adapter": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "viewport": "1600x1000",
+        "dpr": 1,
+        "hardwareFps": 129.02,
+        "hardwareFrameMs": 7.75,
+        "p50Ms": 6,
+        "p95Ms": 18.5,
+        "maxMs": 20.7,
+        "frames": 389,
+        "sampleMs": 3003,
+        "samples": 1,
+        "refreshCadenceNote": "单次约3秒 rAF 采样，HeadlessChrome 159 + RTX 5070 Ti 硬件 ANGLE D3D11；只用于确认产物实际可渲染与大致流畅度，不是严格渲染 benchmark。",
+        "consoleErrors": [],
+        "pageErrors": [],
+        "failedRequests": [],
+        "softwareFallback": null,
+        "softwareFallbackNote": "本次未测 WARP/移动端，保持未测。"
+      },
+      "generatedPhaseQA": {
+        "source": "experiments/runs/20261228-008-basalt-qwen4-pump-twin/qa-report.json",
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "default: 未核验主壳径向法线；如为等长逐环外壳，请传 --hull 和 --ring。",
+          "mobile: 未核验主壳径向法线；如为等长逐环外壳，请传 --hull 和 --ring。"
+        ],
+        "views": {
+          "default": {
+            "width": 1152,
+            "height": 648,
+            "meshes": 62,
+            "active": 54,
+            "invalidMeshes": {
+              "nonfinite": 0,
+              "invalidIndex": 0
+            }
+          },
+          "side": {
+            "width": 1152,
+            "height": 648,
+            "meshes": 62,
+            "active": 54
+          },
+          "detail": {
+            "width": 1152,
+            "height": 648,
+            "meshes": 62,
+            "active": 51
+          },
+          "mobile": {
+            "width": 390,
+            "height": 844,
+            "meshes": 62,
+            "active": 54
+          }
+        },
+        "manualReviewRequired": true
+      }
+    },
+    "rubric": {
+      "status": "not-yet-scored",
+      "scale": "0-5",
+      "instructionCoverage": null,
+      "visualQuality": null,
+      "interaction": null,
+      "codeQuality": null,
+      "robustness": null,
+      "humanNotes": null,
+      "note": "本记录只登记客观运行/生成事实；人工美术与完成度评分留待统一评审，未评分保持 null。"
+    },
+    "limitations": [
+      "经历一次宿主内存保护中止和约16m44.7s等待，成功属于中断后恢复，不应写成一次通过。",
+      "最终视觉为强烈霓虹/镜头发散风格；是否“赛博朋克感足够/过曝”留人工rubric。",
+      "QA阈值/告警项：主壳径向法线未核验（自动报告warning），manual_review_required=true；不掩盖。"
+    ]
+  },
+  "artifacts": [
+    {
+      "type": "generated-app",
+      "path": "E:\\test1\\pump-twin",
+      "publicPath": "docs/demos/20261228-008-basalt-qwen4-pump-twin/",
+      "url": "https://zhaijinzhou.github.io/local-model-frontend-arena/demos/20261228-008-basalt-qwen4-pump-twin/",
+      "producer": "qwen4（原始最终项目逐字节原样复制，未改源码）",
+      "files": 3,
+      "bytes": 9424569,
+      "treeManifestSha256": "087058d5da4aa3dafb434ebd37aa17807ab1d3214da40694b3a2b26be0381289"
+    },
+    {
+      "type": "qa-report",
+      "publicPath": "experiments/runs/20261228-008-basalt-qwen4-pump-twin/qa-report.json",
+      "producer": "basalt-qa（生成阶段验收）",
+      "notes": "report ok:true, issues:[], meshes62 active54/51, invalid0, two radial-normal warnings",
+      "bytes": 2206,
+      "sha256": "e97f3ea4fb7168ecf7ab01e2f8aaac9c6006a03b7cc1e4b1470577d79dbda579"
+    },
+    {
+      "type": "prompt",
+      "publicPath": "experiments/prompts/pump-twin-v1.md",
+      "producer": "用户原始输入（仅换行符合 LF）",
+      "bytes": 1484,
+      "sha256": "e3211f7e8a510b42136d4aa8d1205099b059fa5a531b0a0aff82e7877dac8065"
+    },
+    {
+      "type": "screenshot",
+      "publicPath": "docs/screenshots/20261228-008-pump-twin-default.png",
+      "bytes": 757070,
+      "sha256": "46dcc6ece5e3cc51f8b3968585cefaa17f3dac6196df4b5e7d3f031071377d7b",
+      "producer": "生成阶段原生产物自带验证截图（原始项目最终代码；原尺寸见文件）"
+    },
+    {
+      "type": "screenshot",
+      "publicPath": "docs/screenshots/20261228-008-pump-twin-detail.png",
+      "bytes": 976436,
+      "sha256": "2cf1fcd75a7c08f0a87350cd634683abe3483ac16805747a80dde55714149d63",
+      "producer": "生成阶段原生产物自带验证截图（原始项目最终代码；原尺寸见文件）"
+    },
+    {
+      "type": "transcript",
+      "path": "%USERPROFILE%/.dsh/sessions/--E-test1--/session-e7595ff8-ccec-4410-9de7-3228a4faf966/session.v4.jsonl.zstd",
+      "visibility": "local-only",
+      "bytes": 871344,
+      "producer": "DSH 原始会话日志",
+      "notes": "含内部推理/系统提示，不整份公开；只公开用户原始提示词与聚合统计。"
+    }
+  ],
+  "provenance": {
+    "generatedBy": "basalt/qwen4 · 本地千问4 35B · Qwen4 35B A3B · Basalt NVFP4",
+    "postGenerationBy": "DeepSeek 发布会话：原样复制、归档、独立复测/截图、写模型卡；生成源码零改动。",
+    "boundary": "模型原始产出与发布阶段测量的边界见 evaluation.objective.finalArtifactHasPostGenerationChanges；runtime fps 是发布阶段下游渲染复测，不计入 Qwen4 生成成绩。"
+  },
+  "audit": {
+    "sourceOfTruth": {
+      "tool": "DeepSeek Harness (DSH)",
+      "sessionId": "session-e7595ff8-ccec-4410-9de7-3228a4faf966",
+      "workspace": "E:\\test1",
+      "rawTranscript": "%USERPROFILE%/.dsh/sessions/--E-test1--/session-e7595ff8-ccec-4410-9de7-3228a4faf966/session.v4.jsonl.zstd",
+      "rawTranscriptBytes": 871344,
+      "rawDecodedLines": 490,
+      "note": "流式审计 zstd 原始事件；token 按 assistant/message.usage 求和，与 DSH sessionStats/tokenUsage 对账。只公开原提示词与聚合统计。"
+    },
+    "runtimeAudit": {
+      "atGeneration": "本地 basalt/qwen4，127.0.0.1:8088；所有请求头均为同一 config",
+      "atAudit": "2026-12-28 18:54 前后 /health 不可达；历史记录与权重/运行时文件仍在。"
+    }
+  },
+  "links": {
+    "demo": "https://zhaijinzhou.github.io/local-model-frontend-arena/demos/20261228-008-basalt-qwen4-pump-twin/",
+    "record": "https://github.com/zhaijinzhou/local-model-frontend-arena/blob/main/experiments/runs/20261228-008-basalt-qwen4-pump-twin/record.json",
+    "dashboard": "https://zhaijinzhou.github.io/local-model-frontend-arena/benchmark.html"
+  },
+  "notes": "high / preset basalt-adaptive；输出 110229 tokens，平均解码 328.41 tok/s。"
+}

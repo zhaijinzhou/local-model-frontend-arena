@@ -166,14 +166,16 @@ function validateRecord(r, dirName, where) {
   if (!isObj(r.totals)) errors.push(`${where}.totals: 必须是对象`);
   else {
     reqNum(r.totals, 'wallSeconds', `${where}.totals`, { min: 0 });
-    reqNum(r.totals, 'outputTokens', `${where}.totals`, { integer: true, min: 0 });
-    reqNum(r.totals, 'modelMessages', `${where}.totals`, { integer: true, min: 0 });
-    reqNum(r.totals, 'toolCalls', `${where}.totals`, { integer: true, min: 0 });
-    for (const k of ['uncachedInputTokens', 'cacheReadTokens', 'modelMessages', 'toolCalls', 'outputTokens']) if (r.totals[k] === null) errors.push(`${where}.totals.${k}: 核心汇总字段不能为 null`);
+    const publicTrack = ['public-web', 'public-api', 'remote-api'].includes(r.deployment?.scope);
+    for (const k of ['outputTokens', 'modelMessages', 'toolCalls']) {
+      if (publicTrack && r.totals[k] === null) continue; // 公开平台可不披露 tokens/工具统计：null = 未公布，不是 0
+      reqNum(r.totals, k, `${where}.totals`, { integer: true, min: 0 });
+    }
+    for (const k of ['uncachedInputTokens', 'cacheReadTokens']) if (r.totals[k] === null && !publicTrack) errors.push(`${where}.totals.${k}: 本地模型核心用量字段不能为 null`);
     for (const k of ['llmMs', 'toolMs', 'decodeMs', 'decodeTokens', 'averageDecodeTokensPerSecond']) if (r.totals[k] !== undefined && r.totals[k] !== null) reqNum(r.totals, k, `${where}.totals`, { min: 0 });
     if (Array.isArray(r.timeline) && r.timeline.length && r.timeline.every((t) => isFiniteNum(t?.usage?.outputTokens))) {
       const sum = r.timeline.reduce((a, t) => a + t.usage.outputTokens, 0);
-      if (sum !== r.totals.outputTokens) errors.push(`${where}.totals.outputTokens (${r.totals.outputTokens}) 与 timeline 各轮 usage.outputTokens 之和 (${sum}) 不一致`);
+      if (isFiniteNum(r.totals.outputTokens) && sum !== r.totals.outputTokens) errors.push(`${where}.totals.outputTokens (${r.totals.outputTokens}) 与 timeline 各轮 usage.outputTokens 之和 (${sum}) 不一致`);
     }
     if (isFiniteNum(r.totals.decodeMs) && r.totals.decodeMs > 0 && isFiniteNum(r.totals.averageDecodeTokensPerSecond)) {
       const tokens = isFiniteNum(r.totals.decodeTokens) ? r.totals.decodeTokens : r.totals.outputTokens;
@@ -236,7 +238,7 @@ function summaryOf(entry) {
     prompt: { id: r.prompt.id, version: r.prompt.version, label: r.prompt.label || '', language: r.prompt.language || '', sha256: r.prompt.sha256, characters: r.prompt.characters, file: r.prompt.file },
     model: { provider: r.model.provider, modelId: r.model.modelId, displayName: r.model.displayName, quantization: r.model.quantization || null },
     deployment: { scope: r.deployment.scope, runtime: `${r.deployment.runtime.name} ${r.deployment.runtime.version}`, precision: r.deployment.weights?.precision || r.model.quantization || null, hostGpu: r.deployment.host?.gpu || null },
-    inference: { reasoningEffort: r.inference.reasoningEffort, reasoningEffortMapped: r.inference.reasoningEffortMapped || null, maxTokens: r.inference.maxTokens, declaredContextWindow: r.inference.declaredContextWindow ?? null, serverMaxContext: r.inference.serverMaxContext ?? null, kvCacheType: r.inference.kvCacheType || null, samplingStatus: r.inference.sampling?.status || 'not-declared', temperature: r.inference.sampling?.temperature ?? null, topP: r.inference.sampling?.topP ?? null, topK: r.inference.sampling?.topK ?? null },
+    inference: { reasoningEffort: r.inference.reasoningEffort, reasoningEffortMapped: r.inference.reasoningEffortMapped || null, harnessPreset: r.inference.harnessPreset || null, maxTokens: r.inference.maxTokens, declaredContextWindow: r.inference.declaredContextWindow ?? null, serverMaxContext: r.inference.serverMaxContext ?? null, kvCacheType: r.inference.kvCacheType || null, samplingStatus: r.inference.sampling?.status || 'not-declared', temperature: r.inference.sampling?.temperature ?? null, topP: r.inference.sampling?.topP ?? null, topK: r.inference.sampling?.topK ?? null },
     totals: { wallSeconds: r.totals.wallSeconds, outputTokens: r.totals.outputTokens, uncachedInputTokens: r.totals.uncachedInputTokens ?? null, cacheReadTokens: r.totals.cacheReadTokens ?? null, modelMessages: r.totals.modelMessages, toolCalls: r.totals.toolCalls, decodeMs: r.totals.decodeMs ?? null, decodeTokens: r.totals.decodeTokens ?? null, averageDecodeTokensPerSecond: tps(r) },
     evaluation: { outcome: e.outcome || r.status, summary: e.summary || '', coverImage: e.coverImage || null, rubricStatus: e.rubric?.status || 'not-yet-scored', objective: { viteBuildPassed: obj.viteBuildPassed ?? null, noBuildStep: obj.noBuildStep === true, singleFileDelivered: obj.singleFileDelivered ?? null, offlineOpenVerified: obj.offlineOpenVerified ?? null, webglRendered: obj.webglRendered ?? null, finalArtifactHasPostGenerationChanges: obj.finalArtifactHasPostGenerationChanges ?? null }, finalArtifactRuntime: { hardwareFps: rt.hardwareFps ?? null, softwareFps: Array.isArray(sw.fps) ? sw.fps : null, drawCalls: rt.overview?.drawCalls ?? rt.oneFrameRender?.calls ?? rt.oneFrameRender?.drawCalls ?? null, triangles: rt.overview?.triangles ?? rt.oneFrameRender?.triangles ?? null, resolution: rt.resolution || rt.viewport || null, adapter: rt.adapter || null } },
     artifacts: (r.artifacts || []).map((a) => ({ type: a.type, publicPath: a.publicPath || null, url: a.url || null, producer: a.producer || null })),
@@ -258,14 +260,14 @@ function buildIndex(runs) {
 // ---------- Markdown 对比表 ----------
 function buildComparison(index) {
   const L = [];
-  L.push('# 🧪 本地模型能力测试 · 自动对比台账', '');
+  L.push('# 🧪 本地模型前端极限评测场 · Local Model Frontend Arena · 自动对比台账', '');
   L.push('> 本文件由 `npm run bench:sync` 从 `experiments/runs/*/record.json` 自动生成，请勿手改；请改记录后重新同步。', '');
   L.push(`生成时间：\`${index.generatedAt}\` · 已登记 **${index.totals.runs}** 轮 · **${index.totals.models}** 个模型 · **${index.totals.prompts}** 个提示词版本`, '');
   L.push('## 总览', '', '| 指标 | 累计 / 覆盖 |', '| --- | ---: |', `| 已登记 Run | ${index.totals.runs} |`, `| 被测模型（provider/model） | ${index.totals.models} |`, `| 提示词版本（id@version） | ${index.totals.prompts} |`, `| 同提示词对比组 | ${index.totals.comparisonGroups} |`, `| 模型输出 tokens 合计（含 reasoning/工具参数口径） | ${fmtInt(index.totals.outputTokens)} |`, `| 墙钟耗时合计（各 run 含间隔） | ${fmtDuration(index.totals.wallSeconds)} |`, '');
   L.push('## ⓪ 跨提示词事实一览（只并列记录，不按不同题排名）', '');
   L.push('| Run | 模型 | 提示词 | 状态 | 墙钟 | 输出 tokens | 平均 tok/s | 模型回复 / 工具调用 |', '| --- | --- | --- | --- | ---: | ---: | ---: | ---: |');
   for (const s of [...index.runs].sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1))) {
-    L.push(`| ${s.isBaseline ? '★ ' : ''}\`${s.runId}\` | ${md(s.model.displayName)}<br>\`${s.model.provider}/${s.model.modelId}\` | \`${s.prompt.id}@v${s.prompt.version}\`<br>${md(s.prompt.label)} | ${s.status} | ${fmtDuration(s.totals.wallSeconds)} | ${fmtInt(s.totals.outputTokens)} | ${fmtNum(s.totals.averageDecodeTokensPerSecond, 1)} | ${s.totals.modelMessages} / ${s.totals.toolCalls} |`);
+    L.push(`| ${s.isBaseline ? '★ ' : ''}\`${s.runId}\` | ${md(s.model.displayName)}<br>\`${s.model.provider}/${s.model.modelId}\` · ${md(s.inference.reasoningEffort)} · preset ${md(s.inference.harnessPreset || '—')} | \`${s.prompt.id}@v${s.prompt.version}\`<br>${md(s.prompt.label)} | ${s.status} | ${fmtDuration(s.totals.wallSeconds)} | ${fmtInt(s.totals.outputTokens)} | ${fmtNum(s.totals.averageDecodeTokensPerSecond, 1)} | ${s.totals.modelMessages} / ${s.totals.toolCalls} |`);
   }
   L.push('', '> 不同提示词对应的任务规模/目标不同：上表只让事实可见，不把绝对耗时或 tokens 当作同题优劣评分；同题对照请看 ①。', '');
   L.push('## ① 生成效率与推理参数（同提示词分组对比）', '');
@@ -282,7 +284,7 @@ function buildComparison(index) {
     L.push('| Run | 提交时间 | 模型 | 运行时 / 量化 | reasoningEffort | maxTokens | temperature / top_p | 状态 | 墙钟 | 输出 tokens | 平均 tok/s | 模型回复 | 工具调用 |', '| --- | --- | --- | --- | --- | ---: | --- | --- | ---: | ---: | ---: | ---: | ---: |');
     for (const s of rows) {
       const temp = s.inference.temperature === null && s.inference.topP === null ? '未记录' : `${s.inference.temperature ?? '—'} / ${s.inference.topP ?? '—'}`;
-      L.push(`| ${s.isBaseline ? '★ ' : ''}\`${s.runId}\` | ${s.createdAt.replace('T', ' ').replace(/([+-]\d\d:\d\d|Z)$/, '')} | **${md(s.model.displayName)}**<br>\`${s.model.provider}/${s.model.modelId}\` | ${md(s.deployment.runtime)} · ${md(s.deployment.precision || '—')} | \`${s.inference.reasoningEffort}\`${s.inference.reasoningEffortMapped ? ` → ${s.inference.reasoningEffortMapped}` : ''} | ${s.inference.maxTokens} | ${temp} | ${s.status} | ${fmtDuration(s.totals.wallSeconds)} | ${fmtInt(s.totals.outputTokens)} | ${fmtNum(s.totals.averageDecodeTokensPerSecond, 1)} | ${s.totals.modelMessages} | ${s.totals.toolCalls} |`);
+    L.push(`| ${s.isBaseline ? '★ ' : ''}\`${s.runId}\` | ${s.createdAt.replace('T', ' ').replace(/([+-]\d\d:\d\d|Z)$/, '')} | **${md(s.model.displayName)}**<br>\`${s.model.provider}/${s.model.modelId}\` | ${md(s.deployment.runtime)} · ${md(s.deployment.precision || '—')} | \`${s.inference.reasoningEffort}\`${s.inference.reasoningEffortMapped ? ` → ${s.inference.reasoningEffortMapped}` : ''}<br>preset \`${md(s.inference.harnessPreset || '—')}\` | ${s.inference.maxTokens} | ${temp} | ${s.status} | ${fmtDuration(s.totals.wallSeconds)} | ${fmtInt(s.totals.outputTokens)} | ${fmtNum(s.totals.averageDecodeTokensPerSecond, 1)} | ${s.totals.modelMessages} | ${s.totals.toolCalls} |`);
     }
     L.push('');
   }
@@ -291,11 +293,20 @@ function buildComparison(index) {
   for (const s of [...index.runs].sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1))) {
     const o = s.evaluation.objective, rt = s.evaluation.finalArtifactRuntime;
     const sw = rt.softwareFps && rt.softwareFps.length ? `${Math.min(...rt.softwareFps)}–${Math.max(...rt.softwareFps)}` : '—';
-    const build = o.noBuildStep ? '✅ 无需构建（原生 ESM 直跑）' : yn(o.viteBuildPassed);
+    const build = o.noBuildStep ? '✅ 无需构建（原生 HTML/ESM 直跑）' : yn(o.viteBuildPassed);
     const single = o.noBuildStep && o.singleFileDelivered === false ? '— 本提示词不要求' : yn(o.singleFileDelivered);
     L.push(`| \`${s.runId}\` | ${build} | ${single} | ${yn(o.offlineOpenVerified)} | ${yn(o.webglRendered)} | ${rt.hardwareFps ?? '—'} | ${sw} | ${rt.drawCalls ?? '—'} | ${rt.triangles ? fmtInt(rt.triangles) : '—'} | ${s.evaluation.rubricStatus === 'scored' ? '已评分' : '待评分（null）'} |`);
   }
   L.push('', '> 产物 fps 是生成物在浏览器里的 WebGL 渲染性能，不是大语言模型推理速度；若产物经过发布阶段人工加固，须在 `evaluation.objective.finalArtifactHasPostGenerationChanges` 标注，不能冒充模型原始成绩。不同提示词对交付形态要求不同（单文件 HTML、原生 ESM 多文件……），「不要求」不等于失败。', '');
+  const publicRuns = index.runs.filter((s) => s.deployment.scope && s.deployment.scope !== 'local-machine');
+  L.push('## 公开平台对照席位', '');
+  if (publicRuns.length) {
+    L.push('| 公开平台 / 模型 | 对应提示词 | 指标 |', '| --- | --- | --- |');
+    for (const s of publicRuns) L.push(`| ${md(s.model.displayName)} (\`${s.model.provider}/${s.model.modelId}\`) | \`${s.prompt.id}@v${s.prompt.version}\` | 墙钟 ${fmtDuration(s.totals.wallSeconds)} · 输出 ${s.totals.outputTokens === null ? '未公布' : fmtInt(s.totals.outputTokens)} |`);
+  } else {
+    L.push('**公开平台同题实测：0 条已登记。** 所审计工作区的新增生成记录全部来自本地 `basalt/qwen4`；没有把任何公开平台的宣传跑分或不同提示词结果冒充同题对照。');
+  }
+  L.push('', '对照规则见 [PUBLIC-PLATFORM-PROTOCOL.md](PUBLIC-PLATFORM-PROTOCOL.md)：同 `prompt.id@version`、标注平台/版本/日期/使用方式、墙钟/tokens 只填平台公布或实测值（未知 null）、产物预览与人工 Rubric 同标准。', '');
   L.push('## ③ 如何追加下一轮', '', '1. 新提示词或修订：在 `experiments/prompts/` 新建文件，不改旧文件；更新 `prompt.id/version`。', '2. 新建 `experiments/runs/YYYYMMDD-NNN-<model>-<prompt-slug>/record.json`，从 `experiments/templates/record.template.json` 复制填写。', '3. 若产出了新 demo：单文件放到 `docs/demos/<runId>/index.html`；不要覆盖基线 `docs/index.html`。', '4. 在本机执行 `npm run bench:sync`：校验、重算本表与 `docs/benchmark.html`。', '5. 提交并上传；同一提示词版本的不同模型/调参会自动并排。', '');
   return L.join('\n');
 }
@@ -309,17 +320,18 @@ function buildDashboard(index) {
     if (!groups.has(k)) groups.set(k, []);
     groups.get(k).push(s);
   }
-  const repoBlob = 'https://github.com/zhaijinzhou/blacksmith-street/blob/main/';
+  const repoBlob = 'https://github.com/zhaijinzhou/local-model-frontend-arena/blob/main/';
   const cards = index.runs.map((s) => {
     const rt = s.evaluation.finalArtifactRuntime;
     const o = s.evaluation.objective;
-    const demo = s.artifacts.find((a) => a.type === 'online-demo');
+    const demo = s.artifacts.find((a) => ['online-demo', 'generated-app', 'online-demo-host-adapted'].includes(a.type));
     const demoHref = s.isBaseline ? './' : (demo?.publicPath ? demo.publicPath.replace(/^docs\//, '') : (demo?.url || null));
     const cover = s.evaluation.coverImage ? `<img class="cover" src="${html(s.evaluation.coverImage)}" alt="${html(s.title)} 实机截图" loading="lazy">` : '';
     const sw = rt.softwareFps && rt.softwareFps.length ? `${Math.min(...rt.softwareFps)}–${Math.max(...rt.softwareFps)} fps` : '—';
     const runNo = (s.runId.split('-')[1] || '').replace(/^0+/, '') || s.runId;
-    const rtLabel = o.finalArtifactHasPostGenerationChanges ? '产物实测（发布阶段加固后）' : '产物实测（原始生成物独立复测）';
+    const rtLabel = o.finalArtifactHasPostGenerationChanges ? '产物实测（发布阶段处理后）' : '产物实测（原始生成物独立复测）';
     const swPart = sw !== '—' ? ` &nbsp;|&nbsp; <b>${sw}</b> · WARP CPU` : '';
+    const geoPart = isFiniteNum(rt.drawCalls) ? ` &nbsp;|&nbsp; <b>${fmtInt(rt.drawCalls)}</b> draws · <b>${fmtInt(rt.triangles)}</b> tris` : '';
     return `<article class="run-card">
   ${cover}
   <div class="run-body">
@@ -335,12 +347,13 @@ function buildDashboard(index) {
     </div>
     <div class="chips">
       <span>reasoning <b>${html(s.inference.reasoningEffort)}${s.inference.reasoningEffortMapped ? ' → ' + html(s.inference.reasoningEffortMapped) : ''}</b></span>
+      <span>harness preset <b>${html(s.inference.harnessPreset || '—')}</b></span>
       <span>maxTokens <b>${s.inference.maxTokens}</b></span>
       <span>KV <b>${html(s.inference.kvCacheType || '—')}</b></span>
       <span>服务端上下文 <b>${html(s.inference.serverMaxContext ?? '—')}</b></span>
       <span>采样参数 <b>${s.inference.samplingStatus === 'not-recorded' ? '未记录' : html(s.inference.samplingStatus)}</b></span>
     </div>
-    <div class="artifact-strip"><span>${rtLabel}</span> <b>${rt.hardwareFps ?? '—'} fps</b> · 硬件 GPU${swPart} &nbsp;|&nbsp; <b>${fmtInt(rt.drawCalls)}</b> draws · <b>${fmtInt(rt.triangles)}</b> tris</div>
+    <div class="artifact-strip"><span>${rtLabel}</span> <b>${rt.hardwareFps ?? '—'} fps</b> · 硬件 GPU${swPart}${geoPart}</div>
     <div class="links">
       ${demoHref ? `<a class="btn primary" href="${html(demoHref)}">▶ 打开生成物</a>` : ''}
       <a class="btn" href="${repoBlob}experiments/runs/${html(s.runId)}/README.md">Run 报告</a>
@@ -360,12 +373,12 @@ function buildDashboard(index) {
 <td><div class="mono">${s.isBaseline ? '★ ' : ''}${html(s.runId)}</div><div class="dim small">${html(s.createdAt.slice(0, 10))}</div></td>
 <td><b>${html(s.model.displayName)}</b><div class="dim small mono">${html(s.model.provider)}/${html(s.model.modelId)}</div></td>
 <td>${html(s.deployment.runtime)}<div class="dim small">${html(s.deployment.precision || '—')} · ${html(s.inference.kvCacheType || '—')}</div></td>
-<td><span class="mono">${html(s.inference.reasoningEffort)}${s.inference.reasoningEffortMapped ? ' → ' + html(s.inference.reasoningEffortMapped) : ''}</span><div class="dim small">maxTokens ${s.inference.maxTokens} · T/top_p ${s.inference.temperature === null ? '未记录' : html(s.inference.temperature) + ' / ' + html(s.inference.topP)}</div></td>
+<td><span class="mono">${html(s.inference.reasoningEffort)}${s.inference.reasoningEffortMapped ? ' → ' + html(s.inference.reasoningEffortMapped) : ''}</span><div class="dim small">preset ${html(s.inference.harnessPreset || '—')} · maxTokens ${s.inference.maxTokens} · T/top_p ${s.inference.temperature === null ? '未记录' : html(s.inference.temperature) + ' / ' + html(s.inference.topP)}</div></td>
 <td><span class="pill ${s.status === 'completed' ? 'green' : 'amber'}">${html(s.status)}</span></td>
 <td class="num">${fmtDuration(s.totals.wallSeconds)}</td>
 <td class="num">${fmtInt(s.totals.outputTokens)}</td>
 <td class="num">${fmtNum(s.totals.averageDecodeTokensPerSecond, 1)}</td>
-<td>${o.noBuildStep ? '<span class="ok">✓ 无需构建 · ESM 直跑</span>' : yn(o.viteBuildPassed)}</td>
+<td>${o.noBuildStep ? '<span class="ok">✓ 无需构建 · 原生直跑</span>' : yn(o.viteBuildPassed)}</td>
 <td>${yn(o.offlineOpenVerified)}</td>
 <td class="num">${rt.hardwareFps ?? '—'}<div class="dim small">WARP ${rt.softwareFps ? Math.min(...rt.softwareFps) + '–' + Math.max(...rt.softwareFps) : '—'} fps</div></td>
 <td>${s.evaluation.rubricStatus === 'scored' ? '<span class="ok">已评分</span>' : '<span class="dim">待评分 · null</span>'}</td>
@@ -381,7 +394,7 @@ ${rows.length < 2 ? `<div class="waiting">当前该提示词组只有 1 条${row
   const crossRows = [...index.runs].sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1)).map((s) => `<tr>
 <td><div class="mono">${s.isBaseline ? '★ ' : ''}${html(s.runId)}</div><div class="dim small">${html(s.createdAt.slice(0, 10))} · ${html(s.status)}</div></td>
 <td><code>${html(s.prompt.id)}@v${html(s.prompt.version)}</code><div class="dim small" style="max-width:320px;white-space:normal">${html(s.prompt.label)}</div></td>
-<td><b>${html(s.model.displayName)}</b><div class="dim small mono">${html(s.model.provider)}/${html(s.model.modelId)} · ${html(s.deployment.runtime)}</div></td>
+<td><b>${html(s.model.displayName)}</b><div class="dim small mono">${html(s.model.provider)}/${html(s.model.modelId)} · ${html(s.deployment.runtime)} · preset ${html(s.inference.harnessPreset || '—')} · ${html(s.inference.reasoningEffort)}</div></td>
 <td class="num">${fmtDuration(s.totals.wallSeconds)}</td>
 <td class="num">${fmtInt(s.totals.outputTokens)}</td>
 <td class="num">${fmtNum(s.totals.averageDecodeTokensPerSecond, 1)}</td>
@@ -389,6 +402,10 @@ ${rows.length < 2 ? `<div class="waiting">当前该提示词组只有 1 条${row
 <td>${s.evaluation.rubricStatus === 'scored' ? '<span class="ok">已评分</span>' : '<span class="dim">待评分 · null</span>'}</td>
 </tr>`).join('\n');
   const crossTable = `<div class="table-wrap"><table class="compare"><thead><tr><th>Run / 状态</th><th>提示词版本与任务</th><th>模型 / 运行时</th><th>墙钟</th><th>输出 tokens</th><th>平均 tok/s</th><th>模型回复 / 工具调用</th><th>人工 Rubric</th></tr></thead><tbody>${crossRows}</tbody></table></div>`;
+  const publicRuns = index.runs.filter((s) => s.deployment.scope && s.deployment.scope !== 'local-machine');
+  const publicSection = publicRuns.length
+    ? `<div class="table-wrap"><table class="compare"><thead><tr><th>公开平台 / 模型</th><th>对应本地提示词</th><th>平台公布或实测耗时</th><th>平台公布或实测用量</th><th>产物预览</th><th>Rubric / 备注</th></tr></thead><tbody>${publicRuns.map((s) => `<tr><td><b>${html(s.model.displayName)}</b><div class="dim small mono">${html(s.model.provider)}/${html(s.model.modelId)}</div></td><td><code>${html(s.prompt.id)}@v${html(s.prompt.version)}</code></td><td>${fmtDuration(s.totals.wallSeconds)}</td><td>${fmtInt(s.totals.outputTokens)}</td><td><code>${html(s.runId)}</code></td><td>${s.evaluation.rubricStatus === 'scored' ? '已评分' : '待评分 · null'}</td></tr>`).join('')}</tbody></table></div>`
+    : `<div class="waiting"><b>公开平台同题实测：0 条已登记。</b> 目前检查到的工作区生成记录全部来自本地 <code>basalt/qwen4</code>；没有把任何公开平台的宣传跑分或不同提示词的结果冒充同题对照。席位、字段与公平比较规则已就绪，录入后会自动出现在此表。</div>`;
 
   return `<!doctype html>
 <html lang="zh-CN">
@@ -396,7 +413,7 @@ ${rows.length < 2 ? `<div class="waiting">当前该提示词组只有 1 条${row
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="scripts/experiments.mjs · npm run bench:sync">
-<title>本地模型能力测试台 · 铁匠街评测台账</title>
+<title>本地模型前端极限评测场 · Local Model Frontend Arena</title>
 <style>
 :root{--bg:#0d0b09;--panel:#17130f;--panel2:#1e1812;--line:#3a2e21;--gold:#f2b45a;--gold2:#ffd591;--text:#efe6d3;--dim:#a6977f;--green:#7ed99a;--amber:#ffb45e;--red:#ff7b72;--blue:#7cc4ff;--mono:ui-monospace,"Cascadia Code",Consolas,"Courier New",monospace}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(1200px 520px at 10% -10%,#3a2110 0%,transparent 60%),radial-gradient(900px 480px at 100% 0,#172033 0%,transparent 55%),var(--bg);color:var(--text);font-family:"Segoe UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif;line-height:1.65;font-size:15px}
@@ -418,10 +435,10 @@ footer{border-top:1px solid var(--line);padding:22px 0 34px;color:var(--dim);fon
 </head>
 <body>
 <header class="hero"><div class="wrap">
-<nav class="top"><div class="links"><a href="./">← 铁匠街在线体验</a><a href="${repoBlob}README.md">模型卡 README</a><a href="${repoBlob}experiments/COMPARISON.md">Markdown 对比台账</a></div><a href="${repoBlob}experiments/README.md">实验规范 & 新增指南 ↗</a></nav>
-<div class="kicker">LOCAL MODEL EVALUATION LEDGER · 铁匠街实验序列</div>
-<h1>本地模型能力测试台</h1>
-<p class="lead">同一套规范，累计每一轮本地推理。固定提示词版本，记录模型、量化、部署、推理调参、耗时、tokens 与产物实测——换模型、换参数、换提示词都只追加新 Run，不覆盖基线。</p>
+<nav class="top"><div class="links"><a href="./">← Run #001 铁匠街在线体验</a><a href="${repoBlob}README.md">评测总览 README</a><a href="${repoBlob}experiments/COMPARISON.md">Markdown 对比台账</a></div><a href="${repoBlob}experiments/README.md">实验规范 &amp; 新增指南 ↗</a></nav>
+<div class="kicker">LOCAL MODEL FRONTEND ARENA · 真实生成 · 极限压力测试</div>
+<h1>本地模型前端极限评测场</h1>
+<p class="lead">对本地模型的前端 / 实时 3D 生成能力做极限测试：同一台 RTX 5070 Ti 上的本地千问4 35B，换提示词、换框架、换推理档位与预设，逐轮保存原文提示词、耗时、tokens、调试过程与可玩预览；并为公开平台同题对照保留统一席位。</p>
 <div class="stats">
 <div class="stat"><span class="v">${total.runs}</span><span class="k">已登记 Run</span></div>
 <div class="stat"><span class="v">${total.models}</span><span class="k">被测模型</span></div>
@@ -436,9 +453,18 @@ footer{border-top:1px solid var(--line);padding:22px 0 34px;color:var(--dim);fon
 ${cards || '<p class="dim">还没有登记任何 run。</p>'}
 </section>
 <section id="cross">
-<div class="sec-head"><h2>跨提示词事实并列</h2><span class="dim small">同一个本地模型的不同题；只展示事实，不按不同任务排名</span></div>
+<div class="sec-head"><h2>跨提示词事实并列</h2><span class="dim small">同一个本地模型的不同题 / 框架 / 预设；只展示事实，不按不同任务排名</span></div>
 ${crossTable}
-<p class="dim small" style="margin:10px 2px 0">不同提示词的目标规模/形态不同：有的要单文件可漫游街区，有的要 12×12m 收藏级微缩工坊。绝对耗时、tokens、fps 不可直接当作同题优劣；同一 <code>prompt.id@version</code> 的对照见下一节。</p>
+<p class="dim small" style="margin:10px 2px 0">不同提示词的目标规模/形态不同：可漫游街区、收藏级微缩工坊、博物馆机械鲸、完整数字孪生、PBR 材质配置器……绝对耗时、tokens、fps 不可直接当作同题优劣；同一 <code>prompt.id@version</code> 的严格对照见下一节（当前已有机械鲸 max vs high 同题双记录）。</p>
+</section>
+<section id="public-platforms">
+<div class="sec-head"><h2>公开平台对照席位</h2><span class="dim small">同题、同版本提示词、同口径证据；未收录就明确显示 0，不用宣传数字充数</span></div>
+${publicSection}
+<div class="dimensions" style="margin-top:12px">
+<div class="dim-card"><h4>要带什么来对照</h4><p>公开平台名称 / 模型版本 / 日期、同一 <code>prompt.id@version</code> 原文哈希、首 token 与总墙钟、可用性、公开的 token/额度信息（未公布记 null）、生成物链接与截图。</p></div>
+<div class="dim-card"><h4>公平性怎么保</h4><p>同题才并排；Web UI 与 API 方式分开标注；公开平台不公开推理 tokens 时不拿本地 token 数硬比成本；人工 Rubric 由同一评审标准打分。</p></div>
+<div class="dim-card"><h4>当前可确认的事实</h4><p>已审计的 New Runs 全部是本地 <code>basalt/qwen4</code>；公开平台同题生成物尚未提供，故登记 0。协议见 <code>experiments/PUBLIC-PLATFORM-PROTOCOL.md</code>。</p></div>
+</div>
 </section>
 <section id="compare">
 <div class="sec-head"><h2>同提示词对比</h2><span class="dim small">只有 <code>prompt.id@version</code> 相同的轮次才并排；不同提示词只做观察，不硬比绝对分。</span></div>
@@ -453,6 +479,7 @@ ${comparison}
 <div class="dim-card"><h4>④ 人工 Rubric（0–5）</h4><p>instructionCoverage · visualQuality · interaction · codeQuality · robustness；未评分统一 null，状态 not-yet-scored。</p></div>
 <div class="dim-card"><h4>⑤ 实验可比性</h4><p>模型 / 量化 / 运行时版本、reasoningEffort、maxTokens、上下文、KV Cache、温度/top_p（未观测则明确未记录）、硬件与驱动。</p></div>
 <div class="dim-card"><h4>⑥ 历史可追溯</h4><p>提示词原文 SHA-256、每轮 timeline、产物 producer 归属、Git commit/tag、Release、本机日志与权重路径。</p></div>
+<div class="dim-card"><h4>⑦ 公开平台对照</h4><p>同题版本对齐；平台/版本/日期、墙钟、公布或实测用量、预览、人工评分、未知字段 null；未收集不虚填，不把宣传跑分当同题实验。</p></div>
 </div>
 </section>
 </main>

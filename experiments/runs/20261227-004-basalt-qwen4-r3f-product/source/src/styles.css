@@ -1,0 +1,226 @@
+:root {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  color: #e8eaf0;
+  background: radial-gradient(1100px 700px at 50% 18%, #262a33 0%, #14161c 55%, #0b0c10 100%);
+  overflow: hidden;
+}
+
+.app {
+  position: relative;
+  height: 100%;
+}
+
+/* ---------- 覆盖层信息 ---------- */
+.brand {
+  position: absolute;
+  top: 28px;
+  left: 34px;
+  z-index: 30;
+  pointer-events: none;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.brand p {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: #9aa0ad;
+}
+
+.hint {
+  position: absolute;
+  top: 34px;
+  right: 34px;
+  z-index: 30;
+  font-size: 12px;
+  color: #767d8b;
+  pointer-events: none;
+}
+
+/* ---------- 场景内 Html 参数卡 ---------- */
+.spec-card {
+  width: 212px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(16, 18, 24, 0.66);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  user-select: none;
+}
+
+.spec-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.spec-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.spec-card h3 {
+  margin: 0;
+  font-size: 16px;
+  letter-spacing: 0.04em;
+}
+
+.spec-sub {
+  margin: 4px 0 10px;
+  font-size: 11px;
+  color: #98a0ae;
+}
+
+.spec-card ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.spec-card li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 12px;
+}
+
+.spec-card li span {
+  color: #98a0ae;
+}
+
+.spec-card li b {
+  font-weight: 600;
+}
+
+.loader {
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: rgba(16, 18, 24, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 13px;
+  color: #cfd3dc;
+  white-space: nowrap;
+}
+
+/* ---------- 配色控制面板 ---------- */
+.panel {
+  position: absolute;
+  left: 50%;
+  bottom: 26px;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 13px 20px;
+  border-radius: 18px;
+  background: rgba(16, 18, 24, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.4);
+}
+
+.panel-title {
+  font-size: 12px;
+  color: #9aa0ad;
+  white-space: nowrap;
+}
+
+.swatches {
+  display: flex;
+  gap: 10px;
+}
+
+.swatch {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.swatch:hover {
+  transform: scale(1.15);
+}
+
+.swatch.active {
+  outline: 2px solid rgba(255, 255, 255, 0.9);
+  outline-offset: 2px;
+}
+
+.panel-current {
+  min-width: 5.5em;
+  font-size: 13px;
+  color: #cfd3dc;
+  white-space: nowrap;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #cfd3dc;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.toggle input {
+  accent-color: #6ea8fe;
+}
+
+@media (max-width: 720px) {
+  .brand {
+    top: 18px;
+    left: 20px;
+  }
+
+  .brand h1 {
+    font-size: 22px;
+  }
+
+  .hint {
+    display: none;
+  }
+
+  .panel {
+    flex-wrap: wrap;
+    justify-content: center;
+    width: min(92vw, 480px);
+    gap: 10px 14px;
+    padding: 12px 14px;
+  }
+
+  .spec-card {
+    width: 180px;
+    padding: 10px 12px;
+  }
+}

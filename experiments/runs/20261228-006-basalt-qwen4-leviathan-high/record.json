@@ -1,0 +1,331 @@
+{
+  "$schema": "../schema/run.schema.json",
+  "schemaVersion": "local-model-eval/run/v1",
+  "runId": "20261228-006-basalt-qwen4-leviathan-high",
+  "title": "Leviathan Machina · 蒸汽朋克机械鲸 — 同提示词 / high 档复测",
+  "createdAt": "2026-12-28T14:59:11.814+08:00",
+  "updatedAt": "2026-12-28T19:00:22.172+08:00",
+  "status": "completed",
+  "isBaseline": false,
+  "tags": [
+    "same-prompt-pair",
+    "babylonjs",
+    "high-effort",
+    "procedural-geometry",
+    "goal-loop",
+    "cost-control"
+  ],
+  "prompt": {
+    "id": "mechwhale-v1",
+    "version": 1,
+    "label": "Babylon.js 博物馆收藏级原创奇幻机械鲸鱼（与 Run #005 同一规范原文）",
+    "language": "zh-CN",
+    "file": "experiments/prompts/mechwhale-v1.md",
+    "characters": 1512,
+    "lines": 75,
+    "bytes": 4070,
+    "sha256": "b497029dd2b95b58edef0757d9812cefb7b5b1a0b0f09c069f53092aa4eb8be5",
+    "deliveredAt": "2026-12-28T14:59:11.814+08:00",
+    "extractedFrom": "原始会话 session-a42a823a-209a-4439-a351-95570e18b025 用户原始输入 goal.objective",
+    "originalRawSha256": "000de1b4e13429ea38132995d3db3f0da5e619a48896ed3e070d8ac3037e565e",
+    "lineEndingNormalization": "仅将原始 CRLF 统一为 LF；未改任何文字、标点或空白内容"
+  },
+  "model": {
+    "role": "生成本地前端 3D 场景/产品展示项目主体的本地大语言模型",
+    "provider": "basalt",
+    "modelId": "qwen4",
+    "displayName": "Qwen4 35B A3B · Basalt NVFP4",
+    "nameAsGivenByOperator": "本地千问4 35B",
+    "family": "Qwen4",
+    "quantization": "NVFP4",
+    "runtime": "Basalt v0.11.0 · windows-x64",
+    "runtimeExecutable": "C:/models/basalt/v0.11.0/basalt-v0.11.0-windows-x64/bin/basalt.exe",
+    "weightsFile": "C:/models/basalt/models/Qwen4-35B-A3B-NVFP4.basalt",
+    "weightsBytes": 34384266513,
+    "weightsGiB": 32.02,
+    "endpoint": "http://127.0.0.1:8088/v1",
+    "api": "openai-completions"
+  },
+  "deployment": {
+    "scope": "local-machine",
+    "endpoint": "http://127.0.0.1:8088/v1",
+    "runtime": {
+      "name": "Basalt",
+      "version": "v0.11.0",
+      "platform": "windows-x64",
+      "executable": "C:/models/basalt/v0.11.0/basalt-v0.11.0-windows-x64/bin/basalt.exe"
+    },
+    "weights": {
+      "path": "C:/models/basalt/models/Qwen4-35B-A3B-NVFP4.basalt",
+      "bytes": 34384266513,
+      "gib": 32.02,
+      "precision": "NVFP4",
+      "container": "basalt"
+    },
+    "configFile": "C:/models/basalt/basalt_config.json",
+    "host": {
+      "os": "Windows 11 专业工作站版 Build 26200",
+      "logicalProcessors": 16,
+      "gpu": "NVIDIA GeForce RTX 5070 Ti",
+      "driver": "32.0.16.1664"
+    },
+    "stateDuringGeneration": "online-and-producing：原始会话每次成功响应均来自本地 basalt/qwen4",
+    "stateAtAudit": {
+      "checkedAt": "2026-12-28T18:54:00+08:00",
+      "health": "unreachable",
+      "loaded": false,
+      "note": "审计时 Basalt 进程未运行；权重、运行时配置、原始用量记录和历史截图仍在。"
+    },
+    "notes": "原始会话全部成功响应 provider=basalt/model=qwen4。"
+  },
+  "inference": {
+    "api": "openai-completions",
+    "reasoningEffort": "high",
+    "reasoningEffortMapped": "high",
+    "harnessPreset": "standard",
+    "maxTokens": 32768,
+    "declaredContextWindow": 131072,
+    "serverMaxContext": 131072,
+    "sampling": {
+      "status": "not-recorded",
+      "temperature": null,
+      "topP": null,
+      "topK": null,
+      "note": "原始会话只记录 reasoningEffort/maxTokens；temperature/top_p/top_k 未在事件中捕获，保持 null 不猜测。"
+    },
+    "evidence": {
+      "requestHeaderCounts": {
+        "{\"maxTokens\": 32768, \"model\": \"qwen4\", \"provider\": \"basalt\", \"reasoningEffort\": \"high\"}": 180
+      },
+      "requestContext": {
+        "provider": "basalt",
+        "model": "qwen4",
+        "contextWindow": 131072
+      }
+    }
+  },
+  "timeline": [
+    {
+      "turn": 1,
+      "purpose": "从零实现 Leviathan Machina：14 个 JS 模块分块生成、资源引用与本地服务",
+      "start": "14:59:11.814",
+      "end": "15:31:27.712",
+      "wallSeconds": 1935.898,
+      "modelMessages": 104,
+      "toolCalls": 140,
+      "usage": {
+        "uncachedInputTokens": 4710693,
+        "outputTokens": 126519,
+        "cacheReadTokens": 978141
+      },
+      "outcome": "completed"
+    },
+    {
+      "turn": 2,
+      "purpose": "修复运行时错误、引用检查、齿轮啮合相位（12:10 反向速比）等",
+      "start": "15:31:27.719",
+      "end": "16:13:22.754",
+      "wallSeconds": 2515.035,
+      "modelMessages": 86,
+      "toolCalls": 145,
+      "usage": {
+        "uncachedInputTokens": 4814070,
+        "outputTokens": 250201,
+        "cacheReadTokens": 237927
+      },
+      "outcome": "completed"
+    },
+    {
+      "turn": 3,
+      "purpose": "修 smoke 测试的 Canvas 2D 桩并运行 241 帧冒烟测试",
+      "start": "16:13:22.762",
+      "end": "16:21:12.581",
+      "wallSeconds": 469.819,
+      "modelMessages": 31,
+      "toolCalls": 34,
+      "usage": {
+        "uncachedInputTokens": 1223083,
+        "outputTokens": 37619,
+        "cacheReadTokens": 351033
+      },
+      "outcome": "completed"
+    },
+    {
+      "turn": 4,
+      "purpose": "最终模块/渲染复核，目标关闭并交付",
+      "start": "16:21:12.587",
+      "end": "16:22:29.021",
+      "wallSeconds": 76.434,
+      "modelMessages": 6,
+      "toolCalls": 8,
+      "usage": {
+        "uncachedInputTokens": 303454,
+        "outputTokens": 3329,
+        "cacheReadTokens": 0
+      },
+      "outcome": "completed"
+    }
+  ],
+  "totals": {
+    "wallSeconds": 4997.207,
+    "outputTokens": 417668,
+    "uncachedInputTokens": 11051300,
+    "cacheReadTokens": 1567101,
+    "modelMessages": 227,
+    "toolCalls": 327,
+    "llmMs": 2473628,
+    "toolMs": 133503,
+    "ttftMs": 1020202,
+    "ttftSteps": 227,
+    "decodeMs": 1453426,
+    "decodeTokens": 417668,
+    "averageDecodeTokensPerSecond": 287.37,
+    "averageTokensPerSecondOverLlmMs": 168.85,
+    "otherWallMs": 2390076,
+    "goalRounds": 4,
+    "contextCompactions": {
+      "startEvents": 398,
+      "endEvents": 398,
+      "summaryEvents": 288
+    },
+    "tokenAccountingNote": "outputTokens 为 DSH/API 用量口径，含 reasoning 与工具调用参数，不等于最终源码体积。"
+  },
+  "evaluation": {
+    "comparisonGroup": "mechwhale-v1",
+    "outcome": "completed",
+    "summary": "与 Run #005 全部 75 行提示词除换行符外逐字相同，同为 basalt/qwen4、standard 预设、maxTokens32768，仅 reasoningEffort 从 max 降为 high。4 个自动 goal 轮次全部 completed，墙钟约 1h23m17s，输出417,668 tokens；交付 E:\\test1\\whale（Leviathan Machina）：原生脚本 + vendor Babylon.js 9.40.0，零外部模型资产，最终 smoke 241帧、483 meshes、104,872 vertices、零 problem。输出 tokens 比 max 档首次尝试少约91.9%，墙钟少约89.6%。",
+    "coverImage": "screenshots/20261228-006-leviathan-side.png",
+    "objective": {
+      "viteBuildPassed": null,
+      "noBuildStep": true,
+      "singleFileDelivered": null,
+      "offlineOpenVerified": true,
+      "localHttpServeVerified": true,
+      "webglRendered": true,
+      "finalArtifactHasPostGenerationChanges": false,
+      "browserConsoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "finalArtifactRuntime": {
+        "measuredBy": "发布阶段 DeepSeek 会话，对 docs/demos 公开副本（或托管适配副本）的独立硬件复测；不是 Qwen4 生成速度",
+        "checkedAt": "2026-12-28T11:00:22.172Z",
+        "browser": "HeadlessChrome/159.0.0.0 + puppeteer-core",
+        "adapter": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "viewport": "1600x1000",
+        "dpr": 1,
+        "hardwareFps": 100.64,
+        "hardwareFrameMs": 9.94,
+        "p50Ms": 8.8,
+        "p95Ms": 13.1,
+        "maxMs": 17.6,
+        "frames": 304,
+        "sampleMs": 3009.1,
+        "samples": 1,
+        "refreshCadenceNote": "单次约3秒 rAF 采样，HeadlessChrome 159 + RTX 5070 Ti 硬件 ANGLE D3D11；只用于确认产物实际可渲染与大致流畅度，不是严格渲染 benchmark。",
+        "consoleErrors": [],
+        "pageErrors": [],
+        "failedRequests": [],
+        "softwareFallback": null,
+        "softwareFallbackNote": "本次未测 WARP/移动端，保持未测。"
+      }
+    },
+    "rubric": {
+      "status": "not-yet-scored",
+      "scale": "0-5",
+      "instructionCoverage": null,
+      "visualQuality": null,
+      "interaction": null,
+      "codeQuality": null,
+      "robustness": null,
+      "humanNotes": null,
+      "note": "本记录只登记客观运行/生成事实；人工美术与完成度评分留待统一评审，未评分保持 null。"
+    },
+    "limitations": [
+      "与 Run #005 是同一规范提示词，但并非单变量严格实验：一个是 max、另一个 high，提示词原始换行符不同；项目命名/实现路线也不同，结论只作观测。",
+      "画面为暗背景深海风格，默认/侧视亮度偏低；发布阶段硬件实测可渲染约100.64 fps，但视觉是否达到收藏级仍应由统一人工 rubric 判断。",
+      "发布预览的 side/ready/default 截图来自生成后 QA 记录（1152×648）；公开副本另经发布阶段硬件加载验证。",
+      "模型自述称13模块，实际 js/ 下14个文件；记录按文件系统实计。"
+    ]
+  },
+  "artifacts": [
+    {
+      "type": "generated-app",
+      "path": "E:\\test1\\whale",
+      "publicPath": "docs/demos/20261228-006-basalt-qwen4-leviathan-high/",
+      "url": "https://zhaijinzhou.github.io/local-model-frontend-arena/demos/20261228-006-basalt-qwen4-leviathan-high/",
+      "producer": "qwen4（原始最终项目逐字节原样复制，未改源码）",
+      "files": 21,
+      "bytes": 9542202,
+      "treeManifestSha256": "80638657c98a5eec4393384d92d6e9669b94f68f66abad3494ac2e135e4c8fdc"
+    },
+    {
+      "type": "source-tree",
+      "path": "E:\\test1\\whale",
+      "publicPath": "docs/demos/20261228-006-basalt-qwen4-leviathan-high/",
+      "producer": "qwen4（原始最终项目逐字节复制）",
+      "notes": "index.html + js/14模块 + lib/babylon.js 9.40.0 + env + _serve/_xref/test，共21文件/9,542,202 bytes"
+    },
+    {
+      "type": "prompt",
+      "publicPath": "experiments/prompts/mechwhale-v1.md",
+      "producer": "用户原始输入（仅换行符合 LF）",
+      "bytes": 4070,
+      "sha256": "b497029dd2b95b58edef0757d9812cefb7b5b1a0b0f09c069f53092aa4eb8be5"
+    },
+    {
+      "type": "screenshot",
+      "publicPath": "docs/screenshots/20261228-006-leviathan-side.png",
+      "bytes": 122245,
+      "sha256": "4b4471ed4125f69fdd7456179a16f33c5539c50dbc8e93897ef8b3f8c00cd5eb",
+      "producer": "生成阶段原生产物自带验证截图（原始项目最终代码；原尺寸见文件）"
+    },
+    {
+      "type": "screenshot",
+      "publicPath": "docs/screenshots/20261228-006-leviathan-ready.png",
+      "bytes": 130583,
+      "sha256": "7998bfe028c944917952fe2a469987ff542dc795fd18bd402c224721b07e40ac",
+      "producer": "生成阶段原生产物自带验证截图（原始项目最终代码；原尺寸见文件）"
+    },
+    {
+      "type": "screenshot",
+      "publicPath": "docs/screenshots/20261228-006-leviathan-default.png",
+      "bytes": 129861,
+      "sha256": "4f8e130aba95beabc1b16679b5318ae784f95d52faabc2f3987e80537fc4d749",
+      "producer": "生成阶段原生产物自带验证截图（原始项目最终代码；原尺寸见文件）"
+    },
+    {
+      "type": "transcript",
+      "path": "%USERPROFILE%/.dsh/sessions/--E-test1--/session-a42a823a-209a-4439-a351-95570e18b025/session.v4.jsonl.zstd",
+      "visibility": "local-only",
+      "bytes": 11840546,
+      "producer": "DSH 原始会话日志",
+      "notes": "含内部推理/系统提示，不整份公开；只公开用户原始提示词与聚合统计。"
+    }
+  ],
+  "provenance": {
+    "generatedBy": "basalt/qwen4 · 本地千问4 35B · Qwen4 35B A3B · Basalt NVFP4",
+    "postGenerationBy": "DeepSeek 发布会话：原样复制、归档、独立复测/截图、写模型卡；生成源码零改动。",
+    "boundary": "模型原始产出与发布阶段测量的边界见 evaluation.objective.finalArtifactHasPostGenerationChanges；runtime fps 是发布阶段下游渲染复测，不计入 Qwen4 生成成绩。"
+  },
+  "audit": {
+    "sourceOfTruth": {
+      "tool": "DeepSeek Harness (DSH)",
+      "sessionId": "session-a42a823a-209a-4439-a351-95570e18b025",
+      "workspace": "E:\\test1",
+      "rawTranscript": "%USERPROFILE%/.dsh/sessions/--E-test1--/session-a42a823a-209a-4439-a351-95570e18b025/session.v4.jsonl.zstd",
+      "rawTranscriptBytes": 11840546,
+      "rawDecodedLines": 3385,
+      "note": "流式审计 zstd 原始事件；token 按 assistant/message.usage 求和，与 DSH sessionStats/tokenUsage 对账。只公开原提示词与聚合统计。"
+    },
+    "runtimeAudit": {
+      "atGeneration": "本地 basalt/qwen4，127.0.0.1:8088；所有请求头均为同一 config",
+      "atAudit": "2026-12-28 18:54 前后 /health 不可达；历史记录与权重/运行时文件仍在。"
+    }
+  },
+  "links": {
+    "demo": "https://zhaijinzhou.github.io/local-model-frontend-arena/demos/20261228-006-basalt-qwen4-leviathan-high/",
+    "record": "https://github.com/zhaijinzhou/local-model-frontend-arena/blob/main/experiments/runs/20261228-006-basalt-qwen4-leviathan-high/record.json",
+    "dashboard": "https://zhaijinzhou.github.io/local-model-frontend-arena/benchmark.html"
+  },
+  "notes": "high / preset standard；输出 417668 tokens，平均解码 287.37 tok/s。"
+}

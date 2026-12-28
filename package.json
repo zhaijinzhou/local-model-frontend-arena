@@ -6,10 +6,10 @@
   "description": "铁匠街：由本地千问4 35B（Qwen4 35B A3B · Basalt NVFP4）生成的 Three.js 程序化中世纪街景",
   "license": "MIT",
   "author": "zhaijinzhou",
-  "homepage": "https://zhaijinzhou.github.io/blacksmith-street/",
+  "homepage": "https://zhaijinzhou.github.io/local-model-frontend-arena/",
   "repository": {
     "type": "git",
-    "url": "https://github.com/zhaijinzhou/blacksmith-street.git"
+    "url": "https://github.com/zhaijinzhou/local-model-frontend-arena.git"
   },
   "keywords": [
     "threejs",

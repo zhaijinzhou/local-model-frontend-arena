@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>暗色摄影棚 · 台灯配置器</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="stage"></canvas>
+
+<div id="hud">
+  <h1>STUDIO LAMP</h1>
+  <p>暗色摄影棚 · 极简台灯配置器</p>
+</div>
+
+<div id="panel">
+  <div class="row">
+    <span class="tag">部件</span>
+    <span id="partChips" class="chips"></span>
+  </div>
+  <div class="row">
+    <span class="tag">质感</span>
+    <span id="famChips" class="chips dim"></span>
+  </div>
+  <div id="statusLine">未选中部件 — 点击产品开始</div>
+  <div id="hintLine">点击部件选中 · 再点同一部件循环质感 · 质感芯片直接应用</div>
+</div>
+
+<script src="vendor/babylon.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

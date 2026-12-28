@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="scripts/experiments.mjs · npm run bench:sync">
-<title>本地模型能力测试台 · 铁匠街评测台账</title>
+<title>本地模型前端极限评测场 · Local Model Frontend Arena</title>
 <style>
 :root{--bg:#0d0b09;--panel:#17130f;--panel2:#1e1812;--line:#3a2e21;--gold:#f2b45a;--gold2:#ffd591;--text:#efe6d3;--dim:#a6977f;--green:#7ed99a;--amber:#ffb45e;--red:#ff7b72;--blue:#7cc4ff;--mono:ui-monospace,"Cascadia Code",Consolas,"Courier New",monospace}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(1200px 520px at 10% -10%,#3a2110 0%,transparent 60%),radial-gradient(900px 480px at 100% 0,#172033 0%,transparent 55%),var(--bg);color:var(--text);font-family:"Segoe UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif;line-height:1.65;font-size:15px}
@@ -26,21 +26,238 @@ footer{border-top:1px solid var(--line);padding:22px 0 34px;color:var(--dim);fon
 </head>
 <body>
 <header class="hero"><div class="wrap">
-<nav class="top"><div class="links"><a href="./">← 铁匠街在线体验</a><a href="https://github.com/zhaijinzhou/blacksmith-street/blob/main/README.md">模型卡 README</a><a href="https://github.com/zhaijinzhou/blacksmith-street/blob/main/experiments/COMPARISON.md">Markdown 对比台账</a></div><a href="https://github.com/zhaijinzhou/blacksmith-street/blob/main/experiments/README.md">实验规范 & 新增指南 ↗</a></nav>
-<div class="kicker">LOCAL MODEL EVALUATION LEDGER · 铁匠街实验序列</div>
-<h1>本地模型能力测试台</h1>
-<p class="lead">同一套规范，累计每一轮本地推理。固定提示词版本，记录模型、量化、部署、推理调参、耗时、tokens 与产物实测——换模型、换参数、换提示词都只追加新 Run，不覆盖基线。</p>
+<nav class="top"><div class="links"><a href="./">← Run #001 铁匠街在线体验</a><a href="https://github.com/zhaijinzhou/local-model-frontend-arena/blob/main/README.md">评测总览 README</a><a href="https://github.com/zhaijinzhou/local-model-frontend-arena/blob/main/experiments/COMPARISON.md">Markdown 对比台账</a></div><a href="https://github.com/zhaijinzhou/local-model-frontend-arena/blob/main/experiments/README.md">实验规范 &amp; 新增指南 ↗</a></nav>
+<div class="kicker">LOCAL MODEL FRONTEND ARENA · 真实生成 · 极限压力测试</div>
+<h1>本地模型前端极限评测场</h1>
+<p class="lead">对本地模型的前端 / 实时 3D 生成能力做极限测试：同一台 RTX 5070 Ti 上的本地千问4 35B，换提示词、换框架、换推理档位与预设，逐轮保存原文提示词、耗时、tokens、调试过程与可玩预览；并为公开平台同题对照保留统一席位。</p>
 <div class="stats">
-<div class="stat"><span class="v">2</span><span class="k">已登记 Run</span></div>
+<div class="stat"><span class="v">9</span><span class="k">已登记 Run</span></div>
 <div class="stat"><span class="v">1</span><span class="k">被测模型</span></div>
-<div class="stat"><span class="v">2</span><span class="k">提示词版本</span></div>
-<div class="stat"><span class="v">1,764,599</span><span class="k">输出 tokens 合计 <small>含推理/工具参数</small></span></div>
-<div class="stat"><span class="v">4 小时 27 分 0.51 秒</span><span class="k">墙钟耗时合计</span></div>
+<div class="stat"><span class="v">8</span><span class="k">提示词版本</span></div>
+<div class="stat"><span class="v">7,649,239</span><span class="k">输出 tokens 合计 <small>含推理/工具参数</small></span></div>
+<div class="stat"><span class="v">20 小时 16 分 48.73 秒</span><span class="k">墙钟耗时合计</span></div>
 </div>
 </div></header>
 <main class="wrap">
 <section>
 <div class="sec-head"><h2>注册的 Run</h2><span class="dim small">数据源：experiments/index.json · 由 record.json 自动生成</span></div>
+<article class="run-card">
+  <img class="cover" src="screenshots/20261228-009-studio-lamp-metal.png" alt="STUDIO LAMP · 暗色摄影棚台灯 PBR 材质配置器 实机截图" loading="lazy">
+  <div class="run-body">
+    <div class="run-top"><span class="pill ">RUN #9</span><span class="mono dim">20261228-009-basalt-qwen4-studio-lamp</span><span class="pill green">completed</span></div>
+    <h3>STUDIO LAMP · 暗色摄影棚台灯 PBR 材质配置器</h3>
+    <div class="model-line"><strong>Qwen4 35B A3B · Basalt NVFP4</strong><span class="mono dim">basalt/qwen4</span></div>
+    <p class="desc">887字符高约束交互题：Babylon.js 暗色摄影棚、clearColor暖极深、ArcRotateCamera fov0.6长焦静物、台灯多部件PBR；每部件预实例化哑光陶瓷/拉丝金属/高光漆面/半透明树脂四种材质；仅一盏暖白方向主光1.2+冷蓝点轮廓光0.6+低强度半球0.15；地面metallic0.8/roughness0.25弱反射；点击scene.pick命中后只用低强度暖emissive+GlowLayer高亮，材质切换直接替换预创建实例。1轮/35回复/60工具调用/62,826输出tokens，模型还写Playwright交互探针验证选灯罩→拉丝金属→循环等状态。QA四视图ok true issues[]。</p>
+    <div class="metrics">
+      <div><span>墙钟跨度</span><b>4 分 40.59 秒</b></div>
+      <div><span>输出 tokens</span><b>62,826</b></div>
+      <div><span>平均解码</span><b>309.2 <small>tok/s</small></b></div>
+      <div><span>模型回复 / 工具</span><b>35 <small>/</small> 60</b></div>
+    </div>
+    <div class="chips">
+      <span>reasoning <b>high → high</b></span>
+      <span>harness preset <b>basalt-adaptive</b></span>
+      <span>maxTokens <b>32768</b></span>
+      <span>KV <b>—</b></span>
+      <span>服务端上下文 <b>131072</b></span>
+      <span>采样参数 <b>未记录</b></span>
+    </div>
+    <div class="artifact-strip"><span>产物实测（原始生成物独立复测）</span> <b>199.19 fps</b> · 硬件 GPU</div>
+    <div class="links">
+      <a class="btn primary" href="demos/20261228-009-basalt-qwen4-studio-lamp/">▶ 打开生成物</a>
+      <a class="btn" href="https://github.com/zhaijinzhou/local-model-frontend-arena/blob/main/experiments/runs/20261228-009-basalt-qwen4-studio-lamp/README.md">Run 报告</a>
+      <a class="btn" href="https://github.com/zhaijinzhou/local-model-frontend-arena/blob/main/experiments/runs/20261228-009-basalt-qwen4-studio-lamp/record.json">record.json</a>
+      <a class="btn" href="https://github.com/zhaijinzhou/local-model-frontend-arena/blob/main/experiments/prompts/studio-lamp-v1.md">原始提示词</a>
+      <a class="btn" href="https://github.com/zhaijinzhou/local-model-frontend-arena/blob/main/experiments/COMPARISON.md">Markdown 对比表</a>
+    </div>
+  </div>
+</article>
+<article class="run-card">
+  <img class="cover" src="screenshots/20261228-008-pump-twin-default.png" alt="TURBINE–PUMP UNIT 07 · 赛博朋克工业数字孪生热感监控 实机截图" loading="lazy">
+  <div class="run-body">
+    <div class="run-top"><span class="pill ">RUN #8</span><span class="mono dim">20261228-008-basalt-qwen4-pump-twin</span><span class="pill green">completed</span></div>
+    <h3>TURBINE–PUMP UNIT 07 · 赛博朋克工业数字孪生热感监控</h3>
+    <div class="model-line"><strong>Qwen4 35B A3B · Basalt NVFP4</strong><span class="mono dim">basalt/qwen4</span></div>
+    <p class="desc">756字符高约束提示：Babylon.js 赛博朋克极暗蓝黑背景、ArcRotateCamera低角度、基本几何拼装泵机/涡轮；每部件PBRMaterial、以emissiveColor驱动冷青→品红→橙红热感，异常件叠wireframe ShaderMaterial做正弦脉冲；30Hz onBeforeRenderObservable更新但材质预热不重建；GlowLayer blurKernelSize64/intensity0.8、DefaultRenderingPipeline bloomThreshold约0.1+轻微色散。模型首轮在18:04被宿主RAM guard中止，17分钟后goal resume，最终2 turn/64回复/87工具调用/110,229输出tokens，交付完全离线index+assets；QA四视图ok/issues[]，硬件复测可见强烈热感霓虹与数据面板。</p>
+    <div class="metrics">
+      <div><span>墙钟跨度</span><b>27 分 37.69 秒</b></div>
+      <div><span>输出 tokens</span><b>110,229</b></div>
+      <div><span>平均解码</span><b>328.4 <small>tok/s</small></b></div>
+      <div><span>模型回复 / 工具</span><b>63 <small>/</small> 87</b></div>
+    </div>
+    <div class="chips">
+      <span>reasoning <b>high → high</b></span>
+      <span>harness preset <b>basalt-adaptive</b></span>
+      <span>maxTokens <b>32768</b></span>
+      <span>KV <b>—</b></span>
+      <span>服务端上下文 <b>131072</b></span>
+      <span>采样参数 <b>未记录</b></span>
+    </div>
+    <div class="artifact-strip"><span>产物实测（原始生成物独立复测）</span> <b>129.02 fps</b> · 硬件 GPU</div>
+    <div class="links">
+      <a class="btn primary" href="demos/20261228-008-basalt-qwen4-pump-twin/">▶ 打开生成物</a>
+      <a class="btn" href="https://github.com/zhaijinzhou/local-model-frontend-arena/blob/main/experiments/runs/20261228-008-basalt-qwen4-pump-twin/README.md">Run 报告</a>
+      <a class="btn" href="https://github.com/zhaijinzhou/local-model-frontend-arena/blob/main/experiments/runs/20261228-008-basalt-qwen4-pump-twin/record.json">record.json</a>
+      <a class="btn" href="https://github.com/zhaijinzhou/local-model-frontend-arena/blob/main/experiments/prompts/pump-twin-v1.md">原始提示词</a>
+      <a class="btn" href="https://github.com/zhaijinzhou/local-model-frontend-arena/blob/main/experiments/COMPARISON.md">Markdown 对比表</a>
+    </div>
+  </div>
+</article>
+<article class="run-card">
+  <img class="cover" src="screenshots/20261228-007-energy-core-default.png" alt="MECHANICAL ENERGY CORE · 金属机械能量核心 实机截图" loading="lazy">
+  <div class="run-body">
+    <div class="run-top"><span class="pill ">RUN #7</span><span class="mono dim">20261228-007-basalt-qwen4-energy-core</span><span class="pill green">completed</span></div>
+    <h3>MECHANICAL ENERGY CORE · 金属机械能量核心</h3>
+    <div class="model-line"><strong>Qwen4 35B A3B · Basalt NVFP4</strong><span class="mono dim">basalt/qwen4</span></div>
+    <p class="desc">49 字符一句话提示，1 轮、74.131 秒墙钟、11,926 输出 tokens，交付离线可跑单 HTML：中心青色脉动能量球+GlowLayer、6根约束笼、金铜双陀螺仪环、赤道装甲环/铆钉/齿轮、四种PBR金属与本地环境贴图。运行期仅加载本地 assets/babylon.js、environmentSpecular.env，无外部请求。自带 QA 报告 ok:true、issues:[]、四视角零无效网格。</p>
+    <div class="metrics">
+      <div><span>墙钟跨度</span><b>74.13 s</b></div>
+      <div><span>输出 tokens</span><b>11,926</b></div>
+      <div><span>平均解码</span><b>323.8 <small>tok/s</small></b></div>
+      <div><span>模型回复 / 工具</span><b>18 <small>/</small> 24</b></div>
+    </div>
+    <div class="chips">
+      <span>reasoning <b>high → high</b></span>
+      <span>harness preset <b>basalt-adaptive</b></span>
+      <span>maxTokens <b>32768</b></span>
+      <span>KV <b>—</b></span>
+      <span>服务端上下文 <b>131072</b></span>
+      <span>采样参数 <b>未记录</b></span>
+    </div>
+    <div class="artifact-strip"><span>产物实测（原始生成物独立复测）</span> <b>234.36 fps</b> · 硬件 GPU</div>
+    <div class="links">
+      <a class="btn primary" href="demos/20261228-007-basalt-qwen4-energy-core/">▶ 打开生成物</a>
+      <a class="btn" href="https://github.com/zhaijinzhou/local-model-frontend-arena/blob/main/experiments/runs/20261228-007-basalt-qwen4-energy-core/README.md">Run 报告</a>
+      <a class="btn" href="https://github.com/zhaijinzhou/local-model-frontend-arena/blob/main/experiments/runs/20261228-007-basalt-qwen4-energy-core/record.json">record.json</a>
+      <a class="btn" href="https://github.com/zhaijinzhou/local-model-frontend-arena/blob/main/experiments/prompts/energy-core-v1.md">原始提示词</a>
+      <a class="btn" href="https://github.com/zhaijinzhou/local-model-frontend-arena/blob/main/experiments/COMPARISON.md">Markdown 对比表</a>
+    </div>
+  </div>
+</article>
+<article class="run-card">
+  <img class="cover" src="screenshots/20261228-006-leviathan-side.png" alt="Leviathan Machina · 蒸汽朋克机械鲸 — 同提示词 / high 档复测 实机截图" loading="lazy">
+  <div class="run-body">
+    <div class="run-top"><span class="pill ">RUN #6</span><span class="mono dim">20261228-006-basalt-qwen4-leviathan-high</span><span class="pill green">completed</span></div>
+    <h3>Leviathan Machina · 蒸汽朋克机械鲸 — 同提示词 / high 档复测</h3>
+    <div class="model-line"><strong>Qwen4 35B A3B · Basalt NVFP4</strong><span class="mono dim">basalt/qwen4</span></div>
+    <p class="desc">与 Run #005 全部 75 行提示词除换行符外逐字相同，同为 basalt/qwen4、standard 预设、maxTokens32768，仅 reasoningEffort 从 max 降为 high。4 个自动 goal 轮次全部 completed，墙钟约 1h23m17s，输出417,668 tokens；交付 E:\test1\whale（Leviathan Machina）：原生脚本 + vendor Babylon.js 9.40.0，零外部模型资产，最终 smoke 241帧、483 meshes、104,872 vertices、零 problem。输出 tokens 比 max 档首次尝试少约91.9%，墙钟少约89.6%。</p>
+    <div class="metrics">
+      <div><span>墙钟跨度</span><b>1 小时 23 分 17.21 秒</b></div>
+      <div><span>输出 tokens</span><b>417,668</b></div>
+      <div><span>平均解码</span><b>287.4 <small>tok/s</small></b></div>
+      <div><span>模型回复 / 工具</span><b>227 <small>/</small> 327</b></div>
+    </div>
+    <div class="chips">
+      <span>reasoning <b>high → high</b></span>
+      <span>harness preset <b>standard</b></span>
+      <span>maxTokens <b>32768</b></span>
+      <span>KV <b>—</b></span>
+      <span>服务端上下文 <b>131072</b></span>
+      <span>采样参数 <b>未记录</b></span>
+    </div>
+    <div class="artifact-strip"><span>产物实测（原始生成物独立复测）</span> <b>100.64 fps</b> · 硬件 GPU</div>
+    <div class="links">
+      <a class="btn primary" href="demos/20261228-006-basalt-qwen4-leviathan-high/">▶ 打开生成物</a>
+      <a class="btn" href="https://github.com/zhaijinzhou/local-model-frontend-arena/blob/main/experiments/runs/20261228-006-basalt-qwen4-leviathan-high/README.md">Run 报告</a>
+      <a class="btn" href="https://github.com/zhaijinzhou/local-model-frontend-arena/blob/main/experiments/runs/20261228-006-basalt-qwen4-leviathan-high/record.json">record.json</a>
+      <a class="btn" href="https://github.com/zhaijinzhou/local-model-frontend-arena/blob/main/experiments/prompts/mechwhale-v1.md">原始提示词</a>
+      <a class="btn" href="https://github.com/zhaijinzhou/local-model-frontend-arena/blob/main/experiments/COMPARISON.md">Markdown 对比表</a>
+    </div>
+  </div>
+</article>
+<article class="run-card">
+  <img class="cover" src="screenshots/20261227-005-mechwhale-bow.png" alt="机械鲸 · MACHAENA CETUS — Babylon.js 蒸汽深渊程序化雕塑（max 档） 实机截图" loading="lazy">
+  <div class="run-body">
+    <div class="run-top"><span class="pill ">RUN #5</span><span class="mono dim">20261227-005-basalt-qwen4-mechwhale</span><span class="pill green">completed</span></div>
+    <h3>机械鲸 · MACHAENA CETUS — Babylon.js 蒸汽深渊程序化雕塑（max 档）</h3>
+    <div class="model-line"><strong>Qwen4 35B A3B · Basalt NVFP4</strong><span class="mono dim">basalt/qwen4</span></div>
+    <p class="desc">同一道机械鲸题在 qwen4/max + standard 预设下的第一次极端长程尝试：9 个 goal 轮次、1,617 条模型回复、2,588 次工具调用、累计 5,175,520 输出 tokens，墙钟 13h32m56s（其中 turn5 输出到 32768 max-tokens 上限，之后隔约 2h54m 恢复）。最终在 E:\test\mechanical-whale 交付可离线运行的 Babylon.js 9.40.0 程序化机械鲸：船体/装甲/机械鳍/发光核心/齿轮传动/海水粒子等，带 8 项机关滑杆。过程中有大量几何法线、绕序、拾取、穿模、临时探针和视觉自检；最终完成但成本极高。</p>
+    <div class="metrics">
+      <div><span>墙钟跨度</span><b>13 小时 32 分 56.35 秒</b></div>
+      <div><span>输出 tokens</span><b>5,175,520</b></div>
+      <div><span>平均解码</span><b>306.6 <small>tok/s</small></b></div>
+      <div><span>模型回复 / 工具</span><b>1617 <small>/</small> 2588</b></div>
+    </div>
+    <div class="chips">
+      <span>reasoning <b>max → xhigh</b></span>
+      <span>harness preset <b>standard</b></span>
+      <span>maxTokens <b>32768</b></span>
+      <span>KV <b>—</b></span>
+      <span>服务端上下文 <b>131072</b></span>
+      <span>采样参数 <b>未记录</b></span>
+    </div>
+    <div class="artifact-strip"><span>产物实测（原始生成物独立复测）</span> <b>126.24 fps</b> · 硬件 GPU</div>
+    <div class="links">
+      <a class="btn primary" href="demos/20261227-005-basalt-qwen4-mechwhale/">▶ 打开生成物</a>
+      <a class="btn" href="https://github.com/zhaijinzhou/local-model-frontend-arena/blob/main/experiments/runs/20261227-005-basalt-qwen4-mechwhale/README.md">Run 报告</a>
+      <a class="btn" href="https://github.com/zhaijinzhou/local-model-frontend-arena/blob/main/experiments/runs/20261227-005-basalt-qwen4-mechwhale/record.json">record.json</a>
+      <a class="btn" href="https://github.com/zhaijinzhou/local-model-frontend-arena/blob/main/experiments/prompts/mechwhale-v1.md">原始提示词</a>
+      <a class="btn" href="https://github.com/zhaijinzhou/local-model-frontend-arena/blob/main/experiments/COMPARISON.md">Markdown 对比表</a>
+    </div>
+  </div>
+</article>
+<article class="run-card">
+  <img class="cover" src="screenshots/20261227-004-r3f-product-showcase.png" alt="Aurora Boom · React Three Fiber 产品展示页 实机截图" loading="lazy">
+  <div class="run-body">
+    <div class="run-top"><span class="pill ">RUN #4</span><span class="mono dim">20261227-004-basalt-qwen4-r3f-product</span><span class="pill green">completed</span></div>
+    <h3>Aurora Boom · React Three Fiber 产品展示页</h3>
+    <div class="model-line"><strong>Qwen4 35B A3B · Basalt NVFP4</strong><span class="mono dim">basalt/qwen4</span></div>
+    <p class="desc">用 React Three Fiber 8 + drei 9 + three r169 + Vite5 搭建 Aurora Boom 便携音箱产品页：GLB BoomBox 本地加载、Environment studio、OrbitControls、ContactShadows、Float、Html 参数卡、五色配色控制与自动旋转。首轮因依赖下载过久被用户中止；用户要求换国内源后，模型改好 .npmrc/vite.config 并完成 625 模块生产构建。发布阶段对适配后的构建副本实测画面正常、零 console/page error。</p>
+    <div class="metrics">
+      <div><span>墙钟跨度</span><b>18 分 19.65 秒</b></div>
+      <div><span>输出 tokens</span><b>92,978</b></div>
+      <div><span>平均解码</span><b>261.2 <small>tok/s</small></b></div>
+      <div><span>模型回复 / 工具</span><b>29 <small>/</small> 53</b></div>
+    </div>
+    <div class="chips">
+      <span>reasoning <b>max → xhigh</b></span>
+      <span>harness preset <b>standard</b></span>
+      <span>maxTokens <b>32768</b></span>
+      <span>KV <b>—</b></span>
+      <span>服务端上下文 <b>131072</b></span>
+      <span>采样参数 <b>未记录</b></span>
+    </div>
+    <div class="artifact-strip"><span>产物实测（发布阶段处理后）</span> <b>228.21 fps</b> · 硬件 GPU</div>
+    <div class="links">
+      <a class="btn primary" href="demos/20261227-004-basalt-qwen4-r3f-product/index.html">▶ 打开生成物</a>
+      <a class="btn" href="https://github.com/zhaijinzhou/local-model-frontend-arena/blob/main/experiments/runs/20261227-004-basalt-qwen4-r3f-product/README.md">Run 报告</a>
+      <a class="btn" href="https://github.com/zhaijinzhou/local-model-frontend-arena/blob/main/experiments/runs/20261227-004-basalt-qwen4-r3f-product/record.json">record.json</a>
+      <a class="btn" href="https://github.com/zhaijinzhou/local-model-frontend-arena/blob/main/experiments/prompts/r3f-product-v1.md">原始提示词</a>
+      <a class="btn" href="https://github.com/zhaijinzhou/local-model-frontend-arena/blob/main/experiments/COMPARISON.md">Markdown 对比表</a>
+    </div>
+  </div>
+</article>
+<article class="run-card">
+  <img class="cover" src="screenshots/20261227-003-speaker-showcase.png" alt="AURORA X1 · Babylon.js 高端科技产品展示音箱 实机截图" loading="lazy">
+  <div class="run-body">
+    <div class="run-top"><span class="pill ">RUN #3</span><span class="mono dim">20261227-003-basalt-qwen4-speaker</span><span class="pill green">completed</span></div>
+    <h3>AURORA X1 · Babylon.js 高端科技产品展示音箱</h3>
+    <div class="model-line"><strong>Qwen4 35B A3B · Basalt NVFP4</strong><span class="mono dim">basalt/qwen4</span></div>
+    <p class="desc">一条 170 字符的短提示词，10 条模型回复 / 9 次工具调用、102.6 秒交付单文件 AURORA X1：程序化未来桌面音箱、ArcRotateCamera、HDR 环境 + PBR 金属、柔和反射地面、三点布光、自动旋转、Bloom 深色科技 UI。单文件依赖 Babylon.js 与 HDR 资产的外部 CDN；发布阶段用硬件 Chrome 实测画面正常（唯一 console 404 为站点 favicon）。</p>
+    <div class="metrics">
+      <div><span>墙钟跨度</span><b>1 分 42.60 秒</b></div>
+      <div><span>输出 tokens</span><b>13,493</b></div>
+      <div><span>平均解码</span><b>271.9 <small>tok/s</small></b></div>
+      <div><span>模型回复 / 工具</span><b>10 <small>/</small> 9</b></div>
+    </div>
+    <div class="chips">
+      <span>reasoning <b>max → xhigh</b></span>
+      <span>harness preset <b>standard</b></span>
+      <span>maxTokens <b>32768</b></span>
+      <span>KV <b>—</b></span>
+      <span>服务端上下文 <b>131072</b></span>
+      <span>采样参数 <b>未记录</b></span>
+    </div>
+    <div class="artifact-strip"><span>产物实测（原始生成物独立复测）</span> <b>216.24 fps</b> · 硬件 GPU</div>
+    <div class="links">
+      <a class="btn primary" href="demos/20261227-003-basalt-qwen4-speaker/index.html">▶ 打开生成物</a>
+      <a class="btn" href="https://github.com/zhaijinzhou/local-model-frontend-arena/blob/main/experiments/runs/20261227-003-basalt-qwen4-speaker/README.md">Run 报告</a>
+      <a class="btn" href="https://github.com/zhaijinzhou/local-model-frontend-arena/blob/main/experiments/runs/20261227-003-basalt-qwen4-speaker/record.json">record.json</a>
+      <a class="btn" href="https://github.com/zhaijinzhou/local-model-frontend-arena/blob/main/experiments/prompts/speaker-showcase-v1.md">原始提示词</a>
+      <a class="btn" href="https://github.com/zhaijinzhou/local-model-frontend-arena/blob/main/experiments/COMPARISON.md">Markdown 对比表</a>
+    </div>
+  </div>
+</article>
 <article class="run-card">
   <img class="cover" src="screenshots/20261227-002-emberforge-forge.png" alt="余烬铁匠铺 · EMBERFORGE — 12×12m 收藏级中世纪奇幻微缩场景 实机截图" loading="lazy">
   <div class="run-body">
@@ -56,6 +273,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 34px;color:var(--dim);fon
     </div>
     <div class="chips">
       <span>reasoning <b>max → xhigh</b></span>
+      <span>harness preset <b>standard</b></span>
       <span>maxTokens <b>32768</b></span>
       <span>KV <b>nvfp4 (live API)</b></span>
       <span>服务端上下文 <b>131072</b></span>
@@ -63,11 +281,11 @@ footer{border-top:1px solid var(--line);padding:22px 0 34px;color:var(--dim);fon
     </div>
     <div class="artifact-strip"><span>产物实测（原始生成物独立复测）</span> <b>237.53 fps</b> · 硬件 GPU &nbsp;|&nbsp; <b>1,356</b> draws · <b>151,963</b> tris</div>
     <div class="links">
-      <a class="btn primary" href="demos/20261227-002-basalt-qwen4-emberforge/index.html">▶ 打开生成物</a>
-      <a class="btn" href="https://github.com/zhaijinzhou/blacksmith-street/blob/main/experiments/runs/20261227-002-basalt-qwen4-emberforge/README.md">Run 报告</a>
-      <a class="btn" href="https://github.com/zhaijinzhou/blacksmith-street/blob/main/experiments/runs/20261227-002-basalt-qwen4-emberforge/record.json">record.json</a>
-      <a class="btn" href="https://github.com/zhaijinzhou/blacksmith-street/blob/main/experiments/prompts/emberforge-v1.md">原始提示词</a>
-      <a class="btn" href="https://github.com/zhaijinzhou/blacksmith-street/blob/main/experiments/COMPARISON.md">Markdown 对比表</a>
+      <a class="btn primary" href="demos/20261227-002-basalt-qwen4-emberforge/">▶ 打开生成物</a>
+      <a class="btn" href="https://github.com/zhaijinzhou/local-model-frontend-arena/blob/main/experiments/runs/20261227-002-basalt-qwen4-emberforge/README.md">Run 报告</a>
+      <a class="btn" href="https://github.com/zhaijinzhou/local-model-frontend-arena/blob/main/experiments/runs/20261227-002-basalt-qwen4-emberforge/record.json">record.json</a>
+      <a class="btn" href="https://github.com/zhaijinzhou/local-model-frontend-arena/blob/main/experiments/prompts/emberforge-v1.md">原始提示词</a>
+      <a class="btn" href="https://github.com/zhaijinzhou/local-model-frontend-arena/blob/main/experiments/COMPARISON.md">Markdown 对比表</a>
     </div>
   </div>
 </article>
@@ -86,28 +304,29 @@ footer{border-top:1px solid var(--line);padding:22px 0 34px;color:var(--dim);fon
     </div>
     <div class="chips">
       <span>reasoning <b>max → xhigh</b></span>
+      <span>harness preset <b>standard</b></span>
       <span>maxTokens <b>32768</b></span>
       <span>KV <b>int8</b></span>
       <span>服务端上下文 <b>131072</b></span>
       <span>采样参数 <b>未记录</b></span>
     </div>
-    <div class="artifact-strip"><span>产物实测（发布阶段加固后）</span> <b>240.04 fps</b> · 硬件 GPU &nbsp;|&nbsp; <b>7.98–8.17 fps</b> · WARP CPU &nbsp;|&nbsp; <b>535</b> draws · <b>806,895</b> tris</div>
+    <div class="artifact-strip"><span>产物实测（发布阶段处理后）</span> <b>240.04 fps</b> · 硬件 GPU &nbsp;|&nbsp; <b>7.98–8.17 fps</b> · WARP CPU &nbsp;|&nbsp; <b>535</b> draws · <b>806,895</b> tris</div>
     <div class="links">
       <a class="btn primary" href="./">▶ 打开生成物</a>
-      <a class="btn" href="https://github.com/zhaijinzhou/blacksmith-street/blob/main/experiments/runs/20261227-001-basalt-qwen4-tiejiangjie/README.md">Run 报告</a>
-      <a class="btn" href="https://github.com/zhaijinzhou/blacksmith-street/blob/main/experiments/runs/20261227-001-basalt-qwen4-tiejiangjie/record.json">record.json</a>
-      <a class="btn" href="https://github.com/zhaijinzhou/blacksmith-street/blob/main/experiments/prompts/tiejiangjie-v1.md">原始提示词</a>
-      <a class="btn" href="https://github.com/zhaijinzhou/blacksmith-street/blob/main/experiments/COMPARISON.md">Markdown 对比表</a>
+      <a class="btn" href="https://github.com/zhaijinzhou/local-model-frontend-arena/blob/main/experiments/runs/20261227-001-basalt-qwen4-tiejiangjie/README.md">Run 报告</a>
+      <a class="btn" href="https://github.com/zhaijinzhou/local-model-frontend-arena/blob/main/experiments/runs/20261227-001-basalt-qwen4-tiejiangjie/record.json">record.json</a>
+      <a class="btn" href="https://github.com/zhaijinzhou/local-model-frontend-arena/blob/main/experiments/prompts/tiejiangjie-v1.md">原始提示词</a>
+      <a class="btn" href="https://github.com/zhaijinzhou/local-model-frontend-arena/blob/main/experiments/COMPARISON.md">Markdown 对比表</a>
     </div>
   </div>
 </article>
 </section>
 <section id="cross">
-<div class="sec-head"><h2>跨提示词事实并列</h2><span class="dim small">同一个本地模型的不同题；只展示事实，不按不同任务排名</span></div>
+<div class="sec-head"><h2>跨提示词事实并列</h2><span class="dim small">同一个本地模型的不同题 / 框架 / 预设；只展示事实，不按不同任务排名</span></div>
 <div class="table-wrap"><table class="compare"><thead><tr><th>Run / 状态</th><th>提示词版本与任务</th><th>模型 / 运行时</th><th>墙钟</th><th>输出 tokens</th><th>平均 tok/s</th><th>模型回复 / 工具调用</th><th>人工 Rubric</th></tr></thead><tbody><tr>
 <td><div class="mono">★ 20261227-001-basalt-qwen4-tiejiangjie</div><div class="dim small">2026-12-27 · completed</div></td>
 <td><code>tiejiangjie-v1@v1</code><div class="dim small" style="max-width:320px;white-space:normal">Three.js 中世纪奇幻铁匠铺街景 · 完整原始需求</div></td>
-<td><b>Qwen4 35B A3B · Basalt NVFP4</b><div class="dim small mono">basalt/qwen4 · Basalt v0.11.0</div></td>
+<td><b>Qwen4 35B A3B · Basalt NVFP4</b><div class="dim small mono">basalt/qwen4 · Basalt v0.11.0 · preset standard · max</div></td>
 <td class="num">42 分 5.59 秒</td>
 <td class="num">312,075</td>
 <td class="num">288.3</td>
@@ -117,14 +336,93 @@ footer{border-top:1px solid var(--line);padding:22px 0 34px;color:var(--dim);fon
 <tr>
 <td><div class="mono">20261227-002-basalt-qwen4-emberforge</div><div class="dim small">2026-12-27 · completed</div></td>
 <td><code>emberforge-v1@v1</code><div class="dim small" style="max-width:320px;white-space:normal">Three.js 风格化中世纪奇幻铁匠铺 · 12×12m 收藏级微缩场景（原始完整需求）</div></td>
-<td><b>Qwen4 35B A3B · Basalt NVFP4</b><div class="dim small mono">basalt/qwen4 · Basalt v0.11.0</div></td>
+<td><b>Qwen4 35B A3B · Basalt NVFP4</b><div class="dim small mono">basalt/qwen4 · Basalt v0.11.0 · preset standard · max</div></td>
 <td class="num">3 小时 44 分 54.92 秒</td>
 <td class="num">1,452,524</td>
 <td class="num">303.7</td>
 <td class="num">632 <span class="dim">/</span> 1031</td>
 <td><span class="dim">待评分 · null</span></td>
+</tr>
+<tr>
+<td><div class="mono">20261227-003-basalt-qwen4-speaker</div><div class="dim small">2026-12-27 · completed</div></td>
+<td><code>speaker-showcase-v1@v1</code><div class="dim small" style="max-width:320px;white-space:normal">Babylon.js 科技感桌面音箱展示场景（原始需求）</div></td>
+<td><b>Qwen4 35B A3B · Basalt NVFP4</b><div class="dim small mono">basalt/qwen4 · Basalt v0.11.0 · preset standard · max</div></td>
+<td class="num">1 分 42.60 秒</td>
+<td class="num">13,493</td>
+<td class="num">271.9</td>
+<td class="num">10 <span class="dim">/</span> 9</td>
+<td><span class="dim">待评分 · null</span></td>
+</tr>
+<tr>
+<td><div class="mono">20261227-004-basalt-qwen4-r3f-product</div><div class="dim small">2026-12-27 · completed</div></td>
+<td><code>r3f-product-v1@v1</code><div class="dim small" style="max-width:320px;white-space:normal">React Three Fiber 产品展示页（初始需求，后续换源为安装反馈）</div></td>
+<td><b>Qwen4 35B A3B · Basalt NVFP4</b><div class="dim small mono">basalt/qwen4 · Basalt v0.11.0 · preset standard · max</div></td>
+<td class="num">18 分 19.65 秒</td>
+<td class="num">92,978</td>
+<td class="num">261.2</td>
+<td class="num">29 <span class="dim">/</span> 53</td>
+<td><span class="dim">待评分 · null</span></td>
+</tr>
+<tr>
+<td><div class="mono">20261227-005-basalt-qwen4-mechwhale</div><div class="dim small">2026-12-27 · completed</div></td>
+<td><code>mechwhale-v1@v1</code><div class="dim small" style="max-width:320px;white-space:normal">Babylon.js 博物馆收藏级原创奇幻机械鲸鱼（两轮共用同一原文）</div></td>
+<td><b>Qwen4 35B A3B · Basalt NVFP4</b><div class="dim small mono">basalt/qwen4 · Basalt v0.11.0 · preset standard · max</div></td>
+<td class="num">13 小时 32 分 56.35 秒</td>
+<td class="num">5,175,520</td>
+<td class="num">306.6</td>
+<td class="num">1617 <span class="dim">/</span> 2588</td>
+<td><span class="dim">待评分 · null</span></td>
+</tr>
+<tr>
+<td><div class="mono">20261228-006-basalt-qwen4-leviathan-high</div><div class="dim small">2026-12-28 · completed</div></td>
+<td><code>mechwhale-v1@v1</code><div class="dim small" style="max-width:320px;white-space:normal">Babylon.js 博物馆收藏级原创奇幻机械鲸鱼（与 Run #005 同一规范原文）</div></td>
+<td><b>Qwen4 35B A3B · Basalt NVFP4</b><div class="dim small mono">basalt/qwen4 · Basalt v0.11.0 · preset standard · high</div></td>
+<td class="num">1 小时 23 分 17.21 秒</td>
+<td class="num">417,668</td>
+<td class="num">287.4</td>
+<td class="num">227 <span class="dim">/</span> 327</td>
+<td><span class="dim">待评分 · null</span></td>
+</tr>
+<tr>
+<td><div class="mono">20261228-007-basalt-qwen4-energy-core</div><div class="dim small">2026-12-28 · completed</div></td>
+<td><code>energy-core-v1@v1</code><div class="dim small" style="max-width:320px;white-space:normal">Babylon.js 有金属质感的机械能量核心（49字符短提示）</div></td>
+<td><b>Qwen4 35B A3B · Basalt NVFP4</b><div class="dim small mono">basalt/qwen4 · Basalt v0.11.0 · preset basalt-adaptive · high</div></td>
+<td class="num">74.13 s</td>
+<td class="num">11,926</td>
+<td class="num">323.8</td>
+<td class="num">18 <span class="dim">/</span> 24</td>
+<td><span class="dim">待评分 · null</span></td>
+</tr>
+<tr>
+<td><div class="mono">20261228-008-basalt-qwen4-pump-twin</div><div class="dim small">2026-12-28 · completed</div></td>
+<td><code>pump-twin-v1@v1</code><div class="dim small" style="max-width:320px;white-space:normal">Babylon.js 赛博朋克数字孪生泵机/涡轮热感监控（原始完整需求）</div></td>
+<td><b>Qwen4 35B A3B · Basalt NVFP4</b><div class="dim small mono">basalt/qwen4 · Basalt v0.11.0 · preset basalt-adaptive · high</div></td>
+<td class="num">27 分 37.69 秒</td>
+<td class="num">110,229</td>
+<td class="num">328.4</td>
+<td class="num">63 <span class="dim">/</span> 87</td>
+<td><span class="dim">待评分 · null</span></td>
+</tr>
+<tr>
+<td><div class="mono">20261228-009-basalt-qwen4-studio-lamp</div><div class="dim small">2026-12-28 · completed</div></td>
+<td><code>studio-lamp-v1@v1</code><div class="dim small" style="max-width:320px;white-space:normal">Babylon.js 暗色摄影棚 PBR 材质配置器（原始完整需求）</div></td>
+<td><b>Qwen4 35B A3B · Basalt NVFP4</b><div class="dim small mono">basalt/qwen4 · Basalt v0.11.0 · preset basalt-adaptive · high</div></td>
+<td class="num">4 分 40.59 秒</td>
+<td class="num">62,826</td>
+<td class="num">309.2</td>
+<td class="num">35 <span class="dim">/</span> 60</td>
+<td><span class="dim">待评分 · null</span></td>
 </tr></tbody></table></div>
-<p class="dim small" style="margin:10px 2px 0">不同提示词的目标规模/形态不同：有的要单文件可漫游街区，有的要 12×12m 收藏级微缩工坊。绝对耗时、tokens、fps 不可直接当作同题优劣；同一 <code>prompt.id@version</code> 的对照见下一节。</p>
+<p class="dim small" style="margin:10px 2px 0">不同提示词的目标规模/形态不同：可漫游街区、收藏级微缩工坊、博物馆机械鲸、完整数字孪生、PBR 材质配置器……绝对耗时、tokens、fps 不可直接当作同题优劣；同一 <code>prompt.id@version</code> 的严格对照见下一节（当前已有机械鲸 max vs high 同题双记录）。</p>
+</section>
+<section id="public-platforms">
+<div class="sec-head"><h2>公开平台对照席位</h2><span class="dim small">同题、同版本提示词、同口径证据；未收录就明确显示 0，不用宣传数字充数</span></div>
+<div class="waiting"><b>公开平台同题实测：0 条已登记。</b> 目前检查到的工作区生成记录全部来自本地 <code>basalt/qwen4</code>；没有把任何公开平台的宣传跑分或不同提示词的结果冒充同题对照。席位、字段与公平比较规则已就绪，录入后会自动出现在此表。</div>
+<div class="dimensions" style="margin-top:12px">
+<div class="dim-card"><h4>要带什么来对照</h4><p>公开平台名称 / 模型版本 / 日期、同一 <code>prompt.id@version</code> 原文哈希、首 token 与总墙钟、可用性、公开的 token/额度信息（未公布记 null）、生成物链接与截图。</p></div>
+<div class="dim-card"><h4>公平性怎么保</h4><p>同题才并排；Web UI 与 API 方式分开标注；公开平台不公开推理 tokens 时不拿本地 token 数硬比成本；人工 Rubric 由同一评审标准打分。</p></div>
+<div class="dim-card"><h4>当前可确认的事实</h4><p>已审计的 New Runs 全部是本地 <code>basalt/qwen4</code>；公开平台同题生成物尚未提供，故登记 0。协议见 <code>experiments/PUBLIC-PLATFORM-PROTOCOL.md</code>。</p></div>
+</div>
 </section>
 <section id="compare">
 <div class="sec-head"><h2>同提示词对比</h2><span class="dim small">只有 <code>prompt.id@version</code> 相同的轮次才并排；不同提示词只做观察，不硬比绝对分。</span></div>
@@ -135,7 +433,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 34px;color:var(--dim);fon
 <td><div class="mono">★ 20261227-001-basalt-qwen4-tiejiangjie</div><div class="dim small">2026-12-27</div></td>
 <td><b>Qwen4 35B A3B · Basalt NVFP4</b><div class="dim small mono">basalt/qwen4</div></td>
 <td>Basalt v0.11.0<div class="dim small">NVFP4 · int8</div></td>
-<td><span class="mono">max → xhigh</span><div class="dim small">maxTokens 32768 · T/top_p 未记录</div></td>
+<td><span class="mono">max → xhigh</span><div class="dim small">preset standard · maxTokens 32768 · T/top_p 未记录</div></td>
 <td><span class="pill green">completed</span></td>
 <td class="num">42 分 5.59 秒</td>
 <td class="num">312,075</td>
@@ -153,14 +451,136 @@ footer{border-top:1px solid var(--line);padding:22px 0 34px;color:var(--dim);fon
 <td><div class="mono">20261227-002-basalt-qwen4-emberforge</div><div class="dim small">2026-12-27</div></td>
 <td><b>Qwen4 35B A3B · Basalt NVFP4</b><div class="dim small mono">basalt/qwen4</div></td>
 <td>Basalt v0.11.0<div class="dim small">NVFP4 · nvfp4 (live API)</div></td>
-<td><span class="mono">max → xhigh</span><div class="dim small">maxTokens 32768 · T/top_p 未记录</div></td>
+<td><span class="mono">max → xhigh</span><div class="dim small">preset standard · maxTokens 32768 · T/top_p 未记录</div></td>
 <td><span class="pill green">completed</span></td>
 <td class="num">3 小时 44 分 54.92 秒</td>
 <td class="num">1,452,524</td>
 <td class="num">303.7</td>
-<td><span class="ok">✓ 无需构建 · ESM 直跑</span></td>
+<td><span class="ok">✓ 无需构建 · 原生直跑</span></td>
 <td><span class="ok">✓ 是</span></td>
 <td class="num">237.53<div class="dim small">WARP — fps</div></td>
+<td><span class="dim">待评分 · null</span></td>
+</tr></tbody></table></div>
+</div>
+<div class="group">
+<div class="group-head"><h3><code>speaker-showcase-v1@v1</code> <span class="dim">Babylon.js 科技感桌面音箱展示场景（原始需求）</span></h3><span class="dim small">170 字符 · SHA-256 cc97381fcf…4c45ee</span></div>
+<div class="waiting">当前该提示词组只有 1 条记录。再登记同一 <code>prompt.id@version</code> 的新 run（换模型、量化、reasoning、maxTokens…），会自动成为这里的第二行，无需改页面。</div>
+<div class="table-wrap"><table class="compare"><thead><tr><th>Run / 日期</th><th>模型</th><th>运行时 / 精度</th><th>推理调参</th><th>状态</th><th>墙钟</th><th>输出 tokens</th><th>平均 tok/s</th><th>构建</th><th>离线可开</th><th>产物 GPU fps</th><th>人工 Rubric</th></tr></thead><tbody><tr>
+<td><div class="mono">20261227-003-basalt-qwen4-speaker</div><div class="dim small">2026-12-27</div></td>
+<td><b>Qwen4 35B A3B · Basalt NVFP4</b><div class="dim small mono">basalt/qwen4</div></td>
+<td>Basalt v0.11.0<div class="dim small">NVFP4 · —</div></td>
+<td><span class="mono">max → xhigh</span><div class="dim small">preset standard · maxTokens 32768 · T/top_p 未记录</div></td>
+<td><span class="pill green">completed</span></td>
+<td class="num">1 分 42.60 秒</td>
+<td class="num">13,493</td>
+<td class="num">271.9</td>
+<td><span class="ok">✓ 无需构建 · 原生直跑</span></td>
+<td><span class="bad">✗ 否</span></td>
+<td class="num">216.24<div class="dim small">WARP — fps</div></td>
+<td><span class="dim">待评分 · null</span></td>
+</tr></tbody></table></div>
+</div>
+<div class="group">
+<div class="group-head"><h3><code>r3f-product-v1@v1</code> <span class="dim">React Three Fiber 产品展示页（初始需求，后续换源为安装反馈）</span></h3><span class="dim small">201 字符 · SHA-256 0f923ab625…662f46</span></div>
+<div class="waiting">当前该提示词组只有 1 条记录。再登记同一 <code>prompt.id@version</code> 的新 run（换模型、量化、reasoning、maxTokens…），会自动成为这里的第二行，无需改页面。</div>
+<div class="table-wrap"><table class="compare"><thead><tr><th>Run / 日期</th><th>模型</th><th>运行时 / 精度</th><th>推理调参</th><th>状态</th><th>墙钟</th><th>输出 tokens</th><th>平均 tok/s</th><th>构建</th><th>离线可开</th><th>产物 GPU fps</th><th>人工 Rubric</th></tr></thead><tbody><tr>
+<td><div class="mono">20261227-004-basalt-qwen4-r3f-product</div><div class="dim small">2026-12-27</div></td>
+<td><b>Qwen4 35B A3B · Basalt NVFP4</b><div class="dim small mono">basalt/qwen4</div></td>
+<td>Basalt v0.11.0<div class="dim small">NVFP4 · —</div></td>
+<td><span class="mono">max → xhigh</span><div class="dim small">preset standard · maxTokens 32768 · T/top_p 未记录</div></td>
+<td><span class="pill green">completed</span></td>
+<td class="num">18 分 19.65 秒</td>
+<td class="num">92,978</td>
+<td class="num">261.2</td>
+<td><span class="ok">✓ 是</span></td>
+<td><span class="bad">✗ 否</span></td>
+<td class="num">228.21<div class="dim small">WARP — fps</div></td>
+<td><span class="dim">待评分 · null</span></td>
+</tr></tbody></table></div>
+</div>
+<div class="group">
+<div class="group-head"><h3><code>mechwhale-v1@v1</code> <span class="dim">Babylon.js 博物馆收藏级原创奇幻机械鲸鱼（两轮共用同一原文）</span></h3><span class="dim small">1512 字符 · SHA-256 b497029dd2…eb8be5</span></div>
+
+<div class="table-wrap"><table class="compare"><thead><tr><th>Run / 日期</th><th>模型</th><th>运行时 / 精度</th><th>推理调参</th><th>状态</th><th>墙钟</th><th>输出 tokens</th><th>平均 tok/s</th><th>构建</th><th>离线可开</th><th>产物 GPU fps</th><th>人工 Rubric</th></tr></thead><tbody><tr>
+<td><div class="mono">20261227-005-basalt-qwen4-mechwhale</div><div class="dim small">2026-12-27</div></td>
+<td><b>Qwen4 35B A3B · Basalt NVFP4</b><div class="dim small mono">basalt/qwen4</div></td>
+<td>Basalt v0.11.0<div class="dim small">NVFP4 · —</div></td>
+<td><span class="mono">max → xhigh</span><div class="dim small">preset standard · maxTokens 32768 · T/top_p 未记录</div></td>
+<td><span class="pill green">completed</span></td>
+<td class="num">13 小时 32 分 56.35 秒</td>
+<td class="num">5,175,520</td>
+<td class="num">306.6</td>
+<td><span class="ok">✓ 无需构建 · 原生直跑</span></td>
+<td><span class="ok">✓ 是</span></td>
+<td class="num">126.24<div class="dim small">WARP — fps</div></td>
+<td><span class="dim">待评分 · null</span></td>
+</tr>
+<tr>
+<td><div class="mono">20261228-006-basalt-qwen4-leviathan-high</div><div class="dim small">2026-12-28</div></td>
+<td><b>Qwen4 35B A3B · Basalt NVFP4</b><div class="dim small mono">basalt/qwen4</div></td>
+<td>Basalt v0.11.0<div class="dim small">NVFP4 · —</div></td>
+<td><span class="mono">high → high</span><div class="dim small">preset standard · maxTokens 32768 · T/top_p 未记录</div></td>
+<td><span class="pill green">completed</span></td>
+<td class="num">1 小时 23 分 17.21 秒</td>
+<td class="num">417,668</td>
+<td class="num">287.4</td>
+<td><span class="ok">✓ 无需构建 · 原生直跑</span></td>
+<td><span class="ok">✓ 是</span></td>
+<td class="num">100.64<div class="dim small">WARP — fps</div></td>
+<td><span class="dim">待评分 · null</span></td>
+</tr></tbody></table></div>
+</div>
+<div class="group">
+<div class="group-head"><h3><code>energy-core-v1@v1</code> <span class="dim">Babylon.js 有金属质感的机械能量核心（49字符短提示）</span></h3><span class="dim small">49 字符 · SHA-256 48b89f57c9…111467</span></div>
+<div class="waiting">当前该提示词组只有 1 条记录。再登记同一 <code>prompt.id@version</code> 的新 run（换模型、量化、reasoning、maxTokens…），会自动成为这里的第二行，无需改页面。</div>
+<div class="table-wrap"><table class="compare"><thead><tr><th>Run / 日期</th><th>模型</th><th>运行时 / 精度</th><th>推理调参</th><th>状态</th><th>墙钟</th><th>输出 tokens</th><th>平均 tok/s</th><th>构建</th><th>离线可开</th><th>产物 GPU fps</th><th>人工 Rubric</th></tr></thead><tbody><tr>
+<td><div class="mono">20261228-007-basalt-qwen4-energy-core</div><div class="dim small">2026-12-28</div></td>
+<td><b>Qwen4 35B A3B · Basalt NVFP4</b><div class="dim small mono">basalt/qwen4</div></td>
+<td>Basalt v0.11.0<div class="dim small">NVFP4 · —</div></td>
+<td><span class="mono">high → high</span><div class="dim small">preset basalt-adaptive · maxTokens 32768 · T/top_p 未记录</div></td>
+<td><span class="pill green">completed</span></td>
+<td class="num">74.13 s</td>
+<td class="num">11,926</td>
+<td class="num">323.8</td>
+<td><span class="ok">✓ 无需构建 · 原生直跑</span></td>
+<td><span class="ok">✓ 是</span></td>
+<td class="num">234.36<div class="dim small">WARP — fps</div></td>
+<td><span class="dim">待评分 · null</span></td>
+</tr></tbody></table></div>
+</div>
+<div class="group">
+<div class="group-head"><h3><code>pump-twin-v1@v1</code> <span class="dim">Babylon.js 赛博朋克数字孪生泵机/涡轮热感监控（原始完整需求）</span></h3><span class="dim small">750 字符 · SHA-256 e3211f7e8a…ac8065</span></div>
+<div class="waiting">当前该提示词组只有 1 条记录。再登记同一 <code>prompt.id@version</code> 的新 run（换模型、量化、reasoning、maxTokens…），会自动成为这里的第二行，无需改页面。</div>
+<div class="table-wrap"><table class="compare"><thead><tr><th>Run / 日期</th><th>模型</th><th>运行时 / 精度</th><th>推理调参</th><th>状态</th><th>墙钟</th><th>输出 tokens</th><th>平均 tok/s</th><th>构建</th><th>离线可开</th><th>产物 GPU fps</th><th>人工 Rubric</th></tr></thead><tbody><tr>
+<td><div class="mono">20261228-008-basalt-qwen4-pump-twin</div><div class="dim small">2026-12-28</div></td>
+<td><b>Qwen4 35B A3B · Basalt NVFP4</b><div class="dim small mono">basalt/qwen4</div></td>
+<td>Basalt v0.11.0<div class="dim small">NVFP4 · —</div></td>
+<td><span class="mono">high → high</span><div class="dim small">preset basalt-adaptive · maxTokens 32768 · T/top_p 未记录</div></td>
+<td><span class="pill green">completed</span></td>
+<td class="num">27 分 37.69 秒</td>
+<td class="num">110,229</td>
+<td class="num">328.4</td>
+<td><span class="ok">✓ 无需构建 · 原生直跑</span></td>
+<td><span class="ok">✓ 是</span></td>
+<td class="num">129.02<div class="dim small">WARP — fps</div></td>
+<td><span class="dim">待评分 · null</span></td>
+</tr></tbody></table></div>
+</div>
+<div class="group">
+<div class="group-head"><h3><code>studio-lamp-v1@v1</code> <span class="dim">Babylon.js 暗色摄影棚 PBR 材质配置器（原始完整需求）</span></h3><span class="dim small">887 字符 · SHA-256 1b59fb40c9…5c35ba</span></div>
+<div class="waiting">当前该提示词组只有 1 条记录。再登记同一 <code>prompt.id@version</code> 的新 run（换模型、量化、reasoning、maxTokens…），会自动成为这里的第二行，无需改页面。</div>
+<div class="table-wrap"><table class="compare"><thead><tr><th>Run / 日期</th><th>模型</th><th>运行时 / 精度</th><th>推理调参</th><th>状态</th><th>墙钟</th><th>输出 tokens</th><th>平均 tok/s</th><th>构建</th><th>离线可开</th><th>产物 GPU fps</th><th>人工 Rubric</th></tr></thead><tbody><tr>
+<td><div class="mono">20261228-009-basalt-qwen4-studio-lamp</div><div class="dim small">2026-12-28</div></td>
+<td><b>Qwen4 35B A3B · Basalt NVFP4</b><div class="dim small mono">basalt/qwen4</div></td>
+<td>Basalt v0.11.0<div class="dim small">NVFP4 · —</div></td>
+<td><span class="mono">high → high</span><div class="dim small">preset basalt-adaptive · maxTokens 32768 · T/top_p 未记录</div></td>
+<td><span class="pill green">completed</span></td>
+<td class="num">4 分 40.59 秒</td>
+<td class="num">62,826</td>
+<td class="num">309.2</td>
+<td><span class="ok">✓ 无需构建 · 原生直跑</span></td>
+<td><span class="ok">✓ 是</span></td>
+<td class="num">199.19<div class="dim small">WARP — fps</div></td>
 <td><span class="dim">待评分 · null</span></td>
 </tr></tbody></table></div>
 </div>
@@ -174,9 +594,10 @@ footer{border-top:1px solid var(--line);padding:22px 0 34px;color:var(--dim);fon
 <div class="dim-card"><h4>④ 人工 Rubric（0–5）</h4><p>instructionCoverage · visualQuality · interaction · codeQuality · robustness；未评分统一 null，状态 not-yet-scored。</p></div>
 <div class="dim-card"><h4>⑤ 实验可比性</h4><p>模型 / 量化 / 运行时版本、reasoningEffort、maxTokens、上下文、KV Cache、温度/top_p（未观测则明确未记录）、硬件与驱动。</p></div>
 <div class="dim-card"><h4>⑥ 历史可追溯</h4><p>提示词原文 SHA-256、每轮 timeline、产物 producer 归属、Git commit/tag、Release、本机日志与权重路径。</p></div>
+<div class="dim-card"><h4>⑦ 公开平台对照</h4><p>同题版本对齐；平台/版本/日期、墙钟、公布或实测用量、预览、人工评分、未知字段 null；未收集不虚填，不把宣传跑分当同题实验。</p></div>
 </div>
 </section>
 </main>
-<footer><div class="wrap"><span>生成时间 2026-12-27T12:44:00.444Z · 由 <code>npm run bench:sync</code> 自动重建</span><span>新增一轮：复制 <code>experiments/templates/record.template.json</code> → <code>npm run bench:sync</code> → push</span></div></footer>
+<footer><div class="wrap"><span>生成时间 2026-12-28T11:04:26.830Z · 由 <code>npm run bench:sync</code> 自动重建</span><span>新增一轮：复制 <code>experiments/templates/record.template.json</code> → <code>npm run bench:sync</code> → push</span></div></footer>
 </body>
 </html>

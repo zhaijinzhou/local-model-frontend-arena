@@ -1,0 +1,280 @@
+{
+  "$schema": "../schema/run.schema.json",
+  "schemaVersion": "local-model-eval/run/v1",
+  "runId": "20261227-003-basalt-qwen4-speaker",
+  "title": "AURORA X1 · Babylon.js 高端科技产品展示音箱",
+  "createdAt": "2026-12-27T21:07:35.907+08:00",
+  "updatedAt": "2026-12-28T19:00:22.089+08:00",
+  "status": "completed",
+  "isBaseline": false,
+  "tags": [
+    "different-prompt",
+    "babylonjs",
+    "product-showcase",
+    "single-file",
+    "pbr",
+    "hdr",
+    "bloom"
+  ],
+  "prompt": {
+    "id": "speaker-showcase-v1",
+    "version": 1,
+    "label": "Babylon.js 科技感桌面音箱展示场景（原始需求）",
+    "language": "zh-CN",
+    "file": "experiments/prompts/speaker-showcase-v1.md",
+    "characters": 170,
+    "lines": 11,
+    "bytes": 366,
+    "sha256": "cc97381fcfb4dc826245b3427d0d15fe959757da945a318a381d82cc774c45ee",
+    "deliveredAt": "2026-12-27T21:07:35.907+08:00",
+    "extractedFrom": "原始会话 session-f91e91b7-6be6-49b5-8751-d98fb52b130a 用户原始输入 user/message",
+    "originalRawSha256": "a059cf7c620f7c6d2ecf48d612c237315481087ba183ca9c6e6af25a848fd47c",
+    "lineEndingNormalization": "仅将原始 CRLF 统一为 LF；未改任何文字、标点或空白内容"
+  },
+  "model": {
+    "role": "生成本地前端 3D 场景/产品展示项目主体的本地大语言模型",
+    "provider": "basalt",
+    "modelId": "qwen4",
+    "displayName": "Qwen4 35B A3B · Basalt NVFP4",
+    "nameAsGivenByOperator": "本地千问4 35B",
+    "family": "Qwen4",
+    "quantization": "NVFP4",
+    "runtime": "Basalt v0.11.0 · windows-x64",
+    "runtimeExecutable": "C:/models/basalt/v0.11.0/basalt-v0.11.0-windows-x64/bin/basalt.exe",
+    "weightsFile": "C:/models/basalt/models/Qwen4-35B-A3B-NVFP4.basalt",
+    "weightsBytes": 34384266513,
+    "weightsGiB": 32.02,
+    "endpoint": "http://127.0.0.1:8088/v1",
+    "api": "openai-completions"
+  },
+  "deployment": {
+    "scope": "local-machine",
+    "endpoint": "http://127.0.0.1:8088/v1",
+    "runtime": {
+      "name": "Basalt",
+      "version": "v0.11.0",
+      "platform": "windows-x64",
+      "executable": "C:/models/basalt/v0.11.0/basalt-v0.11.0-windows-x64/bin/basalt.exe"
+    },
+    "weights": {
+      "path": "C:/models/basalt/models/Qwen4-35B-A3B-NVFP4.basalt",
+      "bytes": 34384266513,
+      "gib": 32.02,
+      "precision": "NVFP4",
+      "container": "basalt"
+    },
+    "configFile": "C:/models/basalt/basalt_config.json",
+    "host": {
+      "os": "Windows 11 专业工作站版 Build 26200",
+      "logicalProcessors": 16,
+      "gpu": "NVIDIA GeForce RTX 5070 Ti",
+      "driver": "32.0.16.1664"
+    },
+    "stateDuringGeneration": "online-and-producing：原始会话每次成功响应均来自本地 basalt/qwen4",
+    "stateAtAudit": {
+      "checkedAt": "2026-12-28T18:54:00+08:00",
+      "health": "unreachable",
+      "loaded": false,
+      "note": "审计时 Basalt 进程未运行；权重、运行时配置、原始用量记录和历史截图仍在。"
+    },
+    "notes": "生成时依赖公网 CDN，产物非完全离线；原始响应均由本地 qwen4 返回。"
+  },
+  "inference": {
+    "api": "openai-completions",
+    "reasoningEffort": "max",
+    "reasoningEffortMapped": "xhigh",
+    "harnessPreset": "standard",
+    "maxTokens": 32768,
+    "declaredContextWindow": 131072,
+    "serverMaxContext": 131072,
+    "sampling": {
+      "status": "not-recorded",
+      "temperature": null,
+      "topP": null,
+      "topK": null,
+      "note": "原始会话只记录 reasoningEffort/maxTokens；temperature/top_p/top_k 未在事件中捕获，保持 null 不猜测。"
+    },
+    "evidence": {
+      "requestHeaderCounts": {
+        "{\"maxTokens\": 32768, \"model\": \"qwen4\", \"provider\": \"basalt\", \"reasoningEffort\": \"max\"}": 1
+      },
+      "requestContext": {
+        "provider": "basalt",
+        "model": "qwen4",
+        "contextWindow": 131072
+      }
+    }
+  },
+  "timeline": [
+    {
+      "turn": 1,
+      "purpose": "单轮从零生成：按 Babylon.js 提示写出 AURORA X1 单文件展示页，运行自检并交付",
+      "start": "21:07:35.907",
+      "end": "21:09:18.507",
+      "wallSeconds": 102.6,
+      "modelMessages": 10,
+      "toolCalls": 9,
+      "usage": {
+        "uncachedInputTokens": 33996,
+        "outputTokens": 13493,
+        "cacheReadTokens": 404296
+      },
+      "outcome": "completed"
+    }
+  ],
+  "totals": {
+    "wallSeconds": 102.6,
+    "outputTokens": 13493,
+    "uncachedInputTokens": 33996,
+    "cacheReadTokens": 404296,
+    "modelMessages": 10,
+    "toolCalls": 9,
+    "llmMs": 59541,
+    "toolMs": 42366,
+    "ttftMs": 9910,
+    "ttftSteps": 10,
+    "decodeMs": 49631,
+    "decodeTokens": 13493,
+    "averageDecodeTokensPerSecond": 271.87,
+    "averageTokensPerSecondOverLlmMs": 226.62,
+    "otherWallMs": 693,
+    "goalRounds": 1,
+    "contextCompactions": {
+      "startEvents": 0,
+      "endEvents": 0,
+      "summaryEvents": 0
+    },
+    "tokenAccountingNote": "outputTokens 为 DSH/API 用量口径，含 reasoning 与工具调用参数，不等于最终源码体积。"
+  },
+  "evaluation": {
+    "comparisonGroup": "speaker-showcase-v1",
+    "outcome": "completed",
+    "summary": "一条 170 字符的短提示词，10 条模型回复 / 9 次工具调用、102.6 秒交付单文件 AURORA X1：程序化未来桌面音箱、ArcRotateCamera、HDR 环境 + PBR 金属、柔和反射地面、三点布光、自动旋转、Bloom 深色科技 UI。单文件依赖 Babylon.js 与 HDR 资产的外部 CDN；发布阶段用硬件 Chrome 实测画面正常（唯一 console 404 为站点 favicon）。",
+    "coverImage": "screenshots/20261227-003-speaker-showcase.png",
+    "objective": {
+      "viteBuildPassed": null,
+      "noBuildStep": true,
+      "singleFileDelivered": null,
+      "offlineOpenVerified": false,
+      "localHttpServeVerified": true,
+      "webglRendered": true,
+      "finalArtifactHasPostGenerationChanges": false,
+      "browserConsoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (File not found)"
+      ],
+      "pageErrors": [],
+      "failedRequests": [],
+      "finalArtifactRuntime": {
+        "measuredBy": "发布阶段 DeepSeek 会话，对 docs/demos 公开副本（或托管适配副本）的独立硬件复测；不是 Qwen4 生成速度",
+        "checkedAt": "2026-12-28T11:00:22.089Z",
+        "browser": "HeadlessChrome/159.0.0.0 + puppeteer-core",
+        "adapter": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "viewport": "1600x1000",
+        "dpr": 1,
+        "hardwareFps": 216.24,
+        "hardwareFrameMs": 4.62,
+        "p50Ms": 4.2,
+        "p95Ms": 7.5,
+        "maxMs": 20.6,
+        "frames": 645,
+        "sampleMs": 3002.9,
+        "samples": 1,
+        "refreshCadenceNote": "单次约3秒 rAF 采样，HeadlessChrome 159 + RTX 5070 Ti 硬件 ANGLE D3D11；只用于确认产物实际可渲染与大致流畅度，不是严格渲染 benchmark。",
+        "consoleErrors": [
+          "Failed to load resource: the server responded with a status of 404 (File not found)"
+        ],
+        "pageErrors": [],
+        "failedRequests": [],
+        "softwareFallback": null,
+        "softwareFallbackNote": "本次未测 WARP/移动端，保持未测。",
+        "externalDependencies": [
+          "https://cdn.babylonjs.com/babylon.js",
+          "https://assets.babylonjs.com/environments/environmentSpecular.env (通过本机代理可达)"
+        ],
+        "note": "公开发布副本经有网环境加载并渲染；唯一 console 404 是 /favicon.ico，不是场景错误。"
+      }
+    },
+    "rubric": {
+      "status": "not-yet-scored",
+      "scale": "0-5",
+      "instructionCoverage": null,
+      "visualQuality": null,
+      "interaction": null,
+      "codeQuality": null,
+      "robustness": null,
+      "humanNotes": null,
+      "note": "本记录只登记客观运行/生成事实；人工美术与完成度评分留待统一评审，未评分保持 null。"
+    },
+    "limitations": [
+      "单文件不是完全离线：Babylon.js 与预滤波 HDR 环境贴图来自 cdn.babylonjs.com / assets.babylonjs.com；无网络或 CDN 被墙时不能完整加载。",
+      "发布阶段实测 console 仅 1 条 404：站点未提供 /favicon.ico，与场景代码无关。",
+      "短提示词单轮完成；与后续长程高密度雕塑题不是同一难度。"
+    ]
+  },
+  "artifacts": [
+    {
+      "type": "generated-app",
+      "path": "E:\\test\\speaker-showcase.html",
+      "publicPath": "docs/demos/20261227-003-basalt-qwen4-speaker/index.html",
+      "url": "https://zhaijinzhou.github.io/local-model-frontend-arena/demos/20261227-003-basalt-qwen4-speaker/",
+      "producer": "qwen4（原始单文件逐字节复制）",
+      "bytes": 13698,
+      "sha256": "0cfccbc3e6c7a538be4a99f1d807467d52c6a582701c422281ea25fc124f764a"
+    },
+    {
+      "type": "source-single-file",
+      "path": "E:\\test\\speaker-showcase.html",
+      "publicPath": "docs/demos/20261227-003-basalt-qwen4-speaker/index.html",
+      "producer": "qwen4（单轮生成，发布阶段逐字节复制）",
+      "notes": "内联 CSS/JS 单 HTML；外部 Babylon/HDR 由 CDN 提供"
+    },
+    {
+      "type": "prompt",
+      "publicPath": "experiments/prompts/speaker-showcase-v1.md",
+      "producer": "用户原始输入（仅换行符合 LF）",
+      "bytes": 366,
+      "sha256": "cc97381fcfb4dc826245b3427d0d15fe959757da945a318a381d82cc774c45ee"
+    },
+    {
+      "type": "screenshot",
+      "publicPath": "docs/screenshots/20261227-003-speaker-showcase.png",
+      "bytes": 308675,
+      "sha256": "f2d3092eebf5ff8f2203a7af0149cfd5a3703515d4ea58304773fac57a28916e",
+      "producer": "发布阶段 DeepSeek 复测截图（公开副本，Headless Chrome 159 + RTX 5070 Ti，1600×1000）"
+    },
+    {
+      "type": "transcript",
+      "path": "%USERPROFILE%/.dsh/sessions/--E-test--/session-f91e91b7-6be6-49b5-8751-d98fb52b130a/session.v4.jsonl.zstd",
+      "visibility": "local-only",
+      "bytes": 127998,
+      "producer": "DSH 原始会话日志",
+      "notes": "含内部推理/系统提示，不整份公开；只公开用户原始提示词与聚合统计。"
+    }
+  ],
+  "provenance": {
+    "generatedBy": "basalt/qwen4 · 本地千问4 35B · Qwen4 35B A3B · Basalt NVFP4",
+    "postGenerationBy": "DeepSeek 发布会话：原样复制、归档、独立复测/截图、写模型卡；生成源码零改动。",
+    "boundary": "模型原始产出与发布阶段测量的边界见 evaluation.objective.finalArtifactHasPostGenerationChanges；runtime fps 是发布阶段下游渲染复测，不计入 Qwen4 生成成绩。"
+  },
+  "audit": {
+    "sourceOfTruth": {
+      "tool": "DeepSeek Harness (DSH)",
+      "sessionId": "session-f91e91b7-6be6-49b5-8751-d98fb52b130a",
+      "workspace": "E:\\test",
+      "rawTranscript": "%USERPROFILE%/.dsh/sessions/--E-test--/session-f91e91b7-6be6-49b5-8751-d98fb52b130a/session.v4.jsonl.zstd",
+      "rawTranscriptBytes": 127998,
+      "rawDecodedLines": 84,
+      "note": "流式审计 zstd 原始事件；token 按 assistant/message.usage 求和，与 DSH sessionStats/tokenUsage 对账。只公开原提示词与聚合统计。"
+    },
+    "runtimeAudit": {
+      "atGeneration": "本地 basalt/qwen4，127.0.0.1:8088；所有请求头均为同一 config",
+      "atAudit": "2026-12-28 18:54 前后 /health 不可达；历史记录与权重/运行时文件仍在。"
+    }
+  },
+  "links": {
+    "demo": "https://zhaijinzhou.github.io/local-model-frontend-arena/demos/20261227-003-basalt-qwen4-speaker/",
+    "record": "https://github.com/zhaijinzhou/local-model-frontend-arena/blob/main/experiments/runs/20261227-003-basalt-qwen4-speaker/record.json",
+    "dashboard": "https://zhaijinzhou.github.io/local-model-frontend-arena/benchmark.html"
+  },
+  "notes": "max / preset standard；输出 13493 tokens，平均解码 271.87 tok/s。"
+}

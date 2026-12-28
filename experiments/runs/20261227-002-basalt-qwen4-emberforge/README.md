@@ -3,7 +3,7 @@
 **同一个本地千问4 35B，换了一道完全不同的题：这次不是可漫游街区，而是一座 12 × 12 米的收藏级中世纪奇幻铁匠铺微缩场景。**
 
 [![Model](https://img.shields.io/badge/模型-Qwen4_35B_A3B_·_Basalt_NVFP4-8a5cf6?style=flat-square)](#模型与本地部署)
-[![Run](https://img.shields.io/badge/Run_%23002-different_prompt-1f6feb?style=flat-square)](https://zhaijinzhou.github.io/blacksmith-street/benchmark.html)
+[![Run](https://img.shields.io/badge/Run_%23002-different_prompt-1f6feb?style=flat-square)](https://zhaijinzhou.github.io/local-model-frontend-arena/benchmark.html)
 [![Wall](https://img.shields.io/badge/墙钟-3小时44分54.92秒-f0a030?style=flat-square)](#耗时与用量实测)
 [![Tokens](https://img.shields.io/badge/输出-1,452,524_tokens-2ea44f?style=flat-square)](#耗时与用量实测)
 [![Runtime](https://img.shields.io/badge/原始产物独立复测-237.53_FPS-2ea44f?style=flat-square)](#独立复测最终原始产物)
@@ -24,7 +24,7 @@
 | **做了多久？** | 首轮开始 **16:25:48.086** → 最终完成 **20:10:43.004**（Asia/Shanghai），墙钟 **3 小时 44 分 54.918 秒**。不是单次输出：是 **9 轮自动 goal 续作**、632 条模型回复、1,031 次工具调用，全部 `completed`，无宿主内存报错。 |
 | **模型用量？** | 输出 **1,452,524 tokens**（含 reasoning/工具调用参数），未缓存输入 28,397,978，缓存命中 7,134,004；DSH `decodeMs` 4,782,252 ms，平均解码 **303.73 output tokens/s**。 |
 | **做出来是什么？** | **余烬铁匠铺 · EMBERFORGE**：独立浮岛底座上的高细节手绘风格化铁匠工坊，蓝紫瓦屋顶/暖黄灰泥木梁/高耸炉房烟囱，锻造炉橙红火光、发光剑坯、烟雾火星、灯串、铁匠与铁砧、盔甲武器架、工作台与庭院散件。原生 ESM + importmap，无需构建器。 |
-| **东西在哪？** | 原始目录 `E:\test\blacksmith-diorama\`；公开可玩副本 `docs/demos/20261227-002-basalt-qwen4-emberforge/`；在线地址 <https://zhaijinzhou.github.io/blacksmith-street/demos/20261227-002-basalt-qwen4-emberforge/>；规范记录 [record.json](record.json)。 |
+| **东西在哪？** | 原始目录 `E:\test\blacksmith-diorama\`；公开可玩副本 `docs/demos/20261227-002-basalt-qwen4-emberforge/`；在线地址 <https://zhaijinzhou.github.io/local-model-frontend-arena/demos/20261227-002-basalt-qwen4-emberforge/>；规范记录 [record.json](record.json)。 |
 | **实测跑得怎样？** | 发布阶段独立用 Headless Chrome 159 + NVIDIA RTX 5070 Ti（ANGLE Direct3D11），1600×1000，原样最终产物：HTTP 200，console error 0，page error 0，失败请求 0；三采样 **239.70 / 239.02 / 233.87 fps**，均值 **237.53 fps**；单帧 1,356 draw calls / 151,963 三角面。 |
 
 ---
@@ -321,13 +321,13 @@
 | --- | --- | --- |
 | 原始生成目录（本机） | `E:\test\blacksmith-diorama\` | `index.html`、`src\` 12 模块、`vendor\three\` r180、`package.json`、`package-lock.json`、`server.js`；`node_modules` 仅本地依赖、未发布 |
 | 公开展示副本 | [docs/demos/20261227-002-basalt-qwen4-emberforge/](../../../docs/demos/20261227-002-basalt-qwen4-emberforge/) | 30 文件 / **2,327,175 bytes**，与原始目录（排除 node_modules）逐文件哈希一致；GitHub Pages 可直接静态访问 |
-| 在线可玩 | <https://zhaijinzhou.github.io/blacksmith-street/demos/20261227-002-basalt-qwen4-emberforge/> | 多文件 ESM：经 HTTPS 静态托管，无需构建器；本地原始预览为 `http://127.0.0.1:3000/` |
+| 在线可玩 | <https://zhaijinzhou.github.io/local-model-frontend-arena/demos/20261227-002-basalt-qwen4-emberforge/> | 多文件 ESM：经 HTTPS 静态托管，无需构建器；本地原始预览为 `http://127.0.0.1:3000/` |
 | 实机截图 | `docs/screenshots/20261227-002-emberforge-{overview,forge,front}.png` | 发布阶段对最终原始代码实拍，1600×1000；同时保存在本 run 的 artifacts 记录中（bytes+sha256） |
 | 原始提示词（规范库） | [../../prompts/emberforge-v1.md](../../prompts/emberforge-v1.md) | 逐字节原文，6,366 bytes，哈希见上 |
 | 规范 Run 记录 | [record.json](record.json) | 模型/部署/调参/9 轮 timeline/totals/独立复测/归属/哈希，全部机器可读 |
 | 原始生成会话（只留本机） | `%USERPROFILE%\.dsh\sessions\--E-test--\session-b12d94cb-5cb3-4b76-bdfc-6b408caf590f\session.v4.jsonl.zstd` | **32,838,526 bytes**，最后写入 20:10:43；含系统提示、内部推理与上下文，不整份公开 |
 | DSH 投影缓存（只留本机） | `%USERPROFILE%\.dsh\storages\session_projcache\sessions\session-b12d94cb-5cb3-4b76-bdfc-6b408caf590f.json` | 104,832 bytes；用于 totals 对账 |
-| 在线台账 / 自动对比 | <https://zhaijinzhou.github.io/blacksmith-street/benchmark.html> · [COMPARISON.md](../../COMPARISON.md) | 每新增一条规范记录自动重建，不需要手改 HTML |
+| 在线台账 / 自动对比 | <https://zhaijinzhou.github.io/local-model-frontend-arena/benchmark.html> · [COMPARISON.md](../../COMPARISON.md) | 每新增一条规范记录自动重建，不需要手改 HTML |
 
 ---
 
@@ -360,4 +360,4 @@
 - **提示词**：`experiments/prompts/emberforge-v1.md` 6,366 bytes / 2,387 字符 / 129 行，SHA-256 `189d9674…83e87`，与原始首个 `goal.objective` 逐字节一致（只去掉运行时包装）。
 - **复测**：`.tmp/audit2/emberforge-runtime-audit.json` 的原始读数已写入 [record.json](record.json)；rAF 连续帧间隔采样，每组丢前 2 帧预热后统计；非模型速度。
 
-**下一步**：想看更多同题或新题结果 → [在线测试台账](https://zhaijinzhou.github.io/blacksmith-street/benchmark.html)；想自己新增一轮 → [experiments/README.md](../../README.md)。
+**下一步**：想看更多同题或新题结果 → [在线测试台账](https://zhaijinzhou.github.io/local-model-frontend-arena/benchmark.html)；想自己新增一轮 → [experiments/README.md](../../README.md)。

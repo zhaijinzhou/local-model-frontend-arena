@@ -1,0 +1,407 @@
+{
+  "$schema": "../schema/run.schema.json",
+  "schemaVersion": "local-model-eval/run/v1",
+  "runId": "20261227-005-basalt-qwen4-mechwhale",
+  "title": "机械鲸 · MACHAENA CETUS — Babylon.js 蒸汽深渊程序化雕塑（max 档）",
+  "createdAt": "2026-12-27T23:46:15.024+08:00",
+  "updatedAt": "2026-12-28T19:00:22.151+08:00",
+  "status": "completed",
+  "isBaseline": false,
+  "tags": [
+    "different-prompt",
+    "same-prompt-pair",
+    "babylonjs",
+    "maximal-detail",
+    "long-horizon",
+    "max-tokens-recovery",
+    "procedural-geometry"
+  ],
+  "prompt": {
+    "id": "mechwhale-v1",
+    "version": 1,
+    "label": "Babylon.js 博物馆收藏级原创奇幻机械鲸鱼（两轮共用同一原文）",
+    "language": "zh-CN",
+    "file": "experiments/prompts/mechwhale-v1.md",
+    "characters": 1512,
+    "lines": 75,
+    "bytes": 4070,
+    "sha256": "b497029dd2b95b58edef0757d9812cefb7b5b1a0b0f09c069f53092aa4eb8be5",
+    "deliveredAt": "2026-12-27T23:46:15.024+08:00",
+    "extractedFrom": "原始会话 session-0e60e5cc-ed45-4512-9911-972886be2b67 用户原始输入 goal.objective",
+    "originalRawSha256": "b497029dd2b95b58edef0757d9812cefb7b5b1a0b0f09c069f53092aa4eb8be5"
+  },
+  "model": {
+    "role": "生成本地前端 3D 场景/产品展示项目主体的本地大语言模型",
+    "provider": "basalt",
+    "modelId": "qwen4",
+    "displayName": "Qwen4 35B A3B · Basalt NVFP4",
+    "nameAsGivenByOperator": "本地千问4 35B",
+    "family": "Qwen4",
+    "quantization": "NVFP4",
+    "runtime": "Basalt v0.11.0 · windows-x64",
+    "runtimeExecutable": "C:/models/basalt/v0.11.0/basalt-v0.11.0-windows-x64/bin/basalt.exe",
+    "weightsFile": "C:/models/basalt/models/Qwen4-35B-A3B-NVFP4.basalt",
+    "weightsBytes": 34384266513,
+    "weightsGiB": 32.02,
+    "endpoint": "http://127.0.0.1:8088/v1",
+    "api": "openai-completions"
+  },
+  "deployment": {
+    "scope": "local-machine",
+    "endpoint": "http://127.0.0.1:8088/v1",
+    "runtime": {
+      "name": "Basalt",
+      "version": "v0.11.0",
+      "platform": "windows-x64",
+      "executable": "C:/models/basalt/v0.11.0/basalt-v0.11.0-windows-x64/bin/basalt.exe"
+    },
+    "weights": {
+      "path": "C:/models/basalt/models/Qwen4-35B-A3B-NVFP4.basalt",
+      "bytes": 34384266513,
+      "gib": 32.02,
+      "precision": "NVFP4",
+      "container": "basalt"
+    },
+    "configFile": "C:/models/basalt/basalt_config.json",
+    "host": {
+      "os": "Windows 11 专业工作站版 Build 26200",
+      "logicalProcessors": 16,
+      "gpu": "NVIDIA GeForce RTX 5070 Ti",
+      "driver": "32.0.16.1664"
+    },
+    "stateDuringGeneration": "online-and-producing：原始会话每次成功响应均来自本地 basalt/qwen4",
+    "stateAtAudit": {
+      "checkedAt": "2026-12-28T18:54:00+08:00",
+      "health": "unreachable",
+      "loaded": false,
+      "note": "审计时 Basalt 进程未运行；权重、运行时配置、原始用量记录和历史截图仍在。"
+    },
+    "notes": "长时间运行；turn5以max-tokens结束，之后自动恢复完成。"
+  },
+  "inference": {
+    "api": "openai-completions",
+    "reasoningEffort": "max",
+    "reasoningEffortMapped": "xhigh",
+    "harnessPreset": "standard",
+    "maxTokens": 32768,
+    "declaredContextWindow": 131072,
+    "serverMaxContext": 131072,
+    "sampling": {
+      "status": "not-recorded",
+      "temperature": null,
+      "topP": null,
+      "topK": null,
+      "note": "原始会话只记录 reasoningEffort/maxTokens；temperature/top_p/top_k 未在事件中捕获，保持 null 不猜测。"
+    },
+    "evidence": {
+      "requestHeaderCounts": {
+        "{\"maxTokens\": 32768, \"model\": \"qwen4\", \"provider\": \"basalt\", \"reasoningEffort\": \"max\"}": 1297
+      },
+      "requestContext": {
+        "provider": "basalt",
+        "model": "qwen4",
+        "contextWindow": 131072
+      }
+    }
+  },
+  "timeline": [
+    {
+      "turn": 1,
+      "purpose": "从空目录生成：自定义 Mesh/VertexData 船体、PBR 材质与纹理、几何绕序探针；首轮通宵长任务",
+      "start": "23:46:15.024",
+      "end": "02:13:22.150",
+      "wallSeconds": 8827.126,
+      "modelMessages": 261,
+      "toolCalls": 581,
+      "usage": {
+        "uncachedInputTokens": 14033760,
+        "outputTokens": 1862646,
+        "cacheReadTokens": 2076825
+      },
+      "outcome": "completed"
+    },
+    {
+      "turn": 2,
+      "purpose": "修崩溃根因（VertexData.applyToMesh / shellFromGrid 包装对象）并跑多视角渲染",
+      "start": "02:13:22.155",
+      "end": "03:06:01.018",
+      "wallSeconds": 3158.863,
+      "modelMessages": 131,
+      "toolCalls": 247,
+      "usage": {
+        "uncachedInputTokens": 5450581,
+        "outputTokens": 511232,
+        "cacheReadTokens": 2177465
+      },
+      "outcome": "completed"
+    },
+    {
+      "turn": 3,
+      "purpose": "调亮腹面/装甲与海洋雪粒子，四视角确认",
+      "start": "03:06:01.024",
+      "end": "03:41:42.390",
+      "wallSeconds": 2141.366,
+      "modelMessages": 169,
+      "toolCalls": 207,
+      "usage": {
+        "uncachedInputTokens": 6532674,
+        "outputTokens": 155546,
+        "cacheReadTokens": 2524126
+      },
+      "outcome": "completed"
+    },
+    {
+      "turn": 4,
+      "purpose": "背脊/侧带舱盖 44 fixture 铰链撑杆、开盖符号与三次相位验证",
+      "start": "03:41:42.396",
+      "end": "05:43:19.844",
+      "wallSeconds": 7297.448,
+      "modelMessages": 393,
+      "toolCalls": 562,
+      "usage": {
+        "uncachedInputTokens": 17747011,
+        "outputTokens": 864777,
+        "cacheReadTokens": 4289234
+      },
+      "outcome": "completed"
+    },
+    {
+      "turn": 5,
+      "purpose": "胸鳍导管拾取/发光诊断：一次输出达到 32768 token 上限（max-tokens），长诊断回复",
+      "start": "05:43:19.850",
+      "end": "06:34:59.143",
+      "wallSeconds": 3099.293,
+      "modelMessages": 227,
+      "toolCalls": 247,
+      "usage": {
+        "uncachedInputTokens": 9491902,
+        "outputTokens": 240326,
+        "cacheReadTokens": 2468508
+      },
+      "outcome": "max-tokens"
+    },
+    {
+      "turn": 6,
+      "purpose": "09:29 自动恢复后修复 core.js 胸鳍辉光导管穿模，三角级世界空间判据通过",
+      "start": "09:29:30.773",
+      "end": "10:51:59.257",
+      "wallSeconds": 4948.484,
+      "modelMessages": 147,
+      "toolCalls": 257,
+      "usage": {
+        "uncachedInputTokens": 6952596,
+        "outputTokens": 917523,
+        "cacheReadTokens": 1941276
+      },
+      "outcome": "completed"
+    },
+    {
+      "turn": 7,
+      "purpose": "硬件显隐联动、舱盖门控与最终视觉复核",
+      "start": "10:51:59.268",
+      "end": "11:12:29.082",
+      "wallSeconds": 1229.814,
+      "modelMessages": 59,
+      "toolCalls": 74,
+      "usage": {
+        "uncachedInputTokens": 2077174,
+        "outputTokens": 58018,
+        "cacheReadTokens": 1055124
+      },
+      "outcome": "completed"
+    },
+    {
+      "turn": 8,
+      "purpose": "装甲/船体/法线大修，清理临时脚本与残留",
+      "start": "11:12:29.091",
+      "end": "13:07:33.896",
+      "wallSeconds": 6904.805,
+      "modelMessages": 213,
+      "toolCalls": 366,
+      "usage": {
+        "uncachedInputTokens": 9649490,
+        "outputTokens": 512671,
+        "cacheReadTokens": 2524280
+      },
+      "outcome": "completed"
+    },
+    {
+      "turn": 9,
+      "purpose": "最终收尾、截图与交付；goal 13:18:45 标记 complete",
+      "start": "13:07:33.911",
+      "end": "13:19:11.371",
+      "wallSeconds": 697.46,
+      "modelMessages": 17,
+      "toolCalls": 47,
+      "usage": {
+        "uncachedInputTokens": 915947,
+        "outputTokens": 52781,
+        "cacheReadTokens": 0
+      },
+      "outcome": "completed"
+    }
+  ],
+  "totals": {
+    "wallSeconds": 48776.347,
+    "outputTokens": 5175520,
+    "uncachedInputTokens": 72851135,
+    "cacheReadTokens": 19056838,
+    "modelMessages": 1617,
+    "toolCalls": 2588,
+    "llmMs": 22625104,
+    "toolMs": 1801111,
+    "ttftMs": 5745494,
+    "ttftSteps": 1617,
+    "decodeMs": 16879610,
+    "decodeTokens": 5175520,
+    "averageDecodeTokensPerSecond": 306.61,
+    "averageTokensPerSecondOverLlmMs": 228.75,
+    "otherWallMs": 24350132,
+    "goalRounds": 9,
+    "contextCompactions": {
+      "startEvents": 2885,
+      "endEvents": 2885,
+      "summaryEvents": 2056
+    },
+    "tokenAccountingNote": "outputTokens 为 DSH/API 用量口径，含 reasoning 与工具调用参数，不等于最终源码体积。",
+    "wallNote": "墙钟含 turn5 达到 max-tokens 后到 turn6 恢复的长间隔；无人工提示，各 goal 自动续作。"
+  },
+  "evaluation": {
+    "comparisonGroup": "mechwhale-v1",
+    "outcome": "completed-after-max-tokens-and-long-gaps",
+    "summary": "同一道机械鲸题在 qwen4/max + standard 预设下的第一次极端长程尝试：9 个 goal 轮次、1,617 条模型回复、2,588 次工具调用、累计 5,175,520 输出 tokens，墙钟 13h32m56s（其中 turn5 输出到 32768 max-tokens 上限，之后隔约 2h54m 恢复）。最终在 E:\\test\\mechanical-whale 交付可离线运行的 Babylon.js 9.40.0 程序化机械鲸：船体/装甲/机械鳍/发光核心/齿轮传动/海水粒子等，带 8 项机关滑杆。过程中有大量几何法线、绕序、拾取、穿模、临时探针和视觉自检；最终完成但成本极高。",
+    "coverImage": "screenshots/20261227-005-mechwhale-bow.png",
+    "objective": {
+      "viteBuildPassed": null,
+      "noBuildStep": true,
+      "singleFileDelivered": null,
+      "offlineOpenVerified": true,
+      "localHttpServeVerified": true,
+      "webglRendered": true,
+      "finalArtifactHasPostGenerationChanges": false,
+      "browserConsoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "finalArtifactRuntime": {
+        "measuredBy": "发布阶段 DeepSeek 会话，对 docs/demos 公开副本（或托管适配副本）的独立硬件复测；不是 Qwen4 生成速度",
+        "checkedAt": "2026-12-28T11:00:22.151Z",
+        "browser": "HeadlessChrome/159.0.0.0 + puppeteer-core",
+        "adapter": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "viewport": "1600x1000",
+        "dpr": 1,
+        "hardwareFps": 126.24,
+        "hardwareFrameMs": 7.92,
+        "p50Ms": 8.4,
+        "p95Ms": 9.3,
+        "maxMs": 13.4,
+        "frames": 381,
+        "sampleMs": 3007,
+        "samples": 1,
+        "refreshCadenceNote": "单次约3秒 rAF 采样，HeadlessChrome 159 + RTX 5070 Ti 硬件 ANGLE D3D11；只用于确认产物实际可渲染与大致流畅度，不是严格渲染 benchmark。",
+        "consoleErrors": [],
+        "pageErrors": [],
+        "failedRequests": [],
+        "softwareFallback": null,
+        "softwareFallbackNote": "本次未测 WARP/移动端，保持未测。"
+      }
+    },
+    "rubric": {
+      "status": "not-yet-scored",
+      "scale": "0-5",
+      "instructionCoverage": null,
+      "visualQuality": null,
+      "interaction": null,
+      "codeQuality": null,
+      "robustness": null,
+      "humanNotes": null,
+      "note": "本记录只登记客观运行/生成事实；人工美术与完成度评分留待统一评审，未评分保持 null。"
+    },
+    "limitations": [
+      "极长程/极高 token：墙钟13h32m56.347s，输出5,175,520 tokens；turn5以max-tokens结束，不能当作顺利一次完成。",
+      "turn5的36,073字符诊断文本混入普通可见回复，turn6 09:29才恢复；6h17m模型时间中有大量上下文压缩与重复探索，效率问题明显。",
+      "截图来自生成/调试阶段的原生验证（1280×800，模型自带机关操纵台）；发布阶段硬件实测公开副本可运行，单次rAF 126.24 fps，不能与其它题直接排名。",
+      "未发现最终遗留宿主错误；但长任务成本、吞输出、耗时和稳定性应作为极限测试的重要负向指标保留。"
+    ]
+  },
+  "artifacts": [
+    {
+      "type": "generated-app",
+      "path": "E:\\test\\mechanical-whale",
+      "publicPath": "docs/demos/20261227-005-basalt-qwen4-mechwhale/",
+      "url": "https://zhaijinzhou.github.io/local-model-frontend-arena/demos/20261227-005-basalt-qwen4-mechwhale/",
+      "producer": "qwen4（原始最终项目逐字节原样复制，未改源码）",
+      "files": 12,
+      "bytes": 9313293,
+      "treeManifestSha256": "201d55086947215821a97f78ba9c06d53c86db8632504146df07d6db8d8e6d3c"
+    },
+    {
+      "type": "source-tree",
+      "path": "E:\\test\\mechanical-whale",
+      "publicPath": "docs/demos/20261227-005-basalt-qwen4-mechwhale/",
+      "producer": "qwen4（原始最终项目逐字节复制）",
+      "notes": "index.html + js/ + vendor/babylon.js 9.40.0 + 三个验证脚本，12 文件/9,313,293 bytes"
+    },
+    {
+      "type": "prompt",
+      "publicPath": "experiments/prompts/mechwhale-v1.md",
+      "producer": "用户原始输入（仅换行符合 LF）",
+      "bytes": 4070,
+      "sha256": "b497029dd2b95b58edef0757d9812cefb7b5b1a0b0f09c069f53092aa4eb8be5"
+    },
+    {
+      "type": "screenshot",
+      "publicPath": "docs/screenshots/20261227-005-mechwhale-bow.png",
+      "bytes": 340395,
+      "sha256": "ac757871037c1f65f38b9a1e0fec7fad205a59e6fcef33c716979577bbb7cdaf",
+      "producer": "生成阶段原生产物自带验证截图（原始项目最终代码；原尺寸见文件）"
+    },
+    {
+      "type": "screenshot",
+      "publicPath": "docs/screenshots/20261227-005-mechwhale-head.png",
+      "bytes": 640002,
+      "sha256": "092f3fdf2b6d227c1873133dd589ae7a911847a85943e472f94e5ea7c4bb4d8d",
+      "producer": "生成阶段原生产物自带验证截图（原始项目最终代码；原尺寸见文件）"
+    },
+    {
+      "type": "screenshot",
+      "publicPath": "docs/screenshots/20261227-005-mechwhale-dorsal.png",
+      "bytes": 543579,
+      "sha256": "dbbb2bd802be0935e67f51761948b497b5017134d0c6d9b92c56bcb81e677dc2",
+      "producer": "生成阶段原生产物自带验证截图（原始项目最终代码；原尺寸见文件）"
+    },
+    {
+      "type": "transcript",
+      "path": "%USERPROFILE%/.dsh/sessions/--E-test--/session-0e60e5cc-ed45-4512-9911-972886be2b67/session.v4.jsonl.zstd",
+      "visibility": "local-only",
+      "bytes": 92734165,
+      "producer": "DSH 原始会话日志",
+      "notes": "含内部推理/系统提示，不整份公开；只公开用户原始提示词与聚合统计。"
+    }
+  ],
+  "provenance": {
+    "generatedBy": "basalt/qwen4 · 本地千问4 35B · Qwen4 35B A3B · Basalt NVFP4",
+    "postGenerationBy": "DeepSeek 发布会话：原样复制、归档、独立复测/截图、写模型卡；生成源码零改动。",
+    "boundary": "模型原始产出与发布阶段测量的边界见 evaluation.objective.finalArtifactHasPostGenerationChanges；runtime fps 是发布阶段下游渲染复测，不计入 Qwen4 生成成绩。"
+  },
+  "audit": {
+    "sourceOfTruth": {
+      "tool": "DeepSeek Harness (DSH)",
+      "sessionId": "session-0e60e5cc-ed45-4512-9911-972886be2b67",
+      "workspace": "E:\\test",
+      "rawTranscript": "%USERPROFILE%/.dsh/sessions/--E-test--/session-0e60e5cc-ed45-4512-9911-972886be2b67/session.v4.jsonl.zstd",
+      "rawTranscriptBytes": 92734165,
+      "rawDecodedLines": 24664,
+      "note": "流式审计 zstd 原始事件；token 按 assistant/message.usage 求和，与 DSH sessionStats/tokenUsage 对账。只公开原提示词与聚合统计。"
+    },
+    "runtimeAudit": {
+      "atGeneration": "本地 basalt/qwen4，127.0.0.1:8088；所有请求头均为同一 config",
+      "atAudit": "2026-12-28 18:54 前后 /health 不可达；历史记录与权重/运行时文件仍在。"
+    }
+  },
+  "links": {
+    "demo": "https://zhaijinzhou.github.io/local-model-frontend-arena/demos/20261227-005-basalt-qwen4-mechwhale/",
+    "record": "https://github.com/zhaijinzhou/local-model-frontend-arena/blob/main/experiments/runs/20261227-005-basalt-qwen4-mechwhale/record.json",
+    "dashboard": "https://zhaijinzhou.github.io/local-model-frontend-arena/benchmark.html"
+  },
+  "notes": "max / preset standard；输出 5175520 tokens，平均解码 306.61 tok/s。"
+}

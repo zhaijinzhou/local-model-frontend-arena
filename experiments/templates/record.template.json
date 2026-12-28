@@ -45,6 +45,7 @@
     "api": "<openai-completions>",
     "reasoningEffort": "<off|low|high|max 或运行时实际字符串>",
     "reasoningEffortMapped": "<可选：映射后的档位>",
+    "harnessPreset": "<standard | basalt-adaptive | 公开平台使用方式>",
     "maxTokens": 32768,
     "declaredContextWindow": 0,
     "serverMaxContext": 0,

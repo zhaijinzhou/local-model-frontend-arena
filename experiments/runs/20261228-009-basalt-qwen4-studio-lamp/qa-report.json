@@ -1,0 +1,74 @@
+{
+  "format": "basalt-qa/1",
+  "entry": "index.html",
+  "root": "E:\\test1\\studio-lamp-configurator",
+  "out": "E:\\test1\\studio-lamp-configurator-qa",
+  "ok": true,
+  "issues": [],
+  "warnings": [
+    "default: 未核验主壳径向法线；如为等长逐环外壳，请传 --hull 和 --ring。",
+    "mobile: 未核验主壳径向法线；如为等长逐环外壳，请传 --hull 和 --ring。"
+  ],
+  "views": {
+    "default": {
+      "width": 1152,
+      "height": 648,
+      "orbit": true,
+      "frame": 13,
+      "meshes": 6,
+      "active": 6,
+      "invalidMeshes": {
+        "nonfinite": 0,
+        "invalidIndex": 0
+      }
+    },
+    "side": {
+      "width": 1152,
+      "height": 648,
+      "orbit": true,
+      "frame": 20,
+      "meshes": 6,
+      "active": 6
+    },
+    "detail": {
+      "width": 1152,
+      "height": 648,
+      "orbit": true,
+      "frame": 26,
+      "meshes": 6,
+      "active": 6
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "orbit": true,
+      "frame": 17,
+      "meshes": 6,
+      "active": 6
+    }
+  },
+  "images": {
+    "default.png": "0a524d63b81cda82bcd16fe8131c5abe282b385997fcd689ac0bf0ae60af455d",
+    "side.png": "38b57c1551e232d85416e0ad736ae24b3da67dccbe11d193f7ec5c6c1e189db2",
+    "detail.png": "edf02868cfe3d2dd7464d13fdf38c43af20120d18ae68f4da5fcbde1b29bc1d4",
+    "mobile.png": "8a2fe123ed9a1698a0c97a04249fe0885a326d074110cc2f9ebc96f61a4c6adf"
+  },
+  "hull": null,
+  "manual_review_required": true,
+  "source_digest": "aaed832d7ec10f8c7717521fb27b6999159b907c2c281266c6d46698b24f618a",
+  "checked_at_ms": 1798454572273,
+  "receipt": {
+    "ok": true,
+    "root": "E:\\test1\\studio-lamp-configurator",
+    "out": "E:\\test1\\studio-lamp-configurator-qa",
+    "images": {
+      "default.png": "0a524d63b81cda82bcd16fe8131c5abe282b385997fcd689ac0bf0ae60af455d",
+      "side.png": "38b57c1551e232d85416e0ad736ae24b3da67dccbe11d193f7ec5c6c1e189db2",
+      "detail.png": "edf02868cfe3d2dd7464d13fdf38c43af20120d18ae68f4da5fcbde1b29bc1d4",
+      "mobile.png": "8a2fe123ed9a1698a0c97a04249fe0885a326d074110cc2f9ebc96f61a4c6adf"
+    },
+    "issues": [],
+    "source_digest": "aaed832d7ec10f8c7717521fb27b6999159b907c2c281266c6d46698b24f618a",
+    "checked_at_ms": 1798454572273
+  }
+}

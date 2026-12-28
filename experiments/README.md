@@ -1,13 +1,14 @@
-# 🧪 本地模型能力测试 · 实验台账
+# 🧪 本地模型前端极限评测场 · Local Model Frontend Arena · 实验台账
 
 这里是「铁匠街」仓库为**多轮本地模型测试、不同提示词对照、多次上传**预留的长期空间。  
 原则只有一句：**提示词原文不可变；每次测试追加一个 run；只从记录自动生成对比，不手改对比结果。**
 
-- 在线对比面板：<https://zhaijinzhou.github.io/blacksmith-street/benchmark.html>
+- 在线对比面板：<https://zhaijinzhou.github.io/local-model-frontend-arena/benchmark.html>
 - Markdown 对比表：[COMPARISON.md](COMPARISON.md)
 - 机器可读索引：[index.json](index.json)
-- 已登记 **2 条真实记录**：`20261227-001-basalt-qwen4-tiejiangjie`（基线）与 `20261227-002-basalt-qwen4-emberforge`（同模型 / 不同提示词），详见[已登记 Runs](#4-已登记-runs)
-- 跨提示词事实并列见在线台账与 [COMPARISON.md](COMPARISON.md) 的「⓪ 跨提示词事实一览」；同题对照按 `prompt.id@version` 分组。
+- 已登记 **9 条真实记录 / 1 个本地模型 / 8 个提示词版本**（截至 2026-12-28 18:58）：覆盖 Three.js、React Three Fiber、Babylon.js；从 49 字符短提示到超长机械鲸、从 74 秒到 13 小时 32 分；详见[已登记 Runs](#4-已登记-runs)。
+- 跨提示词事实并列见在线台账与 [COMPARISON.md](COMPARISON.md) 的「⓪ 跨提示词事实一览」；同题严格对照按 `prompt.id@version` 分组，当前 `mechwhale-v1` 已有 max vs high 两条同原文记录。
+- **公开平台对照**：规则见 [PUBLIC-PLATFORM-PROTOCOL.md](PUBLIC-PLATFORM-PROTOCOL.md)。审计时公开平台同题实测为 0 条，面板明示 0、不借通用榜单/营销数字填充；schema/validator 已允许公开平台未公布 tokens 时填 `null`。
 
 ---
 
@@ -177,9 +178,27 @@ git push origin "run/<runId>"                                         # 如果�
 | 模型用量 | 输出 **1,452,524 tokens**，未缓存输入 28,397,978，缓存读取 7,134,004；模型回复 632，工具调用 1,031；`decodeMs=4,782,252`，**平均解码 303.73 tok/s** |
 | 交付物 | **余烬铁匠铺 · EMBERFORGE**：`index.html` + 12 个原生 ESM 模块（约 4,642 行）+ vendored three r180；无构建器、无外链资源，静态 HTTP 直接运行 |
 | 公开产物 | `docs/demos/20261227-002-basalt-qwen4-emberforge/`（30 文件 / 2,327,175 bytes，与原始目录逐文件哈希一致） |
-| 在线体验 | <https://zhaijinzhou.github.io/blacksmith-street/demos/20261227-002-basalt-qwen4-emberforge/> |
+| 在线体验 | <https://zhaijinzhou.github.io/local-model-frontend-arena/demos/20261227-002-basalt-qwen4-emberforge/> |
 | 独立复测 | 发布阶段对**原样最终代码**：Headless Chrome 159 + RTX 5070 Ti，1600×1000，HTTP 200、零 console/page error、零失败请求；三采样 239.70 / 239.02 / 233.87 → 均值 **237.53 fps**；1,356 draw calls / 151,963 tris。不是 Qwen4 生成速度，也没有人工修改代码。 |
 | 规模对比（不同题不排名） | Run #001 墙钟 42 分 05.6 秒 / 312,075 输出 tokens / 288.3 tok/s；Run #002 墙钟 3 小时 44 分 54.9 秒 / 1,452,524 tokens / 303.73 tok/s。解码吞吐接近，任务规模/目标不同。 |
 | 记录 / 模型卡 | [record.json](runs/20261227-002-basalt-qwen4-emberforge/record.json) · [Run #002 README（提示词全文、时间线、截图、归属）](runs/20261227-002-basalt-qwen4-emberforge/README.md) |
+
+### Run #003–#009 · 后续七轮（2026-12-27 晚 → 2026-12-28）
+
+全部为本地 `basalt/qwen4`（Qwen4 35B A3B · Basalt NVFP4，Basalt v0.11.0，maxTokens 32768，request-context 131072，temperature/top_p/top_k 未记录）。区别在提示词、`reasoningEffort` 与 DSH 预设；原始日志均逐条复算并与投影对账。
+
+| Run | 提示词（规范库） | 档位 / preset | 墙钟 | 输出 tokens | 平均解码 tok/s | 回复 / 工具 | 核心事实 |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| **#003** speaker | `speaker-showcase-v1` · 170字符 | max / standard | 1分42.60秒 | 13,493 | 271.87 | 10 / 9 | Babylon.js AURORA X1 单文件，外部 CDN；单轮直出 |
+| **#004** r3f | `r3f-product-v1` · 201字符 | max / standard | 18分19.65秒 | 92,978 | 261.17 | 29 / 53 | React Three Fiber + Vite + BoomBox GLB + drei；首轮被用户中止，换源后完成；发布托管仅改相对路径前缀 |
+| **#005** mechwhale | `mechwhale-v1` · 1512字符 | **max / standard** | **13小时32分56.35秒** | **5,175,520** | 306.61 | 1617 / 2588 | 机械鲸首次极端长程：1297请求、2885次compaction、turn5撞32768 max-tokens后约2h54m恢复；最终完成但成本/效率问题显著 |
+| **#006** leviathan | **同一 `mechwhale-v1`** | **high / standard** | **1小时23分17.21秒** | **417,668** | 287.37 | 227 / 327 | 同原文换 high 的复测；最终 smoke 241帧/483 meshes/104,872顶点/无问题；相对 #005 输出约−91.9%、墙钟约−89.6%（非同变量严格实验） |
+| **#007** energy | `energy-core-v1` · 49字符 | high / basalt-adaptive | 74.13秒 | 11,926 | 323.81 | 18 / 24 | 短提示→金属机械能量核心；本地vendored Babylon离线，QA四视图ok/issues[]，115 meshes |
+| **#008** pump | `pump-twin-v1` · 750字符 | high / basalt-adaptive | 27分37.69秒 | 110,229 | 328.41 | 63 / 87 | 赛博朋克泵机热感数字孪生；turn1 RAM guard中止，隔16m44.7s恢复完成；emissive/线框脉冲/Glow/pipeline，QA 62 meshes |
+| **#009** studio | `studio-lamp-v1` · 887字符 | high / basalt-adaptive | 4分40.59秒 | 62,826 | 309.24 | 35 / 60 | 暗棚台灯PBR材质配置器；预实例材质/chip+拾取高亮，QA/交互探针；输出较少但美术/细节边界见记录 |
+
+- 每轮详细证据：`runs/<runId>/record.json`；提示词原文：`prompts/<id>.md`；预览：`docs/screenshots/2026122*-*.png`；可玩副本：`docs/demos/<runId>/`。
+- 硬件复测（发布阶段，Headless Chrome 159 + RTX 5070 Ti，1600×1000，各约3秒单次rAF）分别为：#003 216.24、#004 228.21、#005 126.24、#006 100.64、#007 234.36、#008 129.02、#009 199.19 fps。只证明产物可运行与大致流畅度，不是模型生成速度、不是严格渲染 benchmark。
+- 自动生成的 [COMPARISON.md](COMPARISON.md) 包含 9 行事实总表、8 组同题分组；`mechwhale-v1` 组已自动并排 #005/#006。在线面板：<https://zhaijinzhou.github.io/local-model-frontend-arena/benchmark.html>。
 
 下一轮要做的只是：准备提示词/模型配置 → 跑 → 复制模板填实测 → `npm run bench:sync` → push。页面与对比表会自动多一行，不需要再改展示代码。

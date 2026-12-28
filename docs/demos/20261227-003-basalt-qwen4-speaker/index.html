@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AURORA X1 · 高端科技产品展示</title>
+<script src="https://cdn.babylonjs.com/babylon.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #05070a; }
+  #renderCanvas { width: 100%; height: 100%; display: block; outline: none; touch-action: none; }
+
+  /* ---------- 深色科技风 UI ---------- */
+  .hud { position: fixed; z-index: 10; color: #cfe8f3; font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+         pointer-events: none; user-select: none; }
+  #title { top: 34px; left: 42px; }
+  #title h1 { font-size: 26px; font-weight: 300; letter-spacing: 10px; color: #eaf6ff; }
+  #title h1 b { font-weight: 600; color: #35e0ff; }
+  #title p { margin-top: 8px; font-size: 12px; letter-spacing: 4px; color: #5a7c8c; }
+  #title .line { margin-top: 12px; width: 180px; height: 1px;
+                 background: linear-gradient(90deg, #35e0ff, transparent); }
+
+  #specs { top: 40px; right: 46px; text-align: right; font-size: 11px; letter-spacing: 2px;
+           color: #4d6b7a; line-height: 2.1; }
+  #specs span { color: #9fd8ea; }
+
+  #hint { bottom: 30px; left: 50%; transform: translateX(-50%);
+          font-size: 12px; letter-spacing: 3px; color: #55707e;
+          padding: 10px 22px; border: 1px solid rgba(53,224,255,.18); border-radius: 20px;
+          background: rgba(10,16,22,.45); backdrop-filter: blur(6px); }
+
+  #frame { position: fixed; inset: 14px; z-index: 5; pointer-events: none;
+           border: 1px solid rgba(53,224,255,.07); }
+  #frame::before, #frame::after { content: ""; position: absolute; width: 26px; height: 26px; }
+  #frame::before { top: -1px; left: -1px; border-top: 1px solid #35e0ff; border-left: 1px solid #35e0ff; }
+  #frame::after  { bottom: -1px; right: -1px; border-bottom: 1px solid #35e0ff; border-right: 1px solid #35e0ff; }
+
+  #loading { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column;
+             align-items: center; justify-content: center; background: #05070a;
+             transition: opacity .8s ease; }
+  #loading.done { opacity: 0; pointer-events: none; }
+  #loading .ring { width: 54px; height: 54px; border-radius: 50%;
+                   border: 2px solid rgba(53,224,255,.15); border-top-color: #35e0ff;
+                   animation: spin 1s linear infinite; }
+  #loading p { margin-top: 18px; font-size: 12px; letter-spacing: 6px; color: #4d6b7a;
+               font-family: "Segoe UI", sans-serif; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<canvas id="renderCanvas"></canvas>
+
+<div id="frame"></div>
+<div class="hud" id="title">
+  <h1>AURORA <b>X1</b></h1>
+  <p>FUTURISTIC DESKTOP SPEAKER</p>
+  <div class="line"></div>
+</div>
+<div class="hud" id="specs">
+  360° OMNI DRIVER <span>·</span> 40W<br>
+  SPATIAL AUDIO <span>·</span> AI ANC<br>
+  PBR / HDR PIPELINE <span>·</span> WEBGL2
+</div>
+<div class="hud" id="hint">拖拽旋转 · 滚轮缩放</div>
+<div id="loading"><div class="ring"></div><p>LOADING</p></div>
+
+<script>
+(function () {
+  const canvas = document.getElementById("renderCanvas");
+  const engine = new BABYLON.Engine(canvas, true, { stencil: true, antialias: true });
+  const scene = new BABYLON.Scene(engine);
+  scene.clearColor = BABYLON.Color4.FromHexString("#05070aff");
+
+  // ============================================================
+  // 相机：ArcRotateCamera —— 拖拽旋转 + 滚轮缩放
+  // ============================================================
+  const camera = new BABYLON.ArcRotateCamera(
+    "camera", -Math.PI / 2.2, 1.12, 9.5,
+    new BABYLON.Vector3(0, 1.15, 0), scene);
+  camera.attachControl(canvas, true);
+  camera.lowerRadiusLimit = 4.5;
+  camera.upperRadiusLimit = 18;
+  camera.lowerBetaLimit = 0.25;
+  camera.upperBetaLimit = 1.48;          // 不允许钻到地面以下
+  camera.wheelDeltaPercentage = 0.02;
+  camera.pinchDeltaPercentage = 0.008;
+  camera.panningSensibility = 0;         // 锁定目标，只保留旋转/缩放
+  camera.minZ = 0.1;
+
+  // 用户交互时暂停自动旋转，静止 1.5s 后恢复
+  let lastInteract = 0;
+  const poke = () => { lastInteract = performance.now(); };
+  canvas.addEventListener("pointerdown", poke);
+  canvas.addEventListener("wheel", poke, { passive: true });
+
+  // ============================================================
+  // HDR 环境光（预滤波 .env，PBR 反射 + 环境照明）
+  // ============================================================
+  const env = BABYLON.CubeTexture.CreateFromPrefilteredData(
+    "https://assets.babylonjs.com/environments/environmentSpecular.env", scene);
+  scene.environmentTexture = env;
+  scene.environmentIntensity = 1.05;
+
+  // ============================================================
+  // 三点布光：主光(Key) + 辅光(Fill) + 轮廓光(Rim)
+  // ============================================================
+  const keyLight = new BABYLON.DirectionalLight(
+    "keyLight", new BABYLON.Vector3(-0.55, -1, 0.5).normalize(), scene);
+  keyLight.position = new BABYLON.Vector3(6, 10, -6);
+  keyLight.intensity = 3.2;
+  keyLight.diffuse = new BABYLON.Color3(1.0, 0.97, 0.92);          // 暖白主光
+  keyLight.shadowMinZ = 1;
+  keyLight.shadowMaxZ = 30;
+
+  const fillLight = new BABYLON.DirectionalLight(
+    "fillLight", new BABYLON.Vector3(0.8, -0.4, -0.6).normalize(), scene);
+  fillLight.intensity = 0.9;
+  fillLight.diffuse = new BABYLON.Color3(0.45, 0.65, 1.0);         // 冷蓝辅光
+
+  const rimLight = new BABYLON.DirectionalLight(
+    "rimLight", new BABYLON.Vector3(0.2, -0.35, 1).normalize(), scene);
+  rimLight.position = new BABYLON.Vector3(-2, 4, 8);
+  rimLight.intensity = 2.2;
+  rimLight.diffuse = new BABYLON.Color3(0.2, 0.9, 1.0);            // 青色轮廓光
+
+  // 底部青色点光：给地面一圈光晕
+  const poolLight = new BABYLON.PointLight("poolLight", new BABYLON.Vector3(0, 0.3, 0), scene);
+  poolLight.diffuse = new BABYLON.Color3(0.1, 0.85, 1.0);
+  poolLight.intensity = 0.7;
+  poolLight.range = 7;
+
+  // ============================================================
+  // 接触阴影：PCSS + Contact Hardening（近处锐利、远处柔和）
+  // ============================================================
+  const shadowGen = new BABYLON.ShadowGenerator(2048, keyLight);
+  shadowGen.useContactHardeningShadow = true;          // 接触硬化阴影
+  shadowGen.contactHardeningLightSizeUVRatio = 0.04;   // 光源尺寸比 → 半影宽度
+  shadowGen.bias = 0.0008;
+  shadowGen.normalBias = 0.015;
+
+  // ============================================================
+  // 地面：深色金属 PBR + 细网格纹理 —— 柔和反射
+  // ============================================================
+  const gridTex = new BABYLON.DynamicTexture("gridTex", { width: 512, height: 512 }, scene, true);
+  (function () {
+    const c = gridTex.getContext();
+    c.fillStyle = "#0a0d13"; c.fillRect(0, 0, 512, 512);
+    c.strokeStyle = "rgba(70, 210, 255, 0.10)"; c.lineWidth = 1;
+    for (let i = 0; i <= 512; i += 64) {
+      c.beginPath(); c.moveTo(i, 0); c.lineTo(i, 512); c.stroke();
+      c.beginPath(); c.moveTo(0, i); c.lineTo(512, i); c.stroke();
+    }
+    gridTex.update();
+  })();
+  gridTex.uScale = 26; gridTex.vScale = 26;
+
+  const ground = BABYLON.MeshBuilder.CreateGround("ground", { width: 70, height: 70 }, scene);
+  const groundMat = new BABYLON.PBRMaterial("groundMat", scene);
+  groundMat.albedoColor = BABYLON.Color3.FromHexString("#0b0e14");
+  groundMat.albedoTexture = gridTex;
+  groundMat.metallic = 0.75;
+  groundMat.roughness = 0.32;         // 低粗糙度 → 柔和的环境反射
+  ground.material = groundMat;
+  ground.receiveShadows = true;
+
+  // ============================================================
+  // 材质工具
+  // ============================================================
+  const pbr = (name, hex, metallic, roughness) => {
+    const m = new BABYLON.PBRMaterial(name, scene);
+    m.albedoColor = BABYLON.Color3.FromHexString(hex);
+    m.metallic = metallic; m.roughness = roughness;
+    return m;
+  };
+  const glow = (name, r, g, b) => {
+    const m = new BABYLON.StandardMaterial(name, scene);
+    m.disableLighting = true;
+    m.emissiveColor = new BABYLON.Color3(r, g, b);   // >1 触发 Bloom
+    return m;
+  };
+
+  const matBody   = pbr("matBody",   "#1a1e26", 0.85, 0.38);   // 石墨金属机身
+  const matBase   = pbr("matBase",   "#10131a", 0.9,  0.3);    // 底座拉丝金属
+  const matCap    = pbr("matCap",    "#0c0f15", 1.0,  0.12);   // 高光顶盖
+  const matCyan   = glow("matCyan",  0.1, 2.6, 3.4);           // 青色发光环
+  const matTeal   = glow("matTeal",  0.0, 1.4, 1.8);           // 悬浮光环
+
+  // 发声单元冲孔网纹理
+  const grilleTex = new BABYLON.DynamicTexture("grilleTex", { width: 512, height: 256 }, scene, true);
+  (function () {
+    const c = grilleTex.getContext();
+    c.fillStyle = "#05060a"; c.fillRect(0, 0, 512, 256);
+    c.fillStyle = "#232a36";
+    for (let y = 8; y < 256; y += 14) {
+      const off = (y / 14) % 2 === 0 ? 0 : 7;
+      for (let x = off; x < 512; x += 14) {
+        c.beginPath(); c.arc(x, y, 3.2, 0, Math.PI * 2); c.fill();
+      }
+    }
+    grilleTex.update();
+  })();
+  const matGrille = pbr("matGrille", "#0a0c10", 0.55, 0.65);
+  matGrille.albedoTexture = grilleTex;
+  grilleTex.uScale = 4; grilleTex.vScale = 1;
+
+  // ============================================================
+  // 未来主义桌面音箱（纯几何体建模）
+  // ============================================================
+  const speaker = new BABYLON.TransformNode("speaker", scene);
+  const add = (mesh, mat) => {
+    mesh.material = mat; mesh.parent = speaker;
+    shadowGen.addShadowCaster(mesh);
+    return mesh;
+  };
+
+  // 底座
+  add(BABYLON.MeshBuilder.CreateCylinder("base",
+    { diameter: 2.7, height: 0.16, tessellation: 96 }, scene), matBase).position.y = 0.08;
+
+  // 底座发光环
+  const baseRing = add(BABYLON.MeshBuilder.CreateTorus("baseRing",
+    { diameter: 2.72, thickness: 0.045, tessellation: 128 }, scene), matCyan);
+  baseRing.position.y = 0.16;
+
+  // 锥形主机身
+  const body = add(BABYLON.MeshBuilder.CreateCylinder("body",
+    { diameterTop: 1.72, diameterBottom: 2.15, height: 1.75, tessellation: 96 }, scene), matBody);
+  body.position.y = 1.03;
+
+  // 冲孔发声单元带
+  const grille = add(BABYLON.MeshBuilder.CreateCylinder("grille",
+    { diameterTop: 1.92, diameterBottom: 2.06, height: 0.78, tessellation: 96 }, scene), matGrille);
+  grille.position.y = 0.95;
+
+  // 机身中部发光装饰环
+  const midRing = add(BABYLON.MeshBuilder.CreateTorus("midRing",
+    { diameter: 1.9, thickness: 0.035, tessellation: 128 }, scene), matCyan);
+  midRing.position.y = 1.52;
+
+  // 顶部高光顶盖（穹顶感：短台 + 压扁球冠）
+  const cap = add(BABYLON.MeshBuilder.CreateCylinder("cap",
+    { diameterTop: 1.15, diameterBottom: 1.72, height: 0.14, tessellation: 96 }, scene), matCap);
+  cap.position.y = 1.97;
+  const dome = add(BABYLON.MeshBuilder.CreateSphere("dome",
+    { diameter: 1.15, segments: 48 }, scene), matCap);
+  dome.scaling.y = 0.32; dome.position.y = 2.02;
+
+  // 顶部触控发光环
+  const topRing = add(BABYLON.MeshBuilder.CreateTorus("topRing",
+    { diameter: 1.05, thickness: 0.028, tessellation: 128 }, scene), matCyan);
+  topRing.position.y = 2.08;
+
+  // 悬浮光环（倾斜 + 反向旋转的未来感装饰）
+  const halo = BABYLON.MeshBuilder.CreateTorus("halo",
+    { diameter: 3.4, thickness: 0.02, tessellation: 160 }, scene);
+  halo.material = matTeal;
+  halo.position.y = 1.35;
+  halo.rotation.z = 0.22;
+
+  // ============================================================
+  // 后处理：Bloom + ACES 色调映射 + FXAA + 轻微暗角
+  // ============================================================
+  const pipeline = new BABYLON.DefaultRenderingPipeline("pipeline", true, scene, [camera]);
+  pipeline.fxaaEnabled = true;
+  pipeline.samples = 4;
+  pipeline.bloomEnabled = true;
+  pipeline.bloomThreshold = 0.72;
+  pipeline.bloomWeight = 0.38;          // 轻微 Bloom
+  pipeline.bloomKernel = 64;
+  pipeline.imageProcessing.toneMappingEnabled = true;
+  pipeline.imageProcessing.toneMappingType = BABYLON.ImageProcessingConfiguration.TONEMAPPING_ACES;
+  pipeline.imageProcessing.exposure = 1.15;
+  pipeline.imageProcessing.contrast = 1.12;
+  pipeline.imageProcessing.vignetteEnabled = true;
+  pipeline.imageProcessing.vignetteWeight = 1.6;
+  pipeline.imageProcessing.vignetteColor = new BABYLON.Color4(0, 0.02, 0.05, 0);
+  pipeline.imageProcessing.vignetteBlendMode = BABYLON.ImageProcessingConfiguration.VIGNETTEMODE_MULTIPLY;
+
+  // ============================================================
+  // 渲染循环：模型缓慢自动旋转（交互时暂停）
+  // ============================================================
+  scene.onBeforeRenderObservable.add(() => {
+    const dt = engine.getDeltaTime() / 1000;
+    if (performance.now() - lastInteract > 1500) {
+      speaker.rotation.y += dt * 0.28;
+      halo.rotation.y   -= dt * 0.55;
+      halo.rotation.x    = 0.06 * Math.sin(performance.now() * 0.0004);
+    }
+  });
+
+  // ============================================================
+  // 启动
+  // ============================================================
+  scene.executeWhenReady(() => {
+    document.getElementById("loading").classList.add("done");
+  });
+  engine.runRenderLoop(() => scene.render());
+  window.addEventListener("resize", () => engine.resize());
+})();
+</script>
+</body>
+</html>

@@ -4,7 +4,7 @@
   "runId": "20261227-002-basalt-qwen4-emberforge",
   "title": "余烬铁匠铺 · EMBERFORGE — 12×12m 收藏级中世纪奇幻微缩场景",
   "createdAt": "2026-12-27T16:25:48.086+08:00",
-  "updatedAt": "2026-12-27T20:41:04.768+08:00",
+  "updatedAt": "2026-12-28T11:01:43.071Z",
   "status": "completed",
   "isBaseline": false,
   "tags": [
@@ -147,7 +147,8 @@
         "model": "qwen4",
         "contextWindow": 131072
       }
-    }
+    },
+    "harnessPreset": "standard"
   },
   "timeline": [
     {
@@ -461,7 +462,7 @@
     {
       "type": "online-demo",
       "publicPath": "docs/demos/20261227-002-basalt-qwen4-emberforge/index.html",
-      "url": "https://zhaijinzhou.github.io/blacksmith-street/demos/20261227-002-basalt-qwen4-emberforge/",
+      "url": "https://zhaijinzhou.github.io/local-model-frontend-arena/demos/20261227-002-basalt-qwen4-emberforge/",
       "producer": "qwen4（源码/页面零改动）",
       "bytes": 3077,
       "sha256": "735916308991b834da983e922b53187c0fe5a2ef8b2edb5f004186815fa6bd85"
@@ -536,10 +537,10 @@
     }
   },
   "links": {
-    "demo": "https://zhaijinzhou.github.io/blacksmith-street/demos/20261227-002-basalt-qwen4-emberforge/",
+    "demo": "https://zhaijinzhou.github.io/local-model-frontend-arena/demos/20261227-002-basalt-qwen4-emberforge/",
     "localPreview": "http://127.0.0.1:3000/",
-    "record": "https://github.com/zhaijinzhou/blacksmith-street/blob/main/experiments/runs/20261227-002-basalt-qwen4-emberforge/record.json",
-    "dashboard": "https://zhaijinzhou.github.io/blacksmith-street/benchmark.html"
+    "record": "https://github.com/zhaijinzhou/local-model-frontend-arena/blob/main/experiments/runs/20261227-002-basalt-qwen4-emberforge/record.json",
+    "dashboard": "https://zhaijinzhou.github.io/local-model-frontend-arena/benchmark.html"
   },
   "notes": "同一个本地模型 qwen4 的第二个提示词实验（different-prompt）。首轮单次提示→9轮自动goal续作；墙钟3小时44分54.918秒，输出1,452,524 tokens，平均解码303.73 tokens/s。完整提示词见 experiments/prompts/emberforge-v1.md 与 run README。"
 }

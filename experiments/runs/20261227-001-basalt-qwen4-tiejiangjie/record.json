@@ -4,7 +4,7 @@
   "runId": "20261227-001-basalt-qwen4-tiejiangjie",
   "title": "从零生成可漫游的 Three.js 中世纪铁匠街",
   "createdAt": "2026-12-27T13:37:05.012+08:00",
-  "updatedAt": "2026-12-27T16:15:00+08:00",
+  "updatedAt": "2026-12-28T11:01:43.069Z",
   "status": "completed",
   "isBaseline": true,
   "tags": [
@@ -122,7 +122,8 @@
         "reasoningEffortMax": "xhigh"
       },
       "samplingNote": "原始事件只记录 reasoningEffort 与 maxTokens；temperature / top_p / top_k 等采样值未出现在所审计的请求头或用量事件中，因此不填写、不猜测。"
-    }
+    },
+    "harnessPreset": "standard"
   },
   "timeline": [
     {
@@ -330,7 +331,7 @@
       "type": "online-demo",
       "path": "E:\\test\\docs\\index.html",
       "publicPath": "docs/index.html",
-      "url": "https://zhaijinzhou.github.io/blacksmith-street/",
+      "url": "https://zhaijinzhou.github.io/local-model-frontend-arena/",
       "producer": "qwen4场景主体 + 发布阶段加固",
       "bytes": 696774,
       "sha256": "ef0bea28c4577a4b69371a1e39b3743b2426cffdd9f34af631aad7bf349fede0"
@@ -374,10 +375,10 @@
     "note": "原始日志含系统提示、内部推理与其他会话内容，仓库只摘取用户原始提示词及聚合统计，不公开整份日志。"
   },
   "links": {
-    "demo": "https://zhaijinzhou.github.io/blacksmith-street/",
-    "dashboard": "https://zhaijinzhou.github.io/blacksmith-street/benchmark.html",
-    "prompt": "https://github.com/zhaijinzhou/blacksmith-street/blob/main/PROMPT.md",
-    "record": "https://github.com/zhaijinzhou/blacksmith-street/blob/main/experiments/runs/20261227-001-basalt-qwen4-tiejiangjie/record.json"
+    "demo": "https://zhaijinzhou.github.io/local-model-frontend-arena/",
+    "dashboard": "https://zhaijinzhou.github.io/local-model-frontend-arena/benchmark.html",
+    "prompt": "https://github.com/zhaijinzhou/local-model-frontend-arena/blob/main/PROMPT.md",
+    "record": "https://github.com/zhaijinzhou/local-model-frontend-arena/blob/main/experiments/runs/20261227-001-basalt-qwen4-tiejiangjie/record.json"
   },
   "notes": "首轮生成34分02.193秒、294,879输出tokens；turn4把交付修成可双击单文件；全5轮312,075输出tokens、约288.3 output tokens/s。详见 timeline/totals。"
 }

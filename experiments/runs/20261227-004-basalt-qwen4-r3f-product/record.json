@@ -1,0 +1,313 @@
+{
+  "$schema": "../schema/run.schema.json",
+  "schemaVersion": "local-model-eval/run/v1",
+  "runId": "20261227-004-basalt-qwen4-r3f-product",
+  "title": "Aurora Boom · React Three Fiber 产品展示页",
+  "createdAt": "2026-12-27T21:12:07.587+08:00",
+  "updatedAt": "2026-12-28T19:00:22.130+08:00",
+  "status": "completed",
+  "isBaseline": false,
+  "tags": [
+    "different-prompt",
+    "react-three-fiber",
+    "vite",
+    "glb",
+    "product-showcase",
+    "user-abort",
+    "npm-mirror"
+  ],
+  "prompt": {
+    "id": "r3f-product-v1",
+    "version": 1,
+    "label": "React Three Fiber 产品展示页（初始需求，后续换源为安装反馈）",
+    "language": "zh-CN",
+    "file": "experiments/prompts/r3f-product-v1.md",
+    "characters": 201,
+    "lines": 10,
+    "bytes": 343,
+    "sha256": "0f923ab625a79c1f6b5813a3bb6f9ca75b655222e9c73dd9677d11dc5f662f46",
+    "deliveredAt": "2026-12-27T21:12:07.587+08:00",
+    "extractedFrom": "原始会话 session-bbffbf3c-55ca-4a3a-9357-442415a8c891 用户原始输入 user/message",
+    "originalRawSha256": "c7412fd856a9fe8c30bcb370899e1f8acb1f6b8620c07b93cbb5e06ab20d75cd",
+    "lineEndingNormalization": "仅将原始 CRLF 统一为 LF；未改任何文字、标点或空白内容"
+  },
+  "model": {
+    "role": "生成本地前端 3D 场景/产品展示项目主体的本地大语言模型",
+    "provider": "basalt",
+    "modelId": "qwen4",
+    "displayName": "Qwen4 35B A3B · Basalt NVFP4",
+    "nameAsGivenByOperator": "本地千问4 35B",
+    "family": "Qwen4",
+    "quantization": "NVFP4",
+    "runtime": "Basalt v0.11.0 · windows-x64",
+    "runtimeExecutable": "C:/models/basalt/v0.11.0/basalt-v0.11.0-windows-x64/bin/basalt.exe",
+    "weightsFile": "C:/models/basalt/models/Qwen4-35B-A3B-NVFP4.basalt",
+    "weightsBytes": 34384266513,
+    "weightsGiB": 32.02,
+    "endpoint": "http://127.0.0.1:8088/v1",
+    "api": "openai-completions"
+  },
+  "deployment": {
+    "scope": "local-machine",
+    "endpoint": "http://127.0.0.1:8088/v1",
+    "runtime": {
+      "name": "Basalt",
+      "version": "v0.11.0",
+      "platform": "windows-x64",
+      "executable": "C:/models/basalt/v0.11.0/basalt-v0.11.0-windows-x64/bin/basalt.exe"
+    },
+    "weights": {
+      "path": "C:/models/basalt/models/Qwen4-35B-A3B-NVFP4.basalt",
+      "bytes": 34384266513,
+      "gib": 32.02,
+      "precision": "NVFP4",
+      "container": "basalt"
+    },
+    "configFile": "C:/models/basalt/basalt_config.json",
+    "host": {
+      "os": "Windows 11 专业工作站版 Build 26200",
+      "logicalProcessors": 16,
+      "gpu": "NVIDIA GeForce RTX 5070 Ti",
+      "driver": "32.0.16.1664"
+    },
+    "stateDuringGeneration": "online-and-producing：原始会话每次成功响应均来自本地 basalt/qwen4",
+    "stateAtAudit": {
+      "checkedAt": "2026-12-28T18:54:00+08:00",
+      "health": "unreachable",
+      "loaded": false,
+      "note": "审计时 Basalt 进程未运行；权重、运行时配置、原始用量记录和历史截图仍在。"
+    },
+    "notes": "生成会话 turn1 被用户中止，turn2 按反馈切换源后完成。"
+  },
+  "inference": {
+    "api": "openai-completions",
+    "reasoningEffort": "max",
+    "reasoningEffortMapped": "xhigh",
+    "harnessPreset": "standard",
+    "maxTokens": 32768,
+    "declaredContextWindow": 131072,
+    "serverMaxContext": 131072,
+    "sampling": {
+      "status": "not-recorded",
+      "temperature": null,
+      "topP": null,
+      "topK": null,
+      "note": "原始会话只记录 reasoningEffort/maxTokens；temperature/top_p/top_k 未在事件中捕获，保持 null 不猜测。"
+    },
+    "evidence": {
+      "requestHeaderCounts": {
+        "{\"maxTokens\": 32768, \"model\": \"qwen4\", \"provider\": \"basalt\", \"reasoningEffort\": \"max\"}": 22
+      },
+      "requestContext": {
+        "provider": "basalt",
+        "model": "qwen4",
+        "contextWindow": 131072
+      }
+    }
+  },
+  "timeline": [
+    {
+      "turn": 1,
+      "purpose": "首轮：写 R3F/Vite 源码并并行下载 BoomBox.glb、npm install；因装包过久被用户中止（已写13个项目文件）",
+      "start": "21:12:07.587",
+      "end": "21:20:45.758",
+      "wallSeconds": 518.171,
+      "modelMessages": 6,
+      "toolCalls": 19,
+      "usage": {
+        "uncachedInputTokens": 175603,
+        "outputTokens": 34910,
+        "cacheReadTokens": 139966
+      },
+      "outcome": "aborted",
+      "error": "aborted by user"
+    },
+    {
+      "turn": 2,
+      "purpose": "按用户反馈切国内源继续：写 vite.config.js/.npmrc，解决构建临时目录权限，npm run build 通过并验证页面/模型 200/206",
+      "start": "21:21:01.657",
+      "end": "21:30:27.242",
+      "wallSeconds": 565.585,
+      "modelMessages": 23,
+      "toolCalls": 34,
+      "usage": {
+        "uncachedInputTokens": 969122,
+        "outputTokens": 58068,
+        "cacheReadTokens": 220442
+      },
+      "outcome": "completed"
+    },
+    {
+      "turn": 3,
+      "purpose": "后续一次零输出中断调用（0回复、0工具），不计入交付墙钟",
+      "start": "22:44:45.324",
+      "end": "22:44:45.481",
+      "wallSeconds": 0.157,
+      "modelMessages": 0,
+      "toolCalls": 0,
+      "usage": {
+        "uncachedInputTokens": 0,
+        "outputTokens": 0,
+        "cacheReadTokens": 0
+      },
+      "outcome": "interrupted"
+    }
+  ],
+  "totals": {
+    "wallSeconds": 1099.655,
+    "outputTokens": 92978,
+    "uncachedInputTokens": 1144725,
+    "cacheReadTokens": 360408,
+    "modelMessages": 29,
+    "toolCalls": 53,
+    "llmMs": 478851,
+    "toolMs": 386190,
+    "ttftMs": 122845,
+    "ttftSteps": 29,
+    "decodeMs": 356006,
+    "decodeTokens": 92978,
+    "averageDecodeTokensPerSecond": 261.17,
+    "averageTokensPerSecondOverLlmMs": 194.17,
+    "otherWallMs": 234614,
+    "goalRounds": 3,
+    "contextCompactions": {
+      "startEvents": 50,
+      "endEvents": 49,
+      "summaryEvents": 38
+    },
+    "tokenAccountingNote": "outputTokens 为 DSH/API 用量口径，含 reasoning 与工具调用参数，不等于最终源码体积。",
+    "wallNote": "墙钟取首轮开始到第2轮交付结束（18分19.655秒），不含22:44:45一次0回复0工具的后台中断调用；模型/工具统计为turn1+2。"
+  },
+  "evaluation": {
+    "comparisonGroup": "r3f-product-v1",
+    "outcome": "completed-after-user-abort",
+    "summary": "用 React Three Fiber 8 + drei 9 + three r169 + Vite5 搭建 Aurora Boom 便携音箱产品页：GLB BoomBox 本地加载、Environment studio、OrbitControls、ContactShadows、Float、Html 参数卡、五色配色控制与自动旋转。首轮因依赖下载过久被用户中止；用户要求换国内源后，模型改好 .npmrc/vite.config 并完成 625 模块生产构建。发布阶段对适配后的构建副本实测画面正常、零 console/page error。",
+    "coverImage": "screenshots/20261227-004-r3f-product-showcase.png",
+    "objective": {
+      "viteBuildPassed": true,
+      "noBuildStep": false,
+      "singleFileDelivered": null,
+      "offlineOpenVerified": false,
+      "localHttpServeVerified": true,
+      "webglRendered": true,
+      "finalArtifactHasPostGenerationChanges": true,
+      "browserConsoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "finalArtifactRuntime": {
+        "measuredBy": "发布阶段 DeepSeek 会话，对 docs/demos 公开副本（或托管适配副本）的独立硬件复测；不是 Qwen4 生成速度",
+        "checkedAt": "2026-12-28T11:00:22.129Z",
+        "browser": "HeadlessChrome/159.0.0.0 + puppeteer-core",
+        "adapter": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "viewport": "1600x1000",
+        "dpr": 1,
+        "hardwareFps": 228.21,
+        "hardwareFrameMs": 4.38,
+        "p50Ms": 4.2,
+        "p95Ms": 4.9,
+        "maxMs": 20.6,
+        "frames": 686,
+        "sampleMs": 3001.9,
+        "samples": 1,
+        "refreshCadenceNote": "单次约3秒 rAF 采样，HeadlessChrome 159 + RTX 5070 Ti 硬件 ANGLE D3D11；只用于确认产物实际可渲染与大致流畅度，不是严格渲染 benchmark。",
+        "consoleErrors": [],
+        "pageErrors": [],
+        "failedRequests": [],
+        "softwareFallback": null,
+        "softwareFallbackNote": "本次未测 WARP/移动端，保持未测。",
+        "note": "测试前通过本机代理访问外网 HDRI CDN；GLB 与 assets 从本机 docs 副本 200 加载。零 console/page error。"
+      }
+    },
+    "rubric": {
+      "status": "not-yet-scored",
+      "scale": "0-5",
+      "instructionCoverage": null,
+      "visualQuality": null,
+      "interaction": null,
+      "codeQuality": null,
+      "robustness": null,
+      "humanNotes": null,
+      "note": "本记录只登记客观运行/生成事实；人工美术与完成度评分留待统一评审，未评分保持 null。"
+    },
+    "limitations": [
+      "首轮被用户中止（依赖下载耗时），不是一次无干预完成；turn2 是响应用户“换国内源”的后续修复。",
+      "原 dist 使用根绝对路径 /assets 与 /models/BoomBox.glb；发布阶段为 GitHub Pages 子路径仅重写这两处 URL 前缀（托管适配），逻辑/源码未改，故 finalArtifactHasPostGenerationChanges=true。",
+      "Environment preset=\"studio\" 首次需联网从 CDN 取 HDR（原 README 已注明）；GLB 是 Khronos 的 BoomBox 示例资产，不是模型手写几何。",
+      "原始完整 node_modules 不发布；R3F 源码另归档在 experiments/runs/<runId>/source/，可运行适配构建在 docs/demos/。"
+    ]
+  },
+  "artifacts": [
+    {
+      "type": "online-demo-host-adapted",
+      "path": "E:\\test\\r3f-product-showcase\\dist",
+      "publicPath": "docs/demos/20261227-004-basalt-qwen4-r3f-product/index.html",
+      "url": "https://zhaijinzhou.github.io/local-model-frontend-arena/demos/20261227-004-basalt-qwen4-r3f-product/",
+      "producer": "qwen4 原始构建 + 发布阶段仅重写资源相对路径前缀以适配 Pages 子路径",
+      "files": 4,
+      "bytes": 12071662,
+      "treeManifestSha256": "79cd034f1f7615c2c61c86f5e677a9ff83e03a670a391b3d25a19b6215dc9a23",
+      "hostingAdaptation": "index.html: /assets/ → ./assets/；bundle: \"/models/BoomBox.glb\" → \"./models/BoomBox.glb\"；模型/场景/逻辑未改。原始构建仍在本地 E:\\test\\r3f-product-showcase\\dist。"
+    },
+    {
+      "type": "source-archive",
+      "path": "E:\\test\\r3f-product-showcase",
+      "publicPath": "experiments/runs/20261227-004-basalt-qwen4-r3f-product/source/",
+      "producer": "qwen4（原始 JSX/Vite/README/模型资产；排除 node_modules 与 dist）",
+      "notes": "16 文件，包含原始源码与 public/models/BoomBox.glb；未在此目录重建。"
+    },
+    {
+      "type": "original-build",
+      "path": "E:\\test\\r3f-product-showcase\\dist",
+      "producer": "qwen4 npm run build 产物",
+      "notes": "原构建用根绝对路径；公开 docs/demos 副本由发布阶段改写 URL 前缀后托管。"
+    },
+    {
+      "type": "prompt",
+      "publicPath": "experiments/prompts/r3f-product-v1.md",
+      "producer": "用户原始输入（仅换行符合 LF）",
+      "bytes": 343,
+      "sha256": "0f923ab625a79c1f6b5813a3bb6f9ca75b655222e9c73dd9677d11dc5f662f46"
+    },
+    {
+      "type": "screenshot",
+      "publicPath": "docs/screenshots/20261227-004-r3f-product-showcase.png",
+      "bytes": 440446,
+      "sha256": "2902e2c8afad4cac4b8ea10ab08063a5cd1742716bf98eb6b97619f071721659",
+      "producer": "发布阶段 DeepSeek 复测截图（公开副本，Headless Chrome 159 + RTX 5070 Ti，1600×1000）"
+    },
+    {
+      "type": "transcript",
+      "path": "%USERPROFILE%/.dsh/sessions/--E-test--/session-bbffbf3c-55ca-4a3a-9357-442415a8c891/session.v4.jsonl.zstd",
+      "visibility": "local-only",
+      "bytes": 1628526,
+      "producer": "DSH 原始会话日志",
+      "notes": "含内部推理/系统提示，不整份公开；只公开用户原始提示词与聚合统计。"
+    }
+  ],
+  "provenance": {
+    "generatedBy": "basalt/qwen4 · 本地千问4 35B · Qwen4 35B A3B · Basalt NVFP4",
+    "postGenerationBy": "DeepSeek 发布会话：复制原始项目、归档源码、对托管副本重写相对 URL 前缀并复测、写模型卡。原始本地 dist/源码未改。",
+    "boundary": "模型原始产出与发布阶段测量的边界见 evaluation.objective.finalArtifactHasPostGenerationChanges；runtime fps 是发布阶段下游渲染复测，不计入 Qwen4 生成成绩。"
+  },
+  "audit": {
+    "sourceOfTruth": {
+      "tool": "DeepSeek Harness (DSH)",
+      "sessionId": "session-bbffbf3c-55ca-4a3a-9357-442415a8c891",
+      "workspace": "E:\\test",
+      "rawTranscript": "%USERPROFILE%/.dsh/sessions/--E-test--/session-bbffbf3c-55ca-4a3a-9357-442415a8c891/session.v4.jsonl.zstd",
+      "rawTranscriptBytes": 1628526,
+      "rawDecodedLines": 509,
+      "note": "流式审计 zstd 原始事件；token 按 assistant/message.usage 求和，与 DSH sessionStats/tokenUsage 对账。只公开原提示词与聚合统计。"
+    },
+    "runtimeAudit": {
+      "atGeneration": "本地 basalt/qwen4，127.0.0.1:8088；所有请求头均为同一 config",
+      "atAudit": "2026-12-28 18:54 前后 /health 不可达；历史记录与权重/运行时文件仍在。"
+    }
+  },
+  "links": {
+    "demo": "https://zhaijinzhou.github.io/local-model-frontend-arena/demos/20261227-004-basalt-qwen4-r3f-product/",
+    "record": "https://github.com/zhaijinzhou/local-model-frontend-arena/blob/main/experiments/runs/20261227-004-basalt-qwen4-r3f-product/record.json",
+    "dashboard": "https://zhaijinzhou.github.io/local-model-frontend-arena/benchmark.html"
+  },
+  "notes": "max / preset standard；输出 92978 tokens，平均解码 261.17 tok/s。"
+}

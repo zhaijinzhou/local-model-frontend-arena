@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>泵机/涡轮机组 · 数字孪生监控</title>
+<style>
+  html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:#080b14; }
+  #renderCanvas { width:100%; height:100%; display:block; touch-action:none; outline:none; }
+
+  /* ---------- 监控风格 HUD（纯 DOM 覆盖层，不影响 3D 渲染） ---------- */
+  .hud { position:fixed; font-family:Consolas,"Courier New","Microsoft YaHei",monospace;
+         color:#9fe8ff; user-select:none; pointer-events:none; z-index:10; }
+  #titleBox { left:18px; top:14px; }
+  #titleBox .t1 { font-size:17px; letter-spacing:3px; color:#d9f4ff; text-shadow:0 0 10px rgba(0,229,255,.55); }
+  #titleBox .t2 { font-size:11px; letter-spacing:2px; opacity:.75; margin-top:3px; }
+  #rec { display:inline-block; width:8px; height:8px; border-radius:50%; background:#ff3b3b;
+         margin-right:6px; box-shadow:0 0 8px #ff3b3b; animation:blink 1.6s infinite; vertical-align:1px; }
+  @keyframes blink { 0%,60%{opacity:1} 70%,100%{opacity:.15} }
+
+  #statusBox { right:18px; top:14px; text-align:right; font-size:12px; letter-spacing:2px; }
+  #statusText { font-size:15px; letter-spacing:3px; }
+  #statusText.sev0 { color:#39d7f2; text-shadow:0 0 8px rgba(0,229,255,.6); }
+  #statusText.sev1 { color:#ff2bd6; text-shadow:0 0 10px rgba(255,43,214,.7); }
+  #statusText.sev2 { color:#ff4d00; text-shadow:0 0 10px rgba(255,77,0,.8); animation:blink 0.9s infinite; }
+
+  #panel { left:18px; bottom:16px; background:rgba(6,10,18,.72); border:1px solid rgba(0,229,255,.22);
+           padding:8px 12px 9px; font-size:11px; line-height:17px; min-width:210px;
+           box-shadow:0 0 18px rgba(0,229,255,.08) inset; }
+  #panel .hd { letter-spacing:2px; opacity:.8; border-bottom:1px solid rgba(0,229,255,.18);
+               padding-bottom:4px; margin-bottom:5px; font-size:10px; }
+  #panel .row { display:flex; align-items:center; gap:7px; white-space:nowrap; }
+  #panel .dot { width:7px; height:7px; border-radius:50%; flex:0 0 auto; }
+  #panel .dot.sev0 { background:#00e5ff; box-shadow:0 0 5px #00e5ff; }
+  #panel .dot.sev1 { background:#ff2bd6; box-shadow:0 0 6px #ff2bd6; }
+  #panel .dot.sev2 { background:#ff4d00; box-shadow:0 0 7px #ff4d00; animation:blink .8s infinite; }
+  #panel .nm { flex:1 1 auto; opacity:.85; }
+  #panel .tp { flex:0 0 auto; font-variant-numeric:tabular-nums; }
+  #panel .tp.sev1 { color:#ff8ade; } #panel .tp.sev2 { color:#ff9a5c; }
+
+  #hint { right:18px; bottom:16px; font-size:11px; letter-spacing:1px; opacity:.55; }
+
+  /* 扫描线：极淡的“监控信号”质感，与色差/颗粒后处理叠加 */
+  #scan { position:fixed; inset:0; pointer-events:none; z-index:9; opacity:.05;
+          background:repeating-linear-gradient(0deg, transparent 0 2px, #9fd8ff 2px 3px); }
+
+  @media (max-width:520px) {
+    #panel { font-size:10px; line-height:15px; min-width:170px; }
+    #titleBox .t1 { font-size:14px; }
+    #hint { display:none; }
+  }
+</style>
+<script src="assets/babylon.js"></script>
+</head>
+<body>
+<canvas id="renderCanvas"></canvas>
+<div id="scan"></div>
+<div class="hud" id="titleBox">
+  <div class="t1"><span id="rec"></span>TURBINE–PUMP UNIT 07</div>
+  <div class="t2">DIGITAL TWIN · 工业热感监控 · 30Hz</div>
+</div>
+<div class="hud" id="statusBox">
+  <div>GLOBAL STATUS</div>
+  <div id="statusText" class="sev0">NOMINAL</div>
+</div>
+<div class="hud" id="panel"><div class="hd">COMPONENT TEMPERATURE / °C</div><div id="rows"></div></div>
+<div class="hud" id="hint">拖拽旋转 · 滚轮缩放</div>
+
+<script>
+'use strict';
+/* =====================================================================
+ * 赛博朋克工业监控 · 泵机/涡轮机组数字孪生
+ * ---------------------------------------------------------------------
+ * 数据流：30Hz 温度模拟 → 阈值映射(青→品红→橙红) → 只写 emissiveColor
+ *         （albedoColor 创建后永不修改）→ GlowLayer/Bloom 提取辉光
+ * 异常部件：预克隆 wireframe 网格 + 自定义 ShaderMaterial，
+ *           alpha 随全局警报时钟正弦振荡，频率与异常等级挂钩。
+ * ===================================================================== */
+
+const canvas = document.getElementById('renderCanvas');
+const engine = new BABYLON.Engine(canvas, true, { stencil: true, antialias: true });
+
+/* ---------- 可复现的伪随机（种子固定 → 报警时序可复现，便于验收截图） ---------- */
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const rnd = mulberry32(0x5EED07);
+
+/* ============================ 温度 → 颜色映射 ============================ */
+const T_WARN = 70;    // 告警阈值：超过即离开冷青色区
+const T_CRIT = 95;    // 严重阈值：品红 → 橙红
+const T_MAX  = 120;   // 映射上限（颜色/强度截断）：收紧区间让严重区真正落到橙红
+
+const CYAN    = new BABYLON.Color3(0x00 / 255, 0xE5 / 255, 0xFF / 255); // #00e5ff 正常·冷青
+const MAGENTA = new BABYLON.Color3(0xFF / 255, 0x2B / 255, 0xD6 / 255); // #ff2bd6 超阈·品红
+const ORANGE  = new BABYLON.Color3(0xFF / 255, 0x4D / 255, 0x00 / 255); // #ff4d00 严重·橙红
+
+const _heat = { r: 0, g: 0, b: 0, intensity: 0.5 };   // 映射暂存，避免每 tick 分配对象
+const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
+
+function severityOf(t) { return t >= T_CRIT ? 2 : t >= T_WARN ? 1 : 0; }
+
+/* 温度 → (色相, 强度)。纯查表+插值，写入 _heat 暂存对象。 */
+function heatColor(t, simTime, phase) {
+  if (t <= T_WARN) {                       // 正常区：冷青，强度随温度轻微爬升
+    const k = clamp01((t - 25) / (T_WARN - 25));
+    _heat.r = CYAN.r; _heat.g = CYAN.g; _heat.b = CYAN.b;
+    _heat.intensity = 0.34 + 0.10 * k;
+  } else if (t <= T_CRIT) {                // 告警区：青 → 品红
+    // 色相在 8°C 窄带内走完青→品红：过阈即读品红，
+    // 避免长过渡带把告警件读成蓝紫/发白
+    const k = clamp01((t - T_WARN) / 8);
+    _heat.r = CYAN.r + (MAGENTA.r - CYAN.r) * k;
+    _heat.g = CYAN.g + (MAGENTA.g - CYAN.g) * k;
+    _heat.b = CYAN.b + (MAGENTA.b - CYAN.b) * k;
+    _heat.intensity = 0.70 + 0.22 * k;
+  } else {                                 // 严重区：品红 → 橙红（强度 >1 喂给 bloom/glow）
+    const k = clamp01((t - T_CRIT) / (T_MAX - T_CRIT));
+    _heat.r = MAGENTA.r + (ORANGE.r - MAGENTA.r) * k;
+    // 蓝通道快落、绿通道缓落：让严重区更快读作“橙红”而非粉白
+    _heat.g = MAGENTA.g + (ORANGE.g - MAGENTA.g) * Math.pow(k, 0.7);
+    _heat.b = MAGENTA.b + (ORANGE.b - MAGENTA.b) * Math.pow(k, 1.2);
+    _heat.intensity = 1.00 + 0.50 * k;
+  }
+  if (t > T_WARN) {                        // 异常部件叠加高频抖动，模拟“灼烧”闪烁
+    _heat.intensity *= 0.90 + 0.14 * Math.abs(Math.sin(simTime * (6 + 2 * severityOf(t)) + phase));
+  }
+  return _heat;
+}
+
+/* ============================ 警报线框 Shader ============================ */
+/* 顶点：仅变换位置。片元：alpha 随“全局警报时钟 uTime”正弦振荡，
+ * 频率 uFreq 由异常等级决定（等级1 → 2.2Hz 缓脉冲；等级2 → 5.2Hz 急脉冲）。 */
+BABYLON.Effect.ShadersStore['alarmWireVertexShader'] = [
+  'attribute vec3 position;',
+  'uniform mat4 worldViewProjection;',
+  'void main(void) {',
+  '    gl_Position = worldViewProjection * vec4(position, 1.0);',
+  '}'
+].join('\n');
+
+BABYLON.Effect.ShadersStore['alarmWireFragmentShader'] = [
+  'uniform float uTime;',   // 全局警报时钟（秒），每帧统一写入所有激活材质
+  'uniform float uFreq;',   // 脉冲频率(Hz)，与异常等级挂钩
+  'uniform float uPhase;',  // 部件相位偏移，避免所有线框同步闪烁
+  'uniform vec3  uColor;',  // 当前热力色（青→品红→橙红，与 emissive 同步）
+  'void main(void) {',
+  '    float pulse = 0.5 + 0.5 * sin(uTime * uFreq * 6.2831853 + uPhase);',
+  '    float alpha = 0.14 + 0.52 * pulse;',             // 线框 alpha 正弦振荡（压低：读作线而非面）
+  '    vec3  col   = uColor * (0.70 + 0.80 * pulse);',  // 峰值提亮，便于 bloom 捕获
+  '    gl_FragColor = vec4(col, alpha);',
+  '}'
+].join('\n');
+
+function makeWireMaterial(scene, id) {
+  const m = new BABYLON.ShaderMaterial('wireMat_' + id, scene,
+    { vertex: 'alarmWire', fragment: 'alarmWire' },
+    {
+      attributes: ['position'],
+      uniforms: ['worldViewProjection', 'uTime', 'uFreq', 'uPhase', 'uColor'],
+      needAlphaBlending: true          // 进入透明队列，alpha 振荡才能生效
+    });
+  m.backFaceCulling = false;           // 线框双面可见
+  m.wireframe = true;                  // Material 基类 wireframe → fillMode=WireFrameFillMode，按 GL_LINES 绘制
+  m.setFloat('uTime', 0);
+  m.setFloat('uFreq', 2.2);
+  m.setFloat('uPhase', rnd() * 6.2831853);
+  m.setColor3('uColor', CYAN);
+  return m;
+}
+
+/* ================================ 场景 ================================ */
+function buildScene() {
+  const scene = new BABYLON.Scene(engine);
+  // 极暗蓝黑底色（规格指定值）
+  scene.clearColor = new BABYLON.Color4(0.03, 0.04, 0.08, 1);
+
+  // 低密度指数雾：远景沉入底色，强化“暗厂房”纵深
+  scene.fogMode = BABYLON.Scene.FOGMODE_EXP2;
+  scene.fogDensity = 0.016;   // 让 240 宽地面的边缘溶进底色，不露硬地平线
+  scene.fogColor = new BABYLON.Color3(0.03, 0.04, 0.08);
+
+  /* ---------- 相机：ArcRotateCamera 低角度俯视机组 ---------- */
+  const aspect0 = engine.getRenderWidth() / Math.max(1, engine.getRenderHeight());
+  const camera = new BABYLON.ArcRotateCamera('cam',
+    -Math.PI / 2 + 0.42,   // alpha：从 -Z 侧偏向 +X（泵端）观察
+    1.24,                  // beta：略高于水平线的俯视角（低角度俯视）
+    aspect0 < 0.8 ? 20.5 : 13.8,
+    new BABYLON.Vector3(0.3, 2.0, 0), scene);
+  camera.fov = aspect0 < 0.8 ? 1.0 : 0.8;   // 窄屏加宽视场，避免机组横向裁切
+  camera.attachControl(canvas, true);
+  camera.lowerRadiusLimit = 6.5;
+  camera.upperRadiusLimit = 30;
+  camera.lowerBetaLimit = 0.55;
+  camera.upperBetaLimit = 1.50;
+  camera.wheelDeltaPercentage = 0.02;
+  camera.panningSensibility = 0;       // 锁定平移，保持机组始终在画面中心
+
+  /* ---------- 环境反射（PBR 金属质感必需，本地 .env 预滤波数据） ---------- */
+  scene.environmentTexture = BABYLON.CubeTexture.CreateFromPrefilteredData(
+    'assets/environmentSpecular.env', scene);
+  scene.environmentIntensity = 0.25;  // 压暗：金属只留微弱冷反射，主角是 emissive
+
+  /* ---------- 灯光：整体压暗到“暗厂房”量级，靠 emissive + glow 主导画面。
+   * 注意：bloomThreshold 只有 0.1，受光面亮度必须压在 ~0.1 以下，
+   * 否则漫反射也会起晕、整幅发灰（上一版首屏过曝的根因）。 ---------- */
+  const hemi = new BABYLON.HemisphericLight('hemi', new BABYLON.Vector3(0, 1, 0), scene);
+  hemi.intensity = 0.05;
+  hemi.diffuse = new BABYLON.Color3(0.55, 0.65, 0.90);
+  hemi.groundColor = new BABYLON.Color3(0.08, 0.09, 0.14);
+
+  const key = new BABYLON.DirectionalLight('key', new BABYLON.Vector3(-0.55, -1, 0.45), scene);
+  key.position = new BABYLON.Vector3(7, 12, -6);
+  key.intensity = 0.55;
+  key.diffuse = new BABYLON.Color3(0.80, 0.87, 1.00);
+
+  const cyanAccent = new BABYLON.PointLight('cyanAccent', new BABYLON.Vector3(1.3, 3.4, -3.0), scene);
+  cyanAccent.diffuse = new BABYLON.Color3(0.10, 0.80, 1.00);
+  cyanAccent.intensity = 3.5; cyanAccent.range = 10;
+
+  const magentaRim = new BABYLON.PointLight('magentaRim', new BABYLON.Vector3(-6.0, 3.6, 3.8), scene);
+  magentaRim.diffuse = new BABYLON.Color3(1.00, 0.20, 0.75);
+  magentaRim.intensity = 5; magentaRim.range = 12;
+
+  /* ---------- GlowLayer：暗场景中异常部件“烧”出光晕 ----------
+   * blurKernelSize: 64 → 光晕模糊核（像素），越大光晕越柔越宽；
+   * intensity: 0.8    → 光晕整体亮度倍率，0.8 保证亮而不糊、暗件不发光。
+   * GlowLayer 自动从各材质 emissive 提取光源，emissiveColor>1 的区域晕得最亮。 */
+  const glow = new BABYLON.GlowLayer('glow', scene, { blurKernelSize: 64 });
+  glow.intensity = 0.8;
+
+  /* ---------- 地面与氛围 ---------- */
+  const ground = BABYLON.MeshBuilder.CreateGround('ground', { width: 240, height: 240 }, scene);
+  const matGround = new BABYLON.PBRMaterial('matGround', scene);
+  matGround.albedoColor = new BABYLON.Color3(0.045, 0.05, 0.07);
+  matGround.metallic = 0.35; matGround.roughness = 0.55;
+  ground.material = matGround;
+  ground.isPickable = false;
+
+  // 定色装饰材质（不参与温度映射，只作赛博朋克氛围光带）
+  function trimMaterial(name, color, gain) {
+    const m = new BABYLON.PBRMaterial(name, scene);
+    m.albedoColor = new BABYLON.Color3(0.02, 0.02, 0.03);
+    m.emissiveColor = color.scale(gain);
+    m.metallic = 0; m.roughness = 1;
+    m.disableLighting = true;
+    return m;
+  }
+  const matStrip = trimMaterial('matStrip', CYAN, 0.60);   // 撬块边灯带
+  const matRing  = trimMaterial('matRing',  CYAN, 0.45);   // 地面光环
+  const matFace  = trimMaterial('matFace',  CYAN, 0.90);   // 仪表面盘
+  const matBeacon= trimMaterial('matBeacon',new BABYLON.Color3(1, 0.55, 0.10), 1.1); // 柜顶警示灯
+
+  const floorRing = BABYLON.MeshBuilder.CreateTorus('floorRing', { diameter: 15, thickness: 0.05, tessellation: 96 }, scene);
+  floorRing.position.y = 0.03; floorRing.material = matRing; floorRing.isPickable = false;
+
+  /* ============================ 机组建模 ============================
+   * 每个“受监测部件” = 主体网格 + 专属 PBRMaterial + 预克隆 wireframe。
+   * 装饰细节共享主体材质、挂到根节点（不被 wireframe 克隆）。 */
+  const root = new BABYLON.TransformNode('root', scene);
+  const parts = [];
+
+  function steel(name, albedo, metallic, roughness) {
+    const m = new BABYLON.PBRMaterial(name, scene);
+    m.albedoColor = albedo; m.metallic = metallic; m.roughness = roughness;
+    return m;
+  }
+  const ALBEDO_DARK  = new BABYLON.Color3(0.13, 0.14, 0.17);
+  const ALBEDO_MID   = new BABYLON.Color3(0.22, 0.23, 0.27);
+  const ALBEDO_CAB   = new BABYLON.Color3(0.10, 0.12, 0.16);
+  const ALBEDO_COPPER= new BABYLON.Color3(0.45, 0.28, 0.18);
+
+  /* 注册一个受监测热力部件 */
+  function thermalPart(id, label, mesh, opts) {
+    // 复用调用方传入的钢材质作为部件专属材质：共享该材质的装饰件
+    // （环筋/排气管/法兰/手轮等）因此天然跟随热力映射，
+    // 避免“主体烧红、装饰件发黑”的割裂感。
+    const mat = mesh.material || new BABYLON.PBRMaterial('mat_' + id, scene);
+    mat.albedoColor = opts.albedo;                 // ← 只创建时设置一次，之后永不修改
+    mat.metallic = opts.metallic; mat.roughness = opts.roughness;
+    mat.emissiveColor = new BABYLON.Color3(0, 0, 0); // 初值交给第一帧数据映射写入
+    mesh.material = mat;
+    mesh.isPickable = false;
+
+    // 预克隆 wireframe 叠层（运行时只切换 enabled，不重建网格/材质）
+    const wire = mesh.clone('wire_' + id, mesh.parent, true); // doNotCloneChildren=true
+    const wireMat = makeWireMaterial(scene, id);
+    wire.material = wireMat;
+    wire.scaling.set(mesh.scaling.x * 1.05, mesh.scaling.y * 1.05, mesh.scaling.z * 1.05);
+    wire.isPickable = false;
+    wire.setEnabled(false);
+
+    const p = {
+      id, label, mesh, mat, wire, wireMat,
+      base: opts.base, waveAmp: opts.waveAmp ?? 2.0,
+      waveFreq: 0.3 + rnd() * 0.6, wavePhase: rnd() * 6.283,
+      gain: opts.gain, temp: opts.base, anomaly: null,
+      anomalyChance: opts.anomalyChance ?? 0.03,
+      _wireColor: new BABYLON.Color3(0, 0.9, 1),
+      el: null, elDot: null, elTp: null, lastSev: -1
+    };
+    parts.push(p);
+    return p;
+  }
+
+  const B = BABYLON.MeshBuilder;
+  function addBox(name, w, h, d, x, y, z, mat) {
+    const m = B.CreateBox(name, { width: w, height: h, depth: d }, scene);
+    m.position.set(x, y, z); m.material = mat; m.parent = root; m.isPickable = false;
+    return m;
+  }
+  function addCyl(name, dia, h, x, y, z, mat, rotZ, rotX, diaTop, diaBottom) {
+    const o = { diameter: dia, height: h, tessellation: 28 };
+    if (diaTop !== undefined) { o.diameterTop = diaTop; o.diameterBottom = diaBottom; }
+    const m = B.CreateCylinder(name, o, scene);
+    m.position.set(x, y, z);
+    if (rotZ) m.rotation.z = rotZ;
+    if (rotX) m.rotation.x = rotX;
+    m.material = mat; m.parent = root; m.isPickable = false;
+    return m;
+  }
+  function addTorus(name, dia, thick, x, y, z, mat, rotZ, rotX) {
+    const m = B.CreateTorus(name, { diameter: dia, thickness: thick, tessellation: 48 }, scene);
+    m.position.set(x, y, z);
+    if (rotZ) m.rotation.z = rotZ;
+    if (rotX) m.rotation.x = rotX;
+    m.material = mat; m.parent = root; m.isPickable = false;
+    return m;
+  }
+
+  /* ---- 1. 撬块底座（skid） ---- */
+  const matSkid = steel('steelSkid', ALBEDO_DARK, 0.85, 0.50);
+  const skid = addBox('skidBase', 11, 0.5, 5, 0, 0.25, 0, matSkid);
+  thermalPart('skid', 'BASE SKID', skid, { albedo: ALBEDO_DARK, metallic: 0.85, roughness: 0.50, base: 31, gain: 0.30, anomalyChance: 0.012 });
+  addBox('railA', 11.6, 0.28, 0.44, 0, 0.14,  2.32, matSkid);
+  addBox('railB', 11.6, 0.28, 0.44, 0, 0.14, -2.32, matSkid);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1])
+    addBox('pad', 0.5, 0.12, 0.5, sx * 5.0, 0.56, sz * 2.0, matSkid);
+  addBox('stripA', 11.3, 0.05, 0.09, 0, 0.53,  2.44, matStrip); // 定色灯带（装饰）
+  addBox('stripB', 11.3, 0.05, 0.09, 0, 0.53, -2.44, matStrip);
+
+  /* ---- 2. 涡轮/驱动机（卧式缸体 + 散热环筋 + 进气锥 + 排汽管） ---- */
+  const matTurbine = steel('steelTurbine', ALBEDO_MID, 0.90, 0.38);
+  const housing = addCyl('turbineHousing', 2.4, 3.4, -3.0, 1.95, 0, matTurbine, Math.PI / 2);
+  thermalPart('turbine', 'TURBINE HOUSING', housing, { albedo: ALBEDO_MID, metallic: 0.90, roughness: 0.38, base: 46, gain: 0.42, anomalyChance: 0.035 });
+  for (const fx of [-4.3, -3.7, -3.1, -2.5, -1.9])
+    addTorus('fin', 2.62, 0.075, fx, 1.95, 0, matTurbine, Math.PI / 2);
+  addCyl('intakeCone', 2.3, 0.7, -5.05, 1.95, 0, matTurbine, Math.PI / 2, 0, 1.1, 2.3); // 进气铃（窄端朝 -X）
+  addBox('junctionBox', 0.8, 0.45, 0.7, -2.6, 3.30, 0, matTurbine);
+  // 排汽管：直立段 + 90° 弯头 + 水平段（CreateTube 一条路径成型）
+  const exPath = [new BABYLON.Vector3(-3.6, 2.90, 0), new BABYLON.Vector3(-3.6, 4.20, 0)];
+  for (let i = 1; i <= 8; i++) {           // 弯头圆弧：圆心(-4.15,4.20) 半径0.55，θ:0°→90°
+    const th = (i / 8) * Math.PI / 2;
+    exPath.push(new BABYLON.Vector3(-4.15 + 0.55 * Math.cos(th), 4.20 + 0.55 * Math.sin(th), 0));
+  }
+  exPath.push(new BABYLON.Vector3(-5.05, 4.75, 0));
+  const exhaust = B.CreateTube('exhaustPipe', { path: exPath, radius: 0.24, tessellation: 16, cap: BABYLON.Mesh.CAP_ALL }, scene);
+  exhaust.material = matTurbine; exhaust.parent = root; exhaust.isPickable = false;
+
+  /* ---- 3. 联轴器护罩 ---- */
+  const matGuard = steel('steelGuard', ALBEDO_DARK, 0.80, 0.45);
+  const guard = addCyl('couplingGuard', 1.35, 1.0, -0.85, 1.95, 0, matGuard, Math.PI / 2);
+  thermalPart('guard', 'COUPLING GUARD', guard, { albedo: ALBEDO_DARK, metallic: 0.80, roughness: 0.45, base: 52, gain: 0.50, anomalyChance: 0.030 });
+  addTorus('guardRibA', 1.45, 0.06, -1.20, 1.95, 0, matGuard, Math.PI / 2);
+  addTorus('guardRibB', 1.45, 0.06, -0.50, 1.95, 0, matGuard, Math.PI / 2);
+
+  /* ---- 4. 泵壳（蜗壳）+ 喉管 + 底座 ---- */
+  const matCasing = steel('steelCasing', ALBEDO_MID, 0.90, 0.35);
+  const casing = B.CreateSphere('pumpCasing', { diameter: 2.7, segments: 32 }, scene);
+  casing.position.set(1.3, 1.95, 0); casing.scaling.z = 0.82;   // 轻微压扁的蜗壳体
+  casing.material = matCasing; casing.parent = root; casing.isPickable = false;
+  thermalPart('casing', 'PUMP CASING', casing, { albedo: ALBEDO_MID, metallic: 0.90, roughness: 0.35, base: 57, gain: 0.45, anomalyChance: 0.050 });
+  addCyl('throat', 0.78, 0.6, 1.3, 3.15, 0, matCasing);
+  addBox('casingPedestal', 1.4, 0.55, 1.2, 1.3, 0.75, 0, matSkid);
+
+  /* ---- 5. 出口管（立管 + 弯头 + 水平段 + 法兰） ---- */
+  const matDischarge = steel('steelDischarge', ALBEDO_MID, 0.90, 0.40);
+  const dpPath = [new BABYLON.Vector3(1.3, 3.30, 0), new BABYLON.Vector3(1.3, 4.35, 0)];
+  for (let i = 1; i <= 8; i++) {           // 弯头圆弧：圆心(1.95,4.35) 半径0.65，θ:180°→90°
+    const th = Math.PI - (i / 8) * Math.PI / 2;
+    dpPath.push(new BABYLON.Vector3(1.95 + 0.65 * Math.cos(th), 4.35 + 0.65 * Math.sin(th), 0));
+  }
+  dpPath.push(new BABYLON.Vector3(3.85, 5.00, 0));
+  const discharge = B.CreateTube('dischargePipe', { path: dpPath, radius: 0.30, tessellation: 20, cap: BABYLON.Mesh.CAP_ALL }, scene);
+  discharge.material = matDischarge; discharge.parent = root; discharge.isPickable = false;
+  thermalPart('discharge', 'DISCHARGE PIPE', discharge, { albedo: ALBEDO_MID, metallic: 0.90, roughness: 0.40, base: 47, gain: 0.42, anomalyChance: 0.030 });
+  addCyl('dischargeFlange', 0.9, 0.12, 3.90, 5.00, 0, matDischarge, Math.PI / 2);
+
+  /* ---- 6. 入口管（横管 + 双法兰 + 下弯入口） ---- */
+  const matInlet = steel('steelInlet', ALBEDO_DARK, 0.88, 0.42);
+  const inlet = addCyl('inletPipe', 0.66, 2.0, 3.6, 1.95, 0, matInlet, Math.PI / 2);
+  thermalPart('inlet', 'INLET PIPE', inlet, { albedo: ALBEDO_DARK, metallic: 0.88, roughness: 0.42, base: 39, gain: 0.42, anomalyChance: 0.025 });
+  addCyl('inletFlangeA', 1.0, 0.12, 2.75, 1.95, 0, matInlet, Math.PI / 2);
+  addCyl('inletFlangeB', 1.0, 0.12, 4.45, 1.95, 0, matInlet, Math.PI / 2);
+  const elbow = B.CreateSphere('inletElbow', { diameter: 0.78, segments: 20 }, scene);
+  elbow.position.set(4.6, 1.95, 0); elbow.material = matInlet; elbow.parent = root; elbow.isPickable = false;
+  addCyl('inletDown', 0.66, 1.5, 4.6, 1.20, 0, matInlet);
+
+  /* ---- 7. 出口阀（阀体 + 侧向阀盖/手轮，手轮面朝相机） ---- */
+  const matValve = steel('steelValve', ALBEDO_MID, 0.92, 0.32);
+  const valve = addCyl('valveBody', 1.05, 0.55, 1.3, 3.85, 0, matValve);
+  thermalPart('valve', 'DISCHARGE VALVE', valve, { albedo: ALBEDO_MID, metallic: 0.92, roughness: 0.32, base: 54, gain: 0.50, anomalyChance: 0.045 });
+  addCyl('valveBonnet', 0.42, 0.5, 1.3, 3.85, -0.40, matValve, 0, Math.PI / 2);
+  addCyl('valveStem', 0.09, 0.55, 1.3, 3.85, -0.85, matValve, 0, Math.PI / 2);
+  addTorus('handWheel', 0.95, 0.08, 1.3, 3.85, -1.12, matValve, 0, Math.PI / 2);
+  addBox('spokeA', 0.88, 0.05, 0.05, 1.3, 3.85, -1.12, matValve);
+  addBox('spokeB', 0.05, 0.88, 0.05, 1.3, 3.85, -1.12, matValve);
+
+  /* ---- 8. 蓄能罐（立式 + 封头 + 铜箍 + 液位灯带） ---- */
+  const matTank = steel('steelTank', ALBEDO_DARK, 0.88, 0.40);
+  const tank = addCyl('accumulatorTank', 1.5, 3.0, 4.35, 2.0, 1.55, matTank);
+  thermalPart('tank', 'ACCUMULATOR', tank, { albedo: ALBEDO_DARK, metallic: 0.88, roughness: 0.40, base: 43, gain: 0.42, anomalyChance: 0.025 });
+  const dome = B.CreateSphere('tankDome', { diameter: 1.5, segments: 24 }, scene);
+  dome.position.set(4.35, 3.50, 1.55); dome.scaling.y = 0.45; dome.material = matTank; dome.parent = root; dome.isPickable = false;
+  addTorus('tankBandA', 1.56, 0.07, 4.35, 1.20, 1.55, steel('copper', ALBEDO_COPPER, 1.0, 0.35));
+  addTorus('tankBandB', 1.56, 0.07, 4.35, 2.80, 1.55, steel('copper2', ALBEDO_COPPER, 1.0, 0.35));
+  addBox('sightGlass', 0.08, 2.2, 0.08, 4.35, 2.0, 0.78, matStrip);
+
+  /* ---- 9. 控制柜 + HMI 屏 + 警示灯 ---- */
+  const matCab = steel('steelCab', ALBEDO_CAB, 0.60, 0.60);
+  const cab = addBox('controlCabinet', 1.7, 2.6, 0.8, 4.55, 1.8, -1.55, matCab);
+  thermalPart('cabinet', 'CONTROL CABINET', cab, { albedo: ALBEDO_CAB, metallic: 0.60, roughness: 0.60, base: 44, gain: 0.35, anomalyChance: 0.020 });
+  const screen = addBox('hmiScreen', 1.25, 0.85, 0.06, 4.55, 2.35, -1.98, null);
+  thermalPart('screen', 'HMI SCREEN', screen, { albedo: new BABYLON.Color3(0.02, 0.05, 0.08), metallic: 0.1, roughness: 0.2, base: 38, gain: 0.85, anomalyChance: 0.030 });
+  addCyl('beaconStem', 0.08, 0.25, 4.55, 3.22, -1.55, matCab);
+  const beacon = B.CreateSphere('beacon', { diameter: 0.24, segments: 16 }, scene);
+  beacon.position.set(4.55, 3.42, -1.55); beacon.material = matBeacon; beacon.parent = root; beacon.isPickable = false;
+
+  /* ---- 10. 入口压力表（立表 + 定色表盘） ---- */
+  const matGauge = steel('steelGauge', ALBEDO_MID, 0.90, 0.30);
+  addCyl('gaugeStem', 0.08, 0.35, 3.15, 2.42, 0, matGauge);
+  const gauge = addCyl('pressureGauge', 0.5, 0.13, 3.15, 2.68, 0, matGauge, 0, Math.PI / 2);
+  thermalPart('gauge', 'PRESSURE GAUGE', gauge, { albedo: ALBEDO_MID, metallic: 0.90, roughness: 0.30, base: 45, gain: 0.60, anomalyChance: 0.040 });
+  addCyl('gaugeFace', 0.40, 0.03, 3.15, 2.68, -0.08, matFace, 0, Math.PI / 2);
+
+  /* ---------- 预置两个“已异常”状态：保证首帧即可验收报警视觉 ---------- */
+  const byId = {};
+  for (const p of parts) byId[p.id] = p;
+  byId.casing.anomaly  = { level: 2, remain: 8.0, target: 116 }; byId.casing.temp  = 115;
+  byId.turbine.anomaly = { level: 1, remain: 6.5, target: 84 };  byId.turbine.temp = 81;
+  byId.valve.anomaly   = { level: 1, remain: 5.0, target: 78 };  byId.valve.temp   = 75;
+
+  /* ---------- HUD 行构建 ---------- */
+  const rowsEl = document.getElementById('rows');
+  for (const p of parts) {
+    const row = document.createElement('div'); row.className = 'row';
+    const dot = document.createElement('span'); dot.className = 'dot sev0';
+    const nm  = document.createElement('span'); nm.className = 'nm'; nm.textContent = p.label;
+    const tp  = document.createElement('span'); tp.className = 'tp'; tp.textContent = p.temp.toFixed(1);
+    row.append(dot, nm, tp); rowsEl.appendChild(row);
+    p.elDot = dot; p.elTp = tp;
+  }
+  const statusText = document.getElementById('statusText');
+
+  /* ============================ 30Hz 数据模拟 ============================ */
+  const SIM_HZ = 30, SIM_DT = 1 / SIM_HZ;
+  let simAcc = 0, simTime = 0, clock = 0;
+
+  function updateSim(dt) {
+    simTime += dt;
+    let maxSev = 0;
+    for (const p of parts) {
+      /* 异常状态机：随机起火 → 持续数秒 → 自行冷却 */
+      if (p.anomaly) {
+        p.anomaly.remain -= dt;
+        if (p.anomaly.remain <= 0) p.anomaly = null;
+      } else if (rnd() < p.anomalyChance * dt) {
+        const level = rnd() < 0.35 ? 2 : 1;
+        p.anomaly = {
+          level,
+          remain: (level === 1 ? 4 : 5) + rnd() * 4,
+          target: level === 1 ? 74 + rnd() * 16 : 98 + rnd() * 22
+        };
+      }
+      /* 目标温度 = 基线 + 慢 drift 波；异常时被异常目标拉走 */
+      let target = p.base + p.waveAmp * Math.sin(simTime * p.waveFreq + p.wavePhase);
+      if (p.anomaly) target = p.anomaly.target;
+      /* 一阶滞后：温度逼近目标（异常升温快、冷却慢） */
+      p.temp += (target - p.temp) * Math.min(1, dt * (p.anomaly ? 1.6 : 0.55));
+
+      /* 数据 → 材质：只写 emissiveColor 的 RGB 引用（.set 原地写入，
+       * 不重建材质、不新建 Color3、绝不触碰 albedoColor） */
+      const c = heatColor(p.temp, simTime, p.wavePhase);
+      // 异常期整体提亮 emissive：让“烧红”的主体压过 wireframe 叠层，
+      // 否则稀疏线框的部件（排气管/接线盒）会露出发暗的本体
+      const g = c.intensity * p.gain * (severityOf(p.temp) > 0 ? 1.4 : 1.0);
+      p.mat.emissiveColor.set(c.r * g, c.g * g, c.b * g);
+
+      /* 线框叠层：等级≥1 才启用；脉冲频率与等级挂钩 */
+      const sev = severityOf(p.temp);
+      p.wire.setEnabled(sev > 0);
+      if (sev > 0) {
+        p.wireMat.setFloat('uFreq', sev === 1 ? 2.2 : 5.2);
+        p._wireColor.set(c.r, c.g, c.b);
+        p.wireMat.setColor3('uColor', p._wireColor);
+      }
+
+      /* HUD：温度文本每 tick 更新；颜色类只在等级变化时切换 */
+      p.elTp.textContent = p.temp.toFixed(1);
+      if (sev !== p.lastSev) {
+        p.elDot.className = 'dot sev' + sev;
+        p.elTp.className = 'tp' + (sev > 0 ? ' sev' + sev : '');
+        p.lastSev = sev;
+      }
+      if (sev > maxSev) maxSev = sev;
+    }
+    statusText.className = 'sev' + maxSev;
+    statusText.textContent = maxSev === 0 ? 'NOMINAL' : maxSev === 1 ? 'WARNING' : 'CRITICAL';
+  }
+
+  /* ---------- 每帧驱动：onBeforeRenderObservable ----------
+   * ① 累加器把数据模拟锁到 30Hz（与渲染帧率解耦，低帧率下也不丢步）；
+   * ② 每帧只向“已激活”的线框材质写全局警报时钟 uTime（几次 float 上传，开销可忽略）。 */
+  scene.onBeforeRenderObservable.add(() => {
+    const dt = Math.min(engine.getDeltaTime() / 1000, 0.1);
+    clock += dt;
+    simAcc += dt;
+    let guard = 0;
+    while (simAcc >= SIM_DT && guard++ < 4) { simAcc -= SIM_DT; updateSim(SIM_DT); }
+    for (const p of parts) if (p.wire.isEnabled()) p.wireMat.setFloat('uTime', clock);
+  });
+
+  return { scene, camera, parts };
+}
+
+const twin = buildScene();
+const { scene, camera, parts } = twin;
+
+/* ===================== 后处理：DefaultRenderingPipeline =====================
+ * hdr=true：半浮点渲染目标，允许 emissiveColor>1 的高亮进入 bloom。
+ * bloomThreshold=0.1： luminance 阈值压到极低——连微弱的冷青 emissive 也会起晕，
+ *   异常部件（强度 1.5~2.4）则晕得强烈，形成“暗场景烧光”的层次。
+ * chromaticAberration：规格要求强度 0.5–1.0 的极轻微色差，
+ *   取 0.8（默认值 30 的 1/37），画面边缘 RGB 微错位 = “监控信号略微失真”。
+ * grain/vignette：极淡动态颗粒 + 暗角，补全 CCTV 质感。 */
+const pipeline = new BABYLON.DefaultRenderingPipeline('monitorPipeline', true, scene, [camera]);
+pipeline.fxaaEnabled = true;
+pipeline.samples = 1;                    // MSAA 交给 FXAA，省性能
+
+pipeline.bloomEnabled = true;
+pipeline.bloomThreshold = 0.1;           // 极低阈值：捕获微弱 emissive 辉光
+  pipeline.bloomWeight = 0.24;             // bloom 混合权重（压暗后收一点，防整幅发灰）
+pipeline.bloomKernel = 64;               // bloom 模糊核
+pipeline.bloomScale = 0.5;               // 半分辨率 bloom：柔且便宜
+
+pipeline.chromaticAberrationEnabled = true;
+pipeline.chromaticAberration.aberrationAmount = 0.8;  // 规格区间 0.5–1.0 内取 0.8
+
+pipeline.grainEnabled = true;
+pipeline.grain.intensity = 5.5;          // 极淡动态颗粒
+pipeline.grain.animated = true;
+
+  pipeline.imageProcessing.exposure = 0.9;
+  pipeline.imageProcessing.contrast = 1.3;
+pipeline.imageProcessing.toneMappingEnabled = true;   // HDR 高光滚降，防止橙红区死白
+pipeline.imageProcessing.vignetteEnabled = true;
+  pipeline.imageProcessing.vignetteWeight = 1.9;        // 轻暗角，视线聚到机组
+
+/* ============================ 材质预热 + 启动 ============================
+ * executeWhenReady（环境贴图就绪）后：临时启用全部 wireframe 渲染一帧，
+ * 强制 ShaderMaterial/PBR 着色器完成编译，之后立即全部隐藏。
+ * 这样运行中首次触发报警时不会出现编译卡顿。 */
+scene.executeWhenReady(() => {
+  for (const p of parts) p.wire.setEnabled(true);
+  scene.render();                        // 全量编译一次着色器（含全部线框 ShaderMaterial）
+  for (const p of parts) p.wire.setEnabled(false);
+  scene.render();                        // 再渲染一帧干净画面，随后交给渲染循环
+  engine.runRenderLoop(() => scene.render());
+});
+
+/* 视口比例突变（横屏↔窄屏）时重新取景，避免机组被裁切 */
+window.addEventListener('resize', () => {
+  engine.resize();
+  const aspect = engine.getRenderWidth() / Math.max(1, engine.getRenderHeight());
+  const narrow = aspect < 0.8;
+  if (narrow !== (camera.radius > 15)) {
+    camera.radius = narrow ? 20.5 : 13.8;
+    camera.beta = narrow ? 1.12 : 1.24;
+    camera.fov = narrow ? 1.0 : 0.8;
+  }
+});
+</script>
+</body>
+</html>

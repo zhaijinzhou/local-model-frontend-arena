@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>机械鲸 · Machaena Cetus</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #04080f; }
+  #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+  #loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    color: #8fb8d4; font: 14px/1.6 system-ui, sans-serif; background: #04080f; z-index: 10; letter-spacing: .2em; }
+  #title { position: fixed; top: 14px; left: 18px; color: #cfe3f2; z-index: 5; pointer-events: none;
+    font: 600 15px/1.3 system-ui, sans-serif; letter-spacing: .12em; text-shadow: 0 1px 8px rgba(0,0,0,.8); }
+  #title small { display: block; font-weight: 400; font-size: 11px; color: #7d99ad; letter-spacing: .28em; margin-top: 3px; }
+  #panel { position: fixed; left: 14px; bottom: 14px; z-index: 5; width: 232px; padding: 12px 14px 10px;
+    background: rgba(7,13,21,.82); border: 1px solid rgba(120,180,220,.22); border-radius: 10px;
+    color: #cfe3f2; font: 12px/1.5 system-ui, sans-serif; backdrop-filter: blur(6px);
+    box-shadow: 0 6px 24px rgba(0,0,0,.45); }
+  #panel h3 { margin: 0 0 8px; font-size: 12px; letter-spacing: .22em; color: #9fc4dd; font-weight: 600; }
+  .row { display: flex; align-items: center; gap: 8px; margin: 5px 0; }
+  .row label { flex: 0 0 62px; color: #a8c4d8; }
+  .row input[type=range] { flex: 1; accent-color: #57b8d8; height: 3px; }
+  .row output { flex: 0 0 32px; text-align: right; color: #79e0ff; font-variant-numeric: tabular-nums; }
+  #hint { margin-top: 8px; color: #5f7d92; font-size: 10.5px; letter-spacing: .05em; }
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="loading">正在锻造机械鲸 …</div>
+<div id="title">机械鲸<small>MACHAENA CETUS · 蒸汽深渊</small></div>
+<div id="panel">
+  <h3>机 关 操 纵 台</h3>
+  <div class="row"><label>下颌开合</label><input id="s_jaw" type="range" min="0" max="1" step="0.01" value="0"><output id="v_jaw">0.00</output></div>
+  <div class="row"><label>喉咙辉光</label><input id="s_throat" type="range" min="0" max="1" step="0.01" value="0.32"><output id="v_throat">0.32</output></div>
+  <div class="row"><label>尾摆幅度</label><input id="s_swish" type="range" min="0" max="2" step="0.05" value="1"><output id="v_swish">1.00</output></div>
+  <div class="row"><label>胸鳍扑动</label><input id="s_flap" type="range" min="0" max="2" step="0.05" value="1"><output id="v_flap">1.00</output></div>
+  <div class="row"><label>虹膜亮度</label><input id="s_iris" type="range" min="0" max="1" step="0.01" value="1"><output id="v_iris">1.00</output></div>
+  <div class="row"><label>齿轮转速</label><input id="s_spin" type="range" min="0" max="3" step="0.05" value="1"><output id="v_spin">1.00</output></div>
+  <div class="row"><label>蒸汽排放</label><input id="s_steam" type="range" min="0" max="2" step="0.05" value="1"><output id="v_steam">1.00</output></div>
+  <div class="row"><label>下潜深度</label><input id="s_depth" type="range" min="-120" max="0" step="1" value="-45"><output id="v_depth">-45.00</output></div>
+  <div id="hint">拖拽旋转 · 滚轮缩放 · 右键平移</div>
+</div>
+<script>
+/* 全局兜底：任何脚本错误都显示在加载层上，避免黑屏无提示 */
+window.addEventListener("error", function (e) {
+  var el = document.getElementById("loading");
+  if (el) {
+    el.style.display = "flex";
+    el.style.letterSpacing = "0";
+    el.style.textAlign = "center";
+    el.style.padding = "0 24px";
+    el.textContent = "加载出错：" + (e.message || e.filename || "未知错误");
+  }
+});
+</script>
+<script src="vendor/babylon.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/body.js"></script>
+<script src="js/materials.js"></script>
+<script src="js/parts.js"></script>
+<script src="js/armor.js"></script>
+<script src="js/core.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

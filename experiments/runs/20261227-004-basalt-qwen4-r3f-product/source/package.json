@@ -1,0 +1,23 @@
+{
+  "name": "r3f-product-showcase",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "React Three Fiber 产品展示页：GLB 模型 + studio 环境光照 + 接触阴影 + 悬浮 + Html 参数卡 + 配色控制面板",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@react-three/drei": "^9.114.3",
+    "@react-three/fiber": "^8.17.10",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "three": "^0.169.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.2",
+    "vite": "^5.4.8"
+  }
+}

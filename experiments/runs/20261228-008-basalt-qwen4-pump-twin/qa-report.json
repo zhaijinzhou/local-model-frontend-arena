@@ -1,0 +1,74 @@
+{
+  "format": "basalt-qa/1",
+  "entry": "index.html",
+  "root": "E:\\test1\\pump-twin",
+  "out": "E:\\test1\\pump-twin-qa",
+  "ok": true,
+  "issues": [],
+  "warnings": [
+    "default: 未核验主壳径向法线；如为等长逐环外壳，请传 --hull 和 --ring。",
+    "mobile: 未核验主壳径向法线；如为等长逐环外壳，请传 --hull 和 --ring。"
+  ],
+  "views": {
+    "default": {
+      "width": 1152,
+      "height": 648,
+      "orbit": true,
+      "frame": 6,
+      "meshes": 62,
+      "active": 54,
+      "invalidMeshes": {
+        "nonfinite": 0,
+        "invalidIndex": 0
+      }
+    },
+    "side": {
+      "width": 1152,
+      "height": 648,
+      "orbit": true,
+      "frame": 13,
+      "meshes": 62,
+      "active": 54
+    },
+    "detail": {
+      "width": 1152,
+      "height": 648,
+      "orbit": true,
+      "frame": 20,
+      "meshes": 62,
+      "active": 51
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "orbit": true,
+      "frame": 7,
+      "meshes": 62,
+      "active": 54
+    }
+  },
+  "images": {
+    "default.png": "46dcc6ece5e3cc51f8b3968585cefaa17f3dac6196df4b5e7d3f031071377d7b",
+    "side.png": "57330b1aed43dd55c5e8bcce673fe59ebbe8df0e4b8378e27f29291b1a21c95a",
+    "detail.png": "2cf1fcd75a7c08f0a87350cd634683abe3483ac16805747a80dde55714149d63",
+    "mobile.png": "c3dd2c0280f08ad153cc45635ccd22e038b95cd38befe0ec3ac19abef02840e0"
+  },
+  "hull": null,
+  "manual_review_required": true,
+  "source_digest": "393b848968b5026ea6e107363a54ac037848dbd4f9e1a9bf073c33953cc52892",
+  "checked_at_ms": 1798453841965,
+  "receipt": {
+    "ok": true,
+    "root": "E:\\test1\\pump-twin",
+    "out": "E:\\test1\\pump-twin-qa",
+    "images": {
+      "default.png": "46dcc6ece5e3cc51f8b3968585cefaa17f3dac6196df4b5e7d3f031071377d7b",
+      "side.png": "57330b1aed43dd55c5e8bcce673fe59ebbe8df0e4b8378e27f29291b1a21c95a",
+      "detail.png": "2cf1fcd75a7c08f0a87350cd634683abe3483ac16805747a80dde55714149d63",
+      "mobile.png": "c3dd2c0280f08ad153cc45635ccd22e038b95cd38befe0ec3ac19abef02840e0"
+    },
+    "issues": [],
+    "source_digest": "393b848968b5026ea6e107363a54ac037848dbd4f9e1a9bf073c33953cc52892",
+    "checked_at_ms": 1798453841965
+  }
+}

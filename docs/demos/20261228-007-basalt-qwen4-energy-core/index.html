@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>机械能量核心 · Babylon.js</title>
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0a0d12; }
+  #renderCanvas { width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+  #hud {
+    position: fixed; left: 0; right: 0; bottom: 18px; text-align: center;
+    color: #9fd8ff; font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+    font-size: 14px; letter-spacing: 2px; pointer-events: none;
+    text-shadow: 0 0 8px rgba(64,180,255,.6);
+    user-select: none;
+  }
+  #title {
+    position: fixed; left: 0; right: 0; top: 20px; text-align: center;
+    color: #d7ecff; font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+    font-size: 20px; letter-spacing: 6px; pointer-events: none;
+    text-shadow: 0 0 12px rgba(64,180,255,.5);
+    user-select: none;
+  }
+</style>
+<script src="assets/babylon.js"></script>
+</head>
+<body>
+<canvas id="renderCanvas"></canvas>
+<div id="title">MECHANICAL ENERGY CORE</div>
+<div id="hud">拖拽旋转 · 滚轮缩放</div>
+<script>
+const canvas = document.getElementById('renderCanvas');
+const engine = new BABYLON.Engine(canvas, true, { stencil: true, antialias: true });
+
+function buildScene() {
+  const scene = new BABYLON.Scene(engine);
+  scene.clearColor = new BABYLON.Color4(0.03, 0.045, 0.07, 1);
+
+  // ---------- 相机：可拖拽旋转 / 缩放，空闲时自动旋转 ----------
+  const aspect0 = engine.getRenderWidth() / Math.max(1, engine.getRenderHeight());
+  const camera = new BABYLON.ArcRotateCamera('cam', -Math.PI / 2, 1.15, aspect0 < 0.8 ? 16 : 13, BABYLON.Vector3.Zero(), scene);
+  camera.attachControl(canvas, true);
+  camera.lowerRadiusLimit = 5.5;
+  camera.upperRadiusLimit = 22;
+  camera.wheelDeltaPercentage = 0.02;
+  camera.useAutoRotationBehavior = true;
+  camera.autoRotationBehavior.idleRotationSpeed = 0.18;
+  camera.autoRotationBehavior.idleRotationWaitTime = 2500;
+
+  // ---------- 环境（PBR 金属反射必需） ----------
+  scene.environmentTexture = BABYLON.CubeTexture.CreateFromPrefilteredData(
+    'assets/environmentSpecular.env', scene);
+  scene.environmentIntensity = 0.9;
+
+  // ---------- 灯光 ----------
+  const hemi = new BABYLON.HemisphericLight('hemi', new BABYLON.Vector3(0, 1, 0), scene);
+  hemi.intensity = 0.12;
+  const dir = new BABYLON.DirectionalLight('dir', new BABYLON.Vector3(-1, -2, 1.4), scene);
+  dir.position = new BABYLON.Vector3(8, 14, -10);
+  dir.intensity = 1.8;
+  const coreLight = new BABYLON.PointLight('coreLight', BABYLON.Vector3.Zero(), scene);
+  coreLight.diffuse = new BABYLON.Color3(0.25, 0.75, 1);
+  coreLight.intensity = 60;
+  coreLight.range = 30;
+
+  // ---------- 材质 ----------
+  function metal(name, albedo, rough, metallic) {
+    const m = new BABYLON.PBRMaterial(name, scene);
+    m.albedoColor = albedo;
+    m.roughness = rough;
+    m.metallic = metallic === undefined ? 1 : metallic;
+    return m;
+  }
+  const matDarkSteel = metal('darkSteel', new BABYLON.Color3(0.28, 0.30, 0.35), 0.28);
+  const matBrushed   = metal('brushed',   new BABYLON.Color3(0.58, 0.60, 0.65), 0.38);
+  const matGold      = metal('gold',      new BABYLON.Color3(0.85, 0.62, 0.25), 0.3);
+  const matCopper    = metal('copper',    new BABYLON.Color3(0.72, 0.42, 0.3),  0.38);
+
+  const matEnergy = new BABYLON.PBRMaterial('energy', scene);
+  matEnergy.albedoColor = new BABYLON.Color3(0.05, 0.2, 0.35);
+  matEnergy.emissiveColor = new BABYLON.Color3(0.15, 0.75, 1);
+  matEnergy.roughness = 0.15;
+  matEnergy.metallic = 0.1;
+
+  const matHot = new BABYLON.PBRMaterial('hot', scene);
+  matHot.albedoColor = new BABYLON.Color3(0.1, 0.1, 0.1);
+  matHot.emissiveColor = new BABYLON.Color3(1, 0.65, 0.15);
+  matHot.roughness = 0.4;
+  matHot.metallic = 0.6;
+
+  // ---------- 发光 ----------
+  const glow = new BABYLON.GlowLayer('glow', scene, { blurKernelSize: 64 });
+  glow.intensity = 0.9;
+
+  // ---------- 根节点 ----------
+  const root = new BABYLON.TransformNode('root', scene);
+
+  // ---------- 1. 中心能量球 ----------
+  const core = BABYLON.MeshBuilder.CreateSphere('core', { diameter: 2.0, segments: 48 }, scene);
+  core.material = matEnergy;
+  core.parent = root;
+
+  // 核心内部的白色高温核
+  const innerCore = BABYLON.MeshBuilder.CreateSphere('innerCore', { diameter: 1.1, segments: 32 }, scene);
+  innerCore.material = matHot;
+  innerCore.parent = core;
+
+  // ---------- 2. 能量约束笼（经纬金属条） ----------
+  const cage = new BABYLON.TransformNode('cage', scene);
+  cage.parent = root;
+  for (let i = 0; i < 6; i++) {
+    const bar = BABYLON.MeshBuilder.CreateTorus('cageBar' + i, { diameter: 2.5, thickness: 0.07, tessellation: 64 }, scene);
+    bar.rotation.y = (Math.PI / 6) * i;
+    bar.material = matBrushed;
+    bar.parent = cage;
+  }
+  const cageEq = BABYLON.MeshBuilder.CreateTorus('cageEq', { diameter: 2.5, thickness: 0.09, tessellation: 64 }, scene);
+  cageEq.material = matBrushed;
+  cageEq.parent = cage;
+
+  // ---------- 3. 双陀螺仪环 ----------
+  const gimbalA = new BABYLON.TransformNode('gimbalA', scene);
+  gimbalA.parent = root;
+  const ringA = BABYLON.MeshBuilder.CreateTorus('ringA', { diameter: 3.4, thickness: 0.14, tessellation: 96 }, scene);
+  ringA.material = matGold;
+  ringA.parent = gimbalA;
+  ringA.rotation.x = Math.PI / 2; // 立在 XY 平面
+
+  const gimbalB = new BABYLON.TransformNode('gimbalB', scene);
+  gimbalB.parent = root;
+  const ringB = BABYLON.MeshBuilder.CreateTorus('ringB', { diameter: 4.1, thickness: 0.12, tessellation: 96 }, scene);
+  ringB.material = matCopper;
+  ringB.parent = gimbalB;
+  ringB.rotation.x = Math.PI / 2;
+
+  // 环上的枢轴节点
+  for (const [node, dia] of [[gimbalA, 3.4], [gimbalB, 4.1]]) {
+    for (let s = 0; s < 4; s++) {
+      const a = s * Math.PI / 2;
+      const joint = BABYLON.MeshBuilder.CreateCylinder('joint', { height: 0.34, diameter: 0.3, tessellation: 24 }, scene);
+      joint.rotation.z = Math.PI / 2;
+      joint.position.set(Math.cos(a) * dia / 2, 0, Math.sin(a) * dia / 2);
+      joint.rotation.y = -a;
+      joint.material = matBrushed;
+      joint.parent = node;
+    }
+  }
+
+  // ---------- 4. 外部装甲：赤道大环 + 装甲板 ----------
+  const equator = new BABYLON.TransformNode('equator', scene);
+  equator.parent = root;
+  const mainRing = BABYLON.MeshBuilder.CreateTorus('mainRing', { diameter: 6.4, thickness: 0.34, tessellation: 128 }, scene);
+  mainRing.material = matDarkSteel;
+  mainRing.parent = equator;
+
+  const plateCount = 8;
+  for (let i = 0; i < plateCount; i++) {
+    const a = (i / plateCount) * Math.PI * 2;
+    const px = Math.cos(a), pz = Math.sin(a);
+
+    const plate = BABYLON.MeshBuilder.CreateBox('plate' + i, { width: 1.15, height: 2.0, depth: 0.26 }, scene);
+    plate.position.set(px * 3.55, 0, pz * 3.55);
+    plate.rotation.y = -a + Math.PI / 2;
+    plate.material = i % 2 === 0 ? matDarkSteel : matBrushed;
+    plate.parent = equator;
+
+    // 阶梯顶冠，弱化“平板”感
+    const crest = BABYLON.MeshBuilder.CreateBox('crest' + i, { width: 0.6, height: 0.35, depth: 0.34 }, scene);
+    crest.position.set(px * 3.55, 1.15, pz * 3.55);
+    crest.rotation.y = -a + Math.PI / 2;
+    crest.material = matDarkSteel;
+    crest.parent = equator;
+
+    // 与主环连接的支撑座
+    for (const sy of [1, -1]) {
+      const bracket = BABYLON.MeshBuilder.CreateBox('bracket', { width: 0.34, height: 0.34, depth: 0.6 }, scene);
+      const bx = Math.cos(a) * 3.25, bz = Math.sin(a) * 3.25;
+      bracket.position.set(bx, sy * 0.95, bz);
+      bracket.rotation.y = -a + Math.PI / 2;
+      bracket.material = matCopper;
+      bracket.parent = equator;
+    }
+
+    // 装甲板上的能量槽
+    const slot = BABYLON.MeshBuilder.CreateBox('slot' + i, { width: 0.9, height: 0.16, depth: 0.32 }, scene);
+    slot.position.set(px * 3.55, 0, pz * 3.55);
+    slot.rotation.y = -a + Math.PI / 2;
+    slot.material = matEnergy;
+    slot.parent = equator;
+
+    // 铆钉（六棱柱）
+    for (let b = -1; b <= 1; b += 2) {
+      const bolt = BABYLON.MeshBuilder.CreateCylinder('bolt', { height: 0.12, diameter: 0.22, tessellation: 6 }, scene);
+      bolt.position.set(px * (3.55 + 0.16), b * 0.8, pz * (3.55 + 0.16));
+      bolt.rotation.x = Math.PI / 2;
+      bolt.rotation.y = -a + Math.PI / 2;
+      bolt.material = matGold;
+      bolt.parent = equator;
+    }
+  }
+
+  // ---------- 5. 上下极冠 + 支撑臂 ----------
+  for (const s of [1, -1]) {
+    const cap = BABYLON.MeshBuilder.CreateCylinder('cap' + s, { height: 0.9, diameterTop: 0.5, diameterBottom: 1.5, tessellation: 12 }, scene);
+    cap.position.y = s * 4.1;
+    cap.rotation.x = s > 0 ? 0 : Math.PI;
+    cap.material = matDarkSteel;
+    cap.parent = root;
+
+    const tip = BABYLON.MeshBuilder.CreateCylinder('tip' + s, { height: 1.2, diameterTop: 0.05, diameterBottom: 0.28, tessellation: 12 }, scene);
+    tip.position.y = s * 5.1;
+    tip.rotation.x = s > 0 ? 0 : Math.PI;
+    tip.material = matGold;
+    tip.parent = root;
+
+    const tipGlow = BABYLON.MeshBuilder.CreateSphere('tipGlow' + s, { diameter: 0.3, segments: 16 }, scene);
+    tipGlow.position.y = s * 5.75;
+    tipGlow.material = matEnergy;
+    tipGlow.parent = root;
+
+    // 4 根弧形支撑臂（曲线管道：从赤道环弯向极冠）
+    for (let k = 0; k < 4; k++) {
+      const a = (k / 4) * Math.PI * 2 + Math.PI / 4;
+      const path = [];
+      for (let t = 0; t <= 20; t++) {
+        const f = t / 20;                       // 0 → 1
+        const r = 3.2 * Math.cos(f * Math.PI / 2) + 0.35 * Math.sin(f * Math.PI);
+        const y = s * 4.0 * Math.sin(f * Math.PI / 2);
+        path.push(new BABYLON.Vector3(Math.cos(a) * r, y, Math.sin(a) * r));
+      }
+      const arm = BABYLON.MeshBuilder.CreateTube('arm', { path: path, radius: 0.09, tessellation: 16, cap: BABYLON.Mesh.CAP_ALL }, scene);
+      arm.material = matBrushed;
+      arm.parent = root;
+    }
+  }
+
+  // ---------- 6. 侧面齿轮组 ----------
+  function createGear(name, radius, teeth, thickness, mat) {
+    const gearNode = new BABYLON.TransformNode(name, scene);
+    const body = BABYLON.MeshBuilder.CreateCylinder(name + 'Body', { height: thickness, diameter: radius * 1.7, tessellation: 48 }, scene);
+    body.rotation.z = Math.PI / 2;
+    body.material = mat;
+    body.parent = gearNode;
+    const hub = BABYLON.MeshBuilder.CreateCylinder(name + 'Hub', { height: thickness * 1.6, diameter: radius * 0.5, tessellation: 24 }, scene);
+    hub.rotation.z = Math.PI / 2;
+    hub.material = matGold;
+    hub.parent = gearNode;
+    for (let i = 0; i < teeth; i++) {
+      const a = (i / teeth) * Math.PI * 2;
+      const tooth = BABYLON.MeshBuilder.CreateBox(name + 'Tooth' + i, { width: thickness, height: radius * 0.38, depth: radius * 0.3 }, scene);
+      tooth.position.set(0, Math.cos(a) * radius * 0.95, Math.sin(a) * radius * 0.95);
+      tooth.rotation.x = -a;
+      tooth.material = mat;
+      tooth.parent = gearNode;
+    }
+    return gearNode;
+  }
+
+  const gear1 = createGear('gear1', 0.85, 12, 0.22, matBrushed);
+  gear1.position.set(4.6, 0, 0);
+  gear1.parent = root;
+  const gear2 = createGear('gear2', 0.55, 8, 0.22, matCopper);
+  gear2.position.set(4.6, 1.55, 0);
+  gear2.parent = root;
+  const gearAxle = BABYLON.MeshBuilder.CreateCylinder('axle', { height: 1.6, diameter: 0.18, tessellation: 16 }, scene);
+  gearAxle.position.set(4.6, 0.78, 0);
+  gearAxle.material = matDarkSteel;
+  gearAxle.parent = root;
+
+  // ---------- 7. 动画 ----------
+  let t = 0;
+  scene.onBeforeRenderObservable.add(() => {
+    const dt = engine.getDeltaTime() / 1000;
+    t += dt;
+
+    cage.rotation.y += dt * 0.9;
+    cage.rotation.x += dt * 0.35;
+    gimbalA.rotation.y += dt * 0.7;
+    gimbalB.rotation.y -= dt * 0.5;
+
+    gear1.rotation.x += dt * 1.1;
+    gear2.rotation.x -= dt * (1.1 * 0.85 / 0.55);
+
+    // 能量脉动
+    const pulse = 0.75 + 0.25 * Math.sin(t * 3.2);
+    matEnergy.emissiveColor.set(0.15 * pulse, 0.75 * pulse, 1.0 * pulse);
+    coreLight.intensity = 45 + 35 * pulse;
+    const s = 1 + 0.04 * Math.sin(t * 3.2);
+    core.scaling.set(s, s, s);
+  });
+
+  return scene;
+}
+
+const scene = buildScene();
+engine.runRenderLoop(() => scene.render());
+window.addEventListener('resize', () => {
+  engine.resize();
+  const cam = scene.activeCamera;
+  const aspect = engine.getRenderWidth() / Math.max(1, engine.getRenderHeight());
+  // 视口比例突变（横屏↔窄屏）时重新取景，避免主体被裁切
+  if ((aspect < 0.8) !== (cam.radius > 14)) {
+    cam.radius = aspect < 0.8 ? 16 : 13;
+  }
+});
+</script>
+</body>
+</html>

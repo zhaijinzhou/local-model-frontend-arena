@@ -1,0 +1,74 @@
+{
+  "format": "basalt-qa/1",
+  "entry": "index.html",
+  "root": "E:\\test1\\energy-core",
+  "out": "E:\\test1\\energy-core-qa",
+  "ok": true,
+  "issues": [],
+  "warnings": [
+    "default: 未核验主壳径向法线；如为等长逐环外壳，请传 --hull 和 --ring。",
+    "mobile: 未核验主壳径向法线；如为等长逐环外壳，请传 --hull 和 --ring。"
+  ],
+  "views": {
+    "default": {
+      "width": 1152,
+      "height": 648,
+      "orbit": true,
+      "frame": 12,
+      "meshes": 115,
+      "active": 114,
+      "invalidMeshes": {
+        "nonfinite": 0,
+        "invalidIndex": 0
+      }
+    },
+    "side": {
+      "width": 1152,
+      "height": 648,
+      "orbit": true,
+      "frame": 18,
+      "meshes": 115,
+      "active": 114
+    },
+    "detail": {
+      "width": 1152,
+      "height": 648,
+      "orbit": true,
+      "frame": 24,
+      "meshes": 115,
+      "active": 81
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "orbit": true,
+      "frame": 11,
+      "meshes": 115,
+      "active": 85
+    }
+  },
+  "images": {
+    "default.png": "09364fca708a18ec0df2792fc420875b37de79cc77411c5e2578ed9244de7c0b",
+    "side.png": "0b722234540162ae57f33b3222fabcc5e75a0da65a74ff4edd115cfb026ffcc5",
+    "detail.png": "bb1e9ef3e122912c4927456ba3951f1425f73669334b50c505585958623949c6",
+    "mobile.png": "da506f1f858f7520f40d72cd3cce3cbf2e90f890af8ea2acc8417899751375ce"
+  },
+  "hull": null,
+  "manual_review_required": true,
+  "source_digest": "6934cb70dcf97198be429e8f3d7ccbba11cf6c08790cfb243cb966185e9e9031",
+  "checked_at_ms": 1798450406194,
+  "receipt": {
+    "ok": true,
+    "root": "E:\\test1\\energy-core",
+    "out": "E:\\test1\\energy-core-qa",
+    "images": {
+      "default.png": "09364fca708a18ec0df2792fc420875b37de79cc77411c5e2578ed9244de7c0b",
+      "side.png": "0b722234540162ae57f33b3222fabcc5e75a0da65a74ff4edd115cfb026ffcc5",
+      "detail.png": "bb1e9ef3e122912c4927456ba3951f1425f73669334b50c505585958623949c6",
+      "mobile.png": "da506f1f858f7520f40d72cd3cce3cbf2e90f890af8ea2acc8417899751375ce"
+    },
+    "issues": [],
+    "source_digest": "6934cb70dcf97198be429e8f3d7ccbba11cf6c08790cfb243cb966185e9e9031",
+    "checked_at_ms": 1798450406194
+  }
+}

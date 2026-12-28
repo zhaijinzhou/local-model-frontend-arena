@@ -1,21 +1,898 @@
 {
   "schema": "local-model-eval/index/v1",
-  "generatedAt": "2026-12-27T12:44:00.444Z",
+  "generatedAt": "2026-12-28T11:04:26.830Z",
   "generator": "scripts/experiments.mjs",
   "totals": {
-    "runs": 2,
+    "runs": 9,
     "models": 1,
-    "prompts": 2,
-    "comparisonGroups": 2,
-    "outputTokens": 1764599,
-    "wallSeconds": 16020.512999999999
+    "prompts": 8,
+    "comparisonGroups": 8,
+    "outputTokens": 7649239,
+    "wallSeconds": 73008.727
   },
   "runs": [
+    {
+      "runId": "20261228-009-basalt-qwen4-studio-lamp",
+      "title": "STUDIO LAMP · 暗色摄影棚台灯 PBR 材质配置器",
+      "createdAt": "2026-12-28T18:39:08.709+08:00",
+      "updatedAt": "2026-12-28T19:00:22.218+08:00",
+      "status": "completed",
+      "isBaseline": false,
+      "tags": [
+        "different-prompt",
+        "babylonjs",
+        "basalt-adaptive",
+        "interaction",
+        "pbr-materials",
+        "qa-passed",
+        "playwright-interaction"
+      ],
+      "prompt": {
+        "id": "studio-lamp-v1",
+        "version": 1,
+        "label": "Babylon.js 暗色摄影棚 PBR 材质配置器（原始完整需求）",
+        "language": "zh-CN",
+        "sha256": "1b59fb40c9a1b3fb62b133f305ac478c93e438442da679697095d353d85c35ba",
+        "characters": 887,
+        "file": "experiments/prompts/studio-lamp-v1.md"
+      },
+      "model": {
+        "provider": "basalt",
+        "modelId": "qwen4",
+        "displayName": "Qwen4 35B A3B · Basalt NVFP4",
+        "quantization": "NVFP4"
+      },
+      "deployment": {
+        "scope": "local-machine",
+        "runtime": "Basalt v0.11.0",
+        "precision": "NVFP4",
+        "hostGpu": "NVIDIA GeForce RTX 5070 Ti"
+      },
+      "inference": {
+        "reasoningEffort": "high",
+        "reasoningEffortMapped": "high",
+        "harnessPreset": "basalt-adaptive",
+        "maxTokens": 32768,
+        "declaredContextWindow": 131072,
+        "serverMaxContext": 131072,
+        "kvCacheType": null,
+        "samplingStatus": "not-recorded",
+        "temperature": null,
+        "topP": null,
+        "topK": null
+      },
+      "totals": {
+        "wallSeconds": 280.587,
+        "outputTokens": 62826,
+        "uncachedInputTokens": 124901,
+        "cacheReadTokens": 1919305,
+        "modelMessages": 35,
+        "toolCalls": 60,
+        "decodeMs": 203163,
+        "decodeTokens": 62826,
+        "averageDecodeTokensPerSecond": 309.24
+      },
+      "evaluation": {
+        "outcome": "completed",
+        "summary": "887字符高约束交互题：Babylon.js 暗色摄影棚、clearColor暖极深、ArcRotateCamera fov0.6长焦静物、台灯多部件PBR；每部件预实例化哑光陶瓷/拉丝金属/高光漆面/半透明树脂四种材质；仅一盏暖白方向主光1.2+冷蓝点轮廓光0.6+低强度半球0.15；地面metallic0.8/roughness0.25弱反射；点击scene.pick命中后只用低强度暖emissive+GlowLayer高亮，材质切换直接替换预创建实例。1轮/35回复/60工具调用/62,826输出tokens，模型还写Playwright交互探针验证选灯罩→拉丝金属→循环等状态。QA四视图ok true issues[]。",
+        "coverImage": "screenshots/20261228-009-studio-lamp-metal.png",
+        "rubricStatus": "not-yet-scored",
+        "objective": {
+          "viteBuildPassed": null,
+          "noBuildStep": true,
+          "singleFileDelivered": null,
+          "offlineOpenVerified": true,
+          "webglRendered": true,
+          "finalArtifactHasPostGenerationChanges": false
+        },
+        "finalArtifactRuntime": {
+          "hardwareFps": 199.19,
+          "softwareFps": null,
+          "drawCalls": null,
+          "triangles": null,
+          "resolution": "1600x1000",
+          "adapter": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        }
+      },
+      "artifacts": [
+        {
+          "type": "generated-app",
+          "publicPath": "docs/demos/20261228-009-basalt-qwen4-studio-lamp/",
+          "url": "https://zhaijinzhou.github.io/local-model-frontend-arena/demos/20261228-009-basalt-qwen4-studio-lamp/",
+          "producer": "qwen4（原始最终项目逐字节原样复制，未改源码）"
+        },
+        {
+          "type": "qa-report",
+          "publicPath": "experiments/runs/20261228-009-basalt-qwen4-studio-lamp/qa-report.json",
+          "url": null,
+          "producer": "basalt-qa（生成阶段验收）"
+        },
+        {
+          "type": "interaction-probe",
+          "publicPath": "experiments/runs/20261228-009-basalt-qwen4-studio-lamp/interact_test.py",
+          "url": null,
+          "producer": "qwen4 生成阶段编写的 Playwright 交互探针"
+        },
+        {
+          "type": "screenshot",
+          "publicPath": "docs/screenshots/20261228-009-studio-lamp-metal.png",
+          "url": null,
+          "producer": "qwen4 生成的交互探针（拉丝金属选中态）"
+        },
+        {
+          "type": "prompt",
+          "publicPath": "experiments/prompts/studio-lamp-v1.md",
+          "url": null,
+          "producer": "用户原始输入（仅换行符合 LF）"
+        },
+        {
+          "type": "screenshot",
+          "publicPath": "docs/screenshots/20261228-009-studio-lamp-metal.png",
+          "url": null,
+          "producer": "生成阶段原生产物自带验证截图（原始项目最终代码；原尺寸见文件）"
+        },
+        {
+          "type": "screenshot",
+          "publicPath": "docs/screenshots/20261228-009-studio-lamp-default.png",
+          "url": null,
+          "producer": "生成阶段原生产物自带验证截图（原始项目最终代码；原尺寸见文件）"
+        },
+        {
+          "type": "transcript",
+          "publicPath": null,
+          "url": null,
+          "producer": "DSH 原始会话日志"
+        }
+      ],
+      "recordPath": "experiments/runs/20261228-009-basalt-qwen4-studio-lamp/record.json"
+    },
+    {
+      "runId": "20261228-008-basalt-qwen4-pump-twin",
+      "title": "TURBINE–PUMP UNIT 07 · 赛博朋克工业数字孪生热感监控",
+      "createdAt": "2026-12-28T18:03:30.593+08:00",
+      "updatedAt": "2026-12-28T19:00:22.207+08:00",
+      "status": "completed",
+      "isBaseline": false,
+      "tags": [
+        "different-prompt",
+        "babylonjs",
+        "basalt-adaptive",
+        "ram-interruption",
+        "data-driven",
+        "emissive-wireframe",
+        "qa-passed"
+      ],
+      "prompt": {
+        "id": "pump-twin-v1",
+        "version": 1,
+        "label": "Babylon.js 赛博朋克数字孪生泵机/涡轮热感监控（原始完整需求）",
+        "language": "zh-CN",
+        "sha256": "e3211f7e8a510b42136d4aa8d1205099b059fa5a531b0a0aff82e7877dac8065",
+        "characters": 750,
+        "file": "experiments/prompts/pump-twin-v1.md"
+      },
+      "model": {
+        "provider": "basalt",
+        "modelId": "qwen4",
+        "displayName": "Qwen4 35B A3B · Basalt NVFP4",
+        "quantization": "NVFP4"
+      },
+      "deployment": {
+        "scope": "local-machine",
+        "runtime": "Basalt v0.11.0",
+        "precision": "NVFP4",
+        "hostGpu": "NVIDIA GeForce RTX 5070 Ti"
+      },
+      "inference": {
+        "reasoningEffort": "high",
+        "reasoningEffortMapped": "high",
+        "harnessPreset": "basalt-adaptive",
+        "maxTokens": 32768,
+        "declaredContextWindow": 131072,
+        "serverMaxContext": 131072,
+        "kvCacheType": null,
+        "samplingStatus": "not-recorded",
+        "temperature": null,
+        "topP": null,
+        "topK": null
+      },
+      "totals": {
+        "wallSeconds": 1657.687,
+        "outputTokens": 110229,
+        "uncachedInputTokens": 223576,
+        "cacheReadTokens": 3814279,
+        "modelMessages": 63,
+        "toolCalls": 87,
+        "decodeMs": 335646,
+        "decodeTokens": 110229,
+        "averageDecodeTokensPerSecond": 328.41
+      },
+      "evaluation": {
+        "outcome": "completed-after-ram-interruption",
+        "summary": "756字符高约束提示：Babylon.js 赛博朋克极暗蓝黑背景、ArcRotateCamera低角度、基本几何拼装泵机/涡轮；每部件PBRMaterial、以emissiveColor驱动冷青→品红→橙红热感，异常件叠wireframe ShaderMaterial做正弦脉冲；30Hz onBeforeRenderObservable更新但材质预热不重建；GlowLayer blurKernelSize64/intensity0.8、DefaultRenderingPipeline bloomThreshold约0.1+轻微色散。模型首轮在18:04被宿主RAM guard中止，17分钟后goal resume，最终2 turn/64回复/87工具调用/110,229输出tokens，交付完全离线index+assets；QA四视图ok/issues[]，硬件复测可见强烈热感霓虹与数据面板。",
+        "coverImage": "screenshots/20261228-008-pump-twin-default.png",
+        "rubricStatus": "not-yet-scored",
+        "objective": {
+          "viteBuildPassed": null,
+          "noBuildStep": true,
+          "singleFileDelivered": null,
+          "offlineOpenVerified": true,
+          "webglRendered": true,
+          "finalArtifactHasPostGenerationChanges": false
+        },
+        "finalArtifactRuntime": {
+          "hardwareFps": 129.02,
+          "softwareFps": null,
+          "drawCalls": null,
+          "triangles": null,
+          "resolution": "1600x1000",
+          "adapter": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        }
+      },
+      "artifacts": [
+        {
+          "type": "generated-app",
+          "publicPath": "docs/demos/20261228-008-basalt-qwen4-pump-twin/",
+          "url": "https://zhaijinzhou.github.io/local-model-frontend-arena/demos/20261228-008-basalt-qwen4-pump-twin/",
+          "producer": "qwen4（原始最终项目逐字节原样复制，未改源码）"
+        },
+        {
+          "type": "qa-report",
+          "publicPath": "experiments/runs/20261228-008-basalt-qwen4-pump-twin/qa-report.json",
+          "url": null,
+          "producer": "basalt-qa（生成阶段验收）"
+        },
+        {
+          "type": "prompt",
+          "publicPath": "experiments/prompts/pump-twin-v1.md",
+          "url": null,
+          "producer": "用户原始输入（仅换行符合 LF）"
+        },
+        {
+          "type": "screenshot",
+          "publicPath": "docs/screenshots/20261228-008-pump-twin-default.png",
+          "url": null,
+          "producer": "生成阶段原生产物自带验证截图（原始项目最终代码；原尺寸见文件）"
+        },
+        {
+          "type": "screenshot",
+          "publicPath": "docs/screenshots/20261228-008-pump-twin-detail.png",
+          "url": null,
+          "producer": "生成阶段原生产物自带验证截图（原始项目最终代码；原尺寸见文件）"
+        },
+        {
+          "type": "transcript",
+          "publicPath": null,
+          "url": null,
+          "producer": "DSH 原始会话日志"
+        }
+      ],
+      "recordPath": "experiments/runs/20261228-008-basalt-qwen4-pump-twin/record.json"
+    },
+    {
+      "runId": "20261228-007-basalt-qwen4-energy-core",
+      "title": "MECHANICAL ENERGY CORE · 金属机械能量核心",
+      "createdAt": "2026-12-28T17:32:23.432+08:00",
+      "updatedAt": "2026-12-28T19:00:22.189+08:00",
+      "status": "completed",
+      "isBaseline": false,
+      "tags": [
+        "different-prompt",
+        "babylonjs",
+        "basalt-adaptive",
+        "short-prompt",
+        "offline-vendored",
+        "qa-passed"
+      ],
+      "prompt": {
+        "id": "energy-core-v1",
+        "version": 1,
+        "label": "Babylon.js 有金属质感的机械能量核心（49字符短提示）",
+        "language": "zh-CN",
+        "sha256": "48b89f57c991fd692f32e1e8bc0146389633e9434f398f268851122238111467",
+        "characters": 49,
+        "file": "experiments/prompts/energy-core-v1.md"
+      },
+      "model": {
+        "provider": "basalt",
+        "modelId": "qwen4",
+        "displayName": "Qwen4 35B A3B · Basalt NVFP4",
+        "quantization": "NVFP4"
+      },
+      "deployment": {
+        "scope": "local-machine",
+        "runtime": "Basalt v0.11.0",
+        "precision": "NVFP4",
+        "hostGpu": "NVIDIA GeForce RTX 5070 Ti"
+      },
+      "inference": {
+        "reasoningEffort": "high",
+        "reasoningEffortMapped": "high",
+        "harnessPreset": "basalt-adaptive",
+        "maxTokens": 32768,
+        "declaredContextWindow": 131072,
+        "serverMaxContext": 131072,
+        "kvCacheType": null,
+        "samplingStatus": "not-recorded",
+        "temperature": null,
+        "topP": null,
+        "topK": null
+      },
+      "totals": {
+        "wallSeconds": 74.131,
+        "outputTokens": 11926,
+        "uncachedInputTokens": 35205,
+        "cacheReadTokens": 623068,
+        "modelMessages": 18,
+        "toolCalls": 24,
+        "decodeMs": 36830,
+        "decodeTokens": 11926,
+        "averageDecodeTokensPerSecond": 323.81
+      },
+      "evaluation": {
+        "outcome": "completed",
+        "summary": "49 字符一句话提示，1 轮、74.131 秒墙钟、11,926 输出 tokens，交付离线可跑单 HTML：中心青色脉动能量球+GlowLayer、6根约束笼、金铜双陀螺仪环、赤道装甲环/铆钉/齿轮、四种PBR金属与本地环境贴图。运行期仅加载本地 assets/babylon.js、environmentSpecular.env，无外部请求。自带 QA 报告 ok:true、issues:[]、四视角零无效网格。",
+        "coverImage": "screenshots/20261228-007-energy-core-default.png",
+        "rubricStatus": "not-yet-scored",
+        "objective": {
+          "viteBuildPassed": null,
+          "noBuildStep": true,
+          "singleFileDelivered": null,
+          "offlineOpenVerified": true,
+          "webglRendered": true,
+          "finalArtifactHasPostGenerationChanges": false
+        },
+        "finalArtifactRuntime": {
+          "hardwareFps": 234.36,
+          "softwareFps": null,
+          "drawCalls": null,
+          "triangles": null,
+          "resolution": "1600x1000",
+          "adapter": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        }
+      },
+      "artifacts": [
+        {
+          "type": "generated-app",
+          "publicPath": "docs/demos/20261228-007-basalt-qwen4-energy-core/",
+          "url": "https://zhaijinzhou.github.io/local-model-frontend-arena/demos/20261228-007-basalt-qwen4-energy-core/",
+          "producer": "qwen4（原始最终项目逐字节原样复制，未改源码）"
+        },
+        {
+          "type": "qa-report",
+          "publicPath": "experiments/runs/20261228-007-basalt-qwen4-energy-core/qa-report.json",
+          "url": null,
+          "producer": "basalt-qa（生成阶段验收）"
+        },
+        {
+          "type": "prompt",
+          "publicPath": "experiments/prompts/energy-core-v1.md",
+          "url": null,
+          "producer": "用户原始输入（仅换行符合 LF）"
+        },
+        {
+          "type": "screenshot",
+          "publicPath": "docs/screenshots/20261228-007-energy-core-default.png",
+          "url": null,
+          "producer": "生成阶段原生产物自带验证截图（原始项目最终代码；原尺寸见文件）"
+        },
+        {
+          "type": "screenshot",
+          "publicPath": "docs/screenshots/20261228-007-energy-core-detail.png",
+          "url": null,
+          "producer": "生成阶段原生产物自带验证截图（原始项目最终代码；原尺寸见文件）"
+        },
+        {
+          "type": "transcript",
+          "publicPath": null,
+          "url": null,
+          "producer": "DSH 原始会话日志"
+        }
+      ],
+      "recordPath": "experiments/runs/20261228-007-basalt-qwen4-energy-core/record.json"
+    },
+    {
+      "runId": "20261228-006-basalt-qwen4-leviathan-high",
+      "title": "Leviathan Machina · 蒸汽朋克机械鲸 — 同提示词 / high 档复测",
+      "createdAt": "2026-12-28T14:59:11.814+08:00",
+      "updatedAt": "2026-12-28T19:00:22.172+08:00",
+      "status": "completed",
+      "isBaseline": false,
+      "tags": [
+        "same-prompt-pair",
+        "babylonjs",
+        "high-effort",
+        "procedural-geometry",
+        "goal-loop",
+        "cost-control"
+      ],
+      "prompt": {
+        "id": "mechwhale-v1",
+        "version": 1,
+        "label": "Babylon.js 博物馆收藏级原创奇幻机械鲸鱼（与 Run #005 同一规范原文）",
+        "language": "zh-CN",
+        "sha256": "b497029dd2b95b58edef0757d9812cefb7b5b1a0b0f09c069f53092aa4eb8be5",
+        "characters": 1512,
+        "file": "experiments/prompts/mechwhale-v1.md"
+      },
+      "model": {
+        "provider": "basalt",
+        "modelId": "qwen4",
+        "displayName": "Qwen4 35B A3B · Basalt NVFP4",
+        "quantization": "NVFP4"
+      },
+      "deployment": {
+        "scope": "local-machine",
+        "runtime": "Basalt v0.11.0",
+        "precision": "NVFP4",
+        "hostGpu": "NVIDIA GeForce RTX 5070 Ti"
+      },
+      "inference": {
+        "reasoningEffort": "high",
+        "reasoningEffortMapped": "high",
+        "harnessPreset": "standard",
+        "maxTokens": 32768,
+        "declaredContextWindow": 131072,
+        "serverMaxContext": 131072,
+        "kvCacheType": null,
+        "samplingStatus": "not-recorded",
+        "temperature": null,
+        "topP": null,
+        "topK": null
+      },
+      "totals": {
+        "wallSeconds": 4997.207,
+        "outputTokens": 417668,
+        "uncachedInputTokens": 11051300,
+        "cacheReadTokens": 1567101,
+        "modelMessages": 227,
+        "toolCalls": 327,
+        "decodeMs": 1453426,
+        "decodeTokens": 417668,
+        "averageDecodeTokensPerSecond": 287.37
+      },
+      "evaluation": {
+        "outcome": "completed",
+        "summary": "与 Run #005 全部 75 行提示词除换行符外逐字相同，同为 basalt/qwen4、standard 预设、maxTokens32768，仅 reasoningEffort 从 max 降为 high。4 个自动 goal 轮次全部 completed，墙钟约 1h23m17s，输出417,668 tokens；交付 E:\\test1\\whale（Leviathan Machina）：原生脚本 + vendor Babylon.js 9.40.0，零外部模型资产，最终 smoke 241帧、483 meshes、104,872 vertices、零 problem。输出 tokens 比 max 档首次尝试少约91.9%，墙钟少约89.6%。",
+        "coverImage": "screenshots/20261228-006-leviathan-side.png",
+        "rubricStatus": "not-yet-scored",
+        "objective": {
+          "viteBuildPassed": null,
+          "noBuildStep": true,
+          "singleFileDelivered": null,
+          "offlineOpenVerified": true,
+          "webglRendered": true,
+          "finalArtifactHasPostGenerationChanges": false
+        },
+        "finalArtifactRuntime": {
+          "hardwareFps": 100.64,
+          "softwareFps": null,
+          "drawCalls": null,
+          "triangles": null,
+          "resolution": "1600x1000",
+          "adapter": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        }
+      },
+      "artifacts": [
+        {
+          "type": "generated-app",
+          "publicPath": "docs/demos/20261228-006-basalt-qwen4-leviathan-high/",
+          "url": "https://zhaijinzhou.github.io/local-model-frontend-arena/demos/20261228-006-basalt-qwen4-leviathan-high/",
+          "producer": "qwen4（原始最终项目逐字节原样复制，未改源码）"
+        },
+        {
+          "type": "source-tree",
+          "publicPath": "docs/demos/20261228-006-basalt-qwen4-leviathan-high/",
+          "url": null,
+          "producer": "qwen4（原始最终项目逐字节复制）"
+        },
+        {
+          "type": "prompt",
+          "publicPath": "experiments/prompts/mechwhale-v1.md",
+          "url": null,
+          "producer": "用户原始输入（仅换行符合 LF）"
+        },
+        {
+          "type": "screenshot",
+          "publicPath": "docs/screenshots/20261228-006-leviathan-side.png",
+          "url": null,
+          "producer": "生成阶段原生产物自带验证截图（原始项目最终代码；原尺寸见文件）"
+        },
+        {
+          "type": "screenshot",
+          "publicPath": "docs/screenshots/20261228-006-leviathan-ready.png",
+          "url": null,
+          "producer": "生成阶段原生产物自带验证截图（原始项目最终代码；原尺寸见文件）"
+        },
+        {
+          "type": "screenshot",
+          "publicPath": "docs/screenshots/20261228-006-leviathan-default.png",
+          "url": null,
+          "producer": "生成阶段原生产物自带验证截图（原始项目最终代码；原尺寸见文件）"
+        },
+        {
+          "type": "transcript",
+          "publicPath": null,
+          "url": null,
+          "producer": "DSH 原始会话日志"
+        }
+      ],
+      "recordPath": "experiments/runs/20261228-006-basalt-qwen4-leviathan-high/record.json"
+    },
+    {
+      "runId": "20261227-005-basalt-qwen4-mechwhale",
+      "title": "机械鲸 · MACHAENA CETUS — Babylon.js 蒸汽深渊程序化雕塑（max 档）",
+      "createdAt": "2026-12-27T23:46:15.024+08:00",
+      "updatedAt": "2026-12-28T19:00:22.151+08:00",
+      "status": "completed",
+      "isBaseline": false,
+      "tags": [
+        "different-prompt",
+        "same-prompt-pair",
+        "babylonjs",
+        "maximal-detail",
+        "long-horizon",
+        "max-tokens-recovery",
+        "procedural-geometry"
+      ],
+      "prompt": {
+        "id": "mechwhale-v1",
+        "version": 1,
+        "label": "Babylon.js 博物馆收藏级原创奇幻机械鲸鱼（两轮共用同一原文）",
+        "language": "zh-CN",
+        "sha256": "b497029dd2b95b58edef0757d9812cefb7b5b1a0b0f09c069f53092aa4eb8be5",
+        "characters": 1512,
+        "file": "experiments/prompts/mechwhale-v1.md"
+      },
+      "model": {
+        "provider": "basalt",
+        "modelId": "qwen4",
+        "displayName": "Qwen4 35B A3B · Basalt NVFP4",
+        "quantization": "NVFP4"
+      },
+      "deployment": {
+        "scope": "local-machine",
+        "runtime": "Basalt v0.11.0",
+        "precision": "NVFP4",
+        "hostGpu": "NVIDIA GeForce RTX 5070 Ti"
+      },
+      "inference": {
+        "reasoningEffort": "max",
+        "reasoningEffortMapped": "xhigh",
+        "harnessPreset": "standard",
+        "maxTokens": 32768,
+        "declaredContextWindow": 131072,
+        "serverMaxContext": 131072,
+        "kvCacheType": null,
+        "samplingStatus": "not-recorded",
+        "temperature": null,
+        "topP": null,
+        "topK": null
+      },
+      "totals": {
+        "wallSeconds": 48776.347,
+        "outputTokens": 5175520,
+        "uncachedInputTokens": 72851135,
+        "cacheReadTokens": 19056838,
+        "modelMessages": 1617,
+        "toolCalls": 2588,
+        "decodeMs": 16879610,
+        "decodeTokens": 5175520,
+        "averageDecodeTokensPerSecond": 306.61
+      },
+      "evaluation": {
+        "outcome": "completed-after-max-tokens-and-long-gaps",
+        "summary": "同一道机械鲸题在 qwen4/max + standard 预设下的第一次极端长程尝试：9 个 goal 轮次、1,617 条模型回复、2,588 次工具调用、累计 5,175,520 输出 tokens，墙钟 13h32m56s（其中 turn5 输出到 32768 max-tokens 上限，之后隔约 2h54m 恢复）。最终在 E:\\test\\mechanical-whale 交付可离线运行的 Babylon.js 9.40.0 程序化机械鲸：船体/装甲/机械鳍/发光核心/齿轮传动/海水粒子等，带 8 项机关滑杆。过程中有大量几何法线、绕序、拾取、穿模、临时探针和视觉自检；最终完成但成本极高。",
+        "coverImage": "screenshots/20261227-005-mechwhale-bow.png",
+        "rubricStatus": "not-yet-scored",
+        "objective": {
+          "viteBuildPassed": null,
+          "noBuildStep": true,
+          "singleFileDelivered": null,
+          "offlineOpenVerified": true,
+          "webglRendered": true,
+          "finalArtifactHasPostGenerationChanges": false
+        },
+        "finalArtifactRuntime": {
+          "hardwareFps": 126.24,
+          "softwareFps": null,
+          "drawCalls": null,
+          "triangles": null,
+          "resolution": "1600x1000",
+          "adapter": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        }
+      },
+      "artifacts": [
+        {
+          "type": "generated-app",
+          "publicPath": "docs/demos/20261227-005-basalt-qwen4-mechwhale/",
+          "url": "https://zhaijinzhou.github.io/local-model-frontend-arena/demos/20261227-005-basalt-qwen4-mechwhale/",
+          "producer": "qwen4（原始最终项目逐字节原样复制，未改源码）"
+        },
+        {
+          "type": "source-tree",
+          "publicPath": "docs/demos/20261227-005-basalt-qwen4-mechwhale/",
+          "url": null,
+          "producer": "qwen4（原始最终项目逐字节复制）"
+        },
+        {
+          "type": "prompt",
+          "publicPath": "experiments/prompts/mechwhale-v1.md",
+          "url": null,
+          "producer": "用户原始输入（仅换行符合 LF）"
+        },
+        {
+          "type": "screenshot",
+          "publicPath": "docs/screenshots/20261227-005-mechwhale-bow.png",
+          "url": null,
+          "producer": "生成阶段原生产物自带验证截图（原始项目最终代码；原尺寸见文件）"
+        },
+        {
+          "type": "screenshot",
+          "publicPath": "docs/screenshots/20261227-005-mechwhale-head.png",
+          "url": null,
+          "producer": "生成阶段原生产物自带验证截图（原始项目最终代码；原尺寸见文件）"
+        },
+        {
+          "type": "screenshot",
+          "publicPath": "docs/screenshots/20261227-005-mechwhale-dorsal.png",
+          "url": null,
+          "producer": "生成阶段原生产物自带验证截图（原始项目最终代码；原尺寸见文件）"
+        },
+        {
+          "type": "transcript",
+          "publicPath": null,
+          "url": null,
+          "producer": "DSH 原始会话日志"
+        }
+      ],
+      "recordPath": "experiments/runs/20261227-005-basalt-qwen4-mechwhale/record.json"
+    },
+    {
+      "runId": "20261227-004-basalt-qwen4-r3f-product",
+      "title": "Aurora Boom · React Three Fiber 产品展示页",
+      "createdAt": "2026-12-27T21:12:07.587+08:00",
+      "updatedAt": "2026-12-28T19:00:22.130+08:00",
+      "status": "completed",
+      "isBaseline": false,
+      "tags": [
+        "different-prompt",
+        "react-three-fiber",
+        "vite",
+        "glb",
+        "product-showcase",
+        "user-abort",
+        "npm-mirror"
+      ],
+      "prompt": {
+        "id": "r3f-product-v1",
+        "version": 1,
+        "label": "React Three Fiber 产品展示页（初始需求，后续换源为安装反馈）",
+        "language": "zh-CN",
+        "sha256": "0f923ab625a79c1f6b5813a3bb6f9ca75b655222e9c73dd9677d11dc5f662f46",
+        "characters": 201,
+        "file": "experiments/prompts/r3f-product-v1.md"
+      },
+      "model": {
+        "provider": "basalt",
+        "modelId": "qwen4",
+        "displayName": "Qwen4 35B A3B · Basalt NVFP4",
+        "quantization": "NVFP4"
+      },
+      "deployment": {
+        "scope": "local-machine",
+        "runtime": "Basalt v0.11.0",
+        "precision": "NVFP4",
+        "hostGpu": "NVIDIA GeForce RTX 5070 Ti"
+      },
+      "inference": {
+        "reasoningEffort": "max",
+        "reasoningEffortMapped": "xhigh",
+        "harnessPreset": "standard",
+        "maxTokens": 32768,
+        "declaredContextWindow": 131072,
+        "serverMaxContext": 131072,
+        "kvCacheType": null,
+        "samplingStatus": "not-recorded",
+        "temperature": null,
+        "topP": null,
+        "topK": null
+      },
+      "totals": {
+        "wallSeconds": 1099.655,
+        "outputTokens": 92978,
+        "uncachedInputTokens": 1144725,
+        "cacheReadTokens": 360408,
+        "modelMessages": 29,
+        "toolCalls": 53,
+        "decodeMs": 356006,
+        "decodeTokens": 92978,
+        "averageDecodeTokensPerSecond": 261.17
+      },
+      "evaluation": {
+        "outcome": "completed-after-user-abort",
+        "summary": "用 React Three Fiber 8 + drei 9 + three r169 + Vite5 搭建 Aurora Boom 便携音箱产品页：GLB BoomBox 本地加载、Environment studio、OrbitControls、ContactShadows、Float、Html 参数卡、五色配色控制与自动旋转。首轮因依赖下载过久被用户中止；用户要求换国内源后，模型改好 .npmrc/vite.config 并完成 625 模块生产构建。发布阶段对适配后的构建副本实测画面正常、零 console/page error。",
+        "coverImage": "screenshots/20261227-004-r3f-product-showcase.png",
+        "rubricStatus": "not-yet-scored",
+        "objective": {
+          "viteBuildPassed": true,
+          "noBuildStep": false,
+          "singleFileDelivered": null,
+          "offlineOpenVerified": false,
+          "webglRendered": true,
+          "finalArtifactHasPostGenerationChanges": true
+        },
+        "finalArtifactRuntime": {
+          "hardwareFps": 228.21,
+          "softwareFps": null,
+          "drawCalls": null,
+          "triangles": null,
+          "resolution": "1600x1000",
+          "adapter": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        }
+      },
+      "artifacts": [
+        {
+          "type": "online-demo-host-adapted",
+          "publicPath": "docs/demos/20261227-004-basalt-qwen4-r3f-product/index.html",
+          "url": "https://zhaijinzhou.github.io/local-model-frontend-arena/demos/20261227-004-basalt-qwen4-r3f-product/",
+          "producer": "qwen4 原始构建 + 发布阶段仅重写资源相对路径前缀以适配 Pages 子路径"
+        },
+        {
+          "type": "source-archive",
+          "publicPath": "experiments/runs/20261227-004-basalt-qwen4-r3f-product/source/",
+          "url": null,
+          "producer": "qwen4（原始 JSX/Vite/README/模型资产；排除 node_modules 与 dist）"
+        },
+        {
+          "type": "original-build",
+          "publicPath": null,
+          "url": null,
+          "producer": "qwen4 npm run build 产物"
+        },
+        {
+          "type": "prompt",
+          "publicPath": "experiments/prompts/r3f-product-v1.md",
+          "url": null,
+          "producer": "用户原始输入（仅换行符合 LF）"
+        },
+        {
+          "type": "screenshot",
+          "publicPath": "docs/screenshots/20261227-004-r3f-product-showcase.png",
+          "url": null,
+          "producer": "发布阶段 DeepSeek 复测截图（公开副本，Headless Chrome 159 + RTX 5070 Ti，1600×1000）"
+        },
+        {
+          "type": "transcript",
+          "publicPath": null,
+          "url": null,
+          "producer": "DSH 原始会话日志"
+        }
+      ],
+      "recordPath": "experiments/runs/20261227-004-basalt-qwen4-r3f-product/record.json"
+    },
+    {
+      "runId": "20261227-003-basalt-qwen4-speaker",
+      "title": "AURORA X1 · Babylon.js 高端科技产品展示音箱",
+      "createdAt": "2026-12-27T21:07:35.907+08:00",
+      "updatedAt": "2026-12-28T19:00:22.089+08:00",
+      "status": "completed",
+      "isBaseline": false,
+      "tags": [
+        "different-prompt",
+        "babylonjs",
+        "product-showcase",
+        "single-file",
+        "pbr",
+        "hdr",
+        "bloom"
+      ],
+      "prompt": {
+        "id": "speaker-showcase-v1",
+        "version": 1,
+        "label": "Babylon.js 科技感桌面音箱展示场景（原始需求）",
+        "language": "zh-CN",
+        "sha256": "cc97381fcfb4dc826245b3427d0d15fe959757da945a318a381d82cc774c45ee",
+        "characters": 170,
+        "file": "experiments/prompts/speaker-showcase-v1.md"
+      },
+      "model": {
+        "provider": "basalt",
+        "modelId": "qwen4",
+        "displayName": "Qwen4 35B A3B · Basalt NVFP4",
+        "quantization": "NVFP4"
+      },
+      "deployment": {
+        "scope": "local-machine",
+        "runtime": "Basalt v0.11.0",
+        "precision": "NVFP4",
+        "hostGpu": "NVIDIA GeForce RTX 5070 Ti"
+      },
+      "inference": {
+        "reasoningEffort": "max",
+        "reasoningEffortMapped": "xhigh",
+        "harnessPreset": "standard",
+        "maxTokens": 32768,
+        "declaredContextWindow": 131072,
+        "serverMaxContext": 131072,
+        "kvCacheType": null,
+        "samplingStatus": "not-recorded",
+        "temperature": null,
+        "topP": null,
+        "topK": null
+      },
+      "totals": {
+        "wallSeconds": 102.6,
+        "outputTokens": 13493,
+        "uncachedInputTokens": 33996,
+        "cacheReadTokens": 404296,
+        "modelMessages": 10,
+        "toolCalls": 9,
+        "decodeMs": 49631,
+        "decodeTokens": 13493,
+        "averageDecodeTokensPerSecond": 271.87
+      },
+      "evaluation": {
+        "outcome": "completed",
+        "summary": "一条 170 字符的短提示词，10 条模型回复 / 9 次工具调用、102.6 秒交付单文件 AURORA X1：程序化未来桌面音箱、ArcRotateCamera、HDR 环境 + PBR 金属、柔和反射地面、三点布光、自动旋转、Bloom 深色科技 UI。单文件依赖 Babylon.js 与 HDR 资产的外部 CDN；发布阶段用硬件 Chrome 实测画面正常（唯一 console 404 为站点 favicon）。",
+        "coverImage": "screenshots/20261227-003-speaker-showcase.png",
+        "rubricStatus": "not-yet-scored",
+        "objective": {
+          "viteBuildPassed": null,
+          "noBuildStep": true,
+          "singleFileDelivered": null,
+          "offlineOpenVerified": false,
+          "webglRendered": true,
+          "finalArtifactHasPostGenerationChanges": false
+        },
+        "finalArtifactRuntime": {
+          "hardwareFps": 216.24,
+          "softwareFps": null,
+          "drawCalls": null,
+          "triangles": null,
+          "resolution": "1600x1000",
+          "adapter": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        }
+      },
+      "artifacts": [
+        {
+          "type": "generated-app",
+          "publicPath": "docs/demos/20261227-003-basalt-qwen4-speaker/index.html",
+          "url": "https://zhaijinzhou.github.io/local-model-frontend-arena/demos/20261227-003-basalt-qwen4-speaker/",
+          "producer": "qwen4（原始单文件逐字节复制）"
+        },
+        {
+          "type": "source-single-file",
+          "publicPath": "docs/demos/20261227-003-basalt-qwen4-speaker/index.html",
+          "url": null,
+          "producer": "qwen4（单轮生成，发布阶段逐字节复制）"
+        },
+        {
+          "type": "prompt",
+          "publicPath": "experiments/prompts/speaker-showcase-v1.md",
+          "url": null,
+          "producer": "用户原始输入（仅换行符合 LF）"
+        },
+        {
+          "type": "screenshot",
+          "publicPath": "docs/screenshots/20261227-003-speaker-showcase.png",
+          "url": null,
+          "producer": "发布阶段 DeepSeek 复测截图（公开副本，Headless Chrome 159 + RTX 5070 Ti，1600×1000）"
+        },
+        {
+          "type": "transcript",
+          "publicPath": null,
+          "url": null,
+          "producer": "DSH 原始会话日志"
+        }
+      ],
+      "recordPath": "experiments/runs/20261227-003-basalt-qwen4-speaker/record.json"
+    },
     {
       "runId": "20261227-002-basalt-qwen4-emberforge",
       "title": "余烬铁匠铺 · EMBERFORGE — 12×12m 收藏级中世纪奇幻微缩场景",
       "createdAt": "2026-12-27T16:25:48.086+08:00",
-      "updatedAt": "2026-12-27T20:41:04.768+08:00",
+      "updatedAt": "2026-12-28T11:01:43.071Z",
       "status": "completed",
       "isBaseline": false,
       "tags": [
@@ -53,6 +930,7 @@
       "inference": {
         "reasoningEffort": "max",
         "reasoningEffortMapped": "xhigh",
+        "harnessPreset": "standard",
         "maxTokens": 32768,
         "declaredContextWindow": 131072,
         "serverMaxContext": 131072,
@@ -111,7 +989,7 @@
         {
           "type": "online-demo",
           "publicPath": "docs/demos/20261227-002-basalt-qwen4-emberforge/index.html",
-          "url": "https://zhaijinzhou.github.io/blacksmith-street/demos/20261227-002-basalt-qwen4-emberforge/",
+          "url": "https://zhaijinzhou.github.io/local-model-frontend-arena/demos/20261227-002-basalt-qwen4-emberforge/",
           "producer": "qwen4（源码/页面零改动）"
         },
         {
@@ -157,7 +1035,7 @@
       "runId": "20261227-001-basalt-qwen4-tiejiangjie",
       "title": "从零生成可漫游的 Three.js 中世纪铁匠街",
       "createdAt": "2026-12-27T13:37:05.012+08:00",
-      "updatedAt": "2026-12-27T16:15:00+08:00",
+      "updatedAt": "2026-12-28T11:01:43.069Z",
       "status": "completed",
       "isBaseline": true,
       "tags": [
@@ -192,6 +1070,7 @@
       "inference": {
         "reasoningEffort": "max",
         "reasoningEffortMapped": "xhigh",
+        "harnessPreset": "standard",
         "maxTokens": 32768,
         "declaredContextWindow": 262144,
         "serverMaxContext": 131072,
@@ -254,7 +1133,7 @@
         {
           "type": "online-demo",
           "publicPath": "docs/index.html",
-          "url": "https://zhaijinzhou.github.io/blacksmith-street/",
+          "url": "https://zhaijinzhou.github.io/local-model-frontend-arena/",
           "producer": "qwen4场景主体 + 发布阶段加固"
         },
         {

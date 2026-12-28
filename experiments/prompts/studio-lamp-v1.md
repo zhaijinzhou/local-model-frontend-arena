@@ -1,0 +1,5 @@
+用 Babylon.js 构建一个暗色摄影棚风格的产品配置器。场景底色用极深的暖灰（Color4(0.04, 0.035, 0.03, 1)），相机为 ArcRotateCamera，fov 压到 0.6，让产品有“长焦静物”的压缩感。产品用一个由多个 mesh 组成的几何体（例如一个极简的台灯或手表），每个部件独立挂 PBRMaterial，但材质库预先实例化：为每个部件准备 3–4 个 PBRMaterial 实例，覆盖“哑光陶瓷”“拉丝金属”“高光漆面”“半透明树脂”四种质感，参数差异集中在 metallic、roughness、clearCoat.isEnabled 和 clearCoat.intensity 上，而不是只改 albedoColor。
+
+光照是风格化的核心：只用一盏 DirectionalLight 作为主光（暖白，强度 1.2），一盏 PointLight 作为轮廓光（冷蓝，强度 0.6，放在产品后侧方），以及一个极低强度的环境光（HemisphericLight，强度 0.15，地面色接近黑色）。地面用一个 PBRMaterial 平面，metallic: 0.8，roughness: 0.25，产生微弱的、只保留轮廓的倒影，不抢产品本身。
+
+拾取与切换的“质感”要和摄影棚一致：用 scene.pick 命中部件后，不靠粗暴的 outline，而是通过局部 emissive 微光（emissiveColor 设为极暗的暖色 Color3(0.15, 0.08, 0.02)）叠加 GlowLayer（intensity: 0.3，低强度）来标识选中，让高亮像是“被主光多打了一点点”。材质切换时，用 mesh.material = materials[part][index] 直接替换实例引用（不要 clone 或 dispose），同时更新 clearCoat 相关参数，让高光在轮廓光下的形状随材质变化——陶瓷的高光圆而柔，拉丝金属的高光碎而窄。请给出材质实例的预创建逻辑、拾取与高亮绑定、以及切换时参数更新的核心代码。
